@@ -1,0 +1,22 @@
+@inherits AuthTokenCardComponent
+
+<Card Title="Auth token (auth.db)" Bordered>
+    <ChildContent>
+        @if (IsLoading)
+        {
+            <Skeleton Active="true"></Skeleton>
+        }
+        else if (string.IsNullOrWhiteSpace(Token))
+        {
+            <Empty>
+                <DescriptionTemplate>
+                    No auth token stored.
+                </DescriptionTemplate>
+            </Empty>
+        }
+        else
+        {
+            <pre class="diag-auth-token">@Token</pre>
+        }
+    </ChildContent>
+</Card>

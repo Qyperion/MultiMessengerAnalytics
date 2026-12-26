@@ -1,0 +1,10 @@
+.wrapped-group-word {
+    height: 100%;
+}
+
+.wrapped-group-word ::deep .wrapped-frame__headline {
+    margin-top: 40px;
+    font-size: 200px;
+    line-height: 1.1;
+    overflow-wrap: anywhere;
+}

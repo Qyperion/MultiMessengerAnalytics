@@ -1,0 +1,22 @@
+@page "/channels/{ChannelId}/loading"
+@inherits ChannelLoadingComponent
+
+@if (IsRedirecting)
+{
+    ForwardToStatistics();
+}
+
+<LoadingPageFrame ListTitle="@ConversationLists.Channels.Title"
+                  ListRoute="@ConversationLists.Channels.Route"
+                  Title="@Title"
+                  PhotoSrc="@PhotoSrc"
+                  FallbackIcon="@ConversationLists.Channels.AvatarIcon"
+                  Stage="@Stage"
+                  Count="@MessagesLoadingStatus"
+                  Percent="@GetProgressValue()"
+                  IsCalculating="@IsCalculatingStatistics"
+                  FailureHeading="@FailureHeading"
+                  FailureReason="@FailureReason"
+                  OnRetry="RetryAsync"
+                  NotInListHeading="@NotInListHeading"
+                  ListsToLookIn="@ListsToLookIn" />

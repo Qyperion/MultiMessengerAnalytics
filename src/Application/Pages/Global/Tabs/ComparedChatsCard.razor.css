@@ -1,0 +1,81 @@
+.compared-chats__pickers {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+.compared-chats__vs {
+    color: var(--text-secondary);
+}
+
+.compared-chats ::deep .compared-chats__remove {
+    margin-left: -6px;
+    color: var(--text-secondary);
+}
+
+.compared-chats__option {
+    display: flex;
+    align-items: center;
+    min-width: 0;
+}
+
+/* A label template replaces AntDesign's selection item, and with it the room it keeps for the arrow. */
+.compared-chats__option--label {
+    padding-right: 18px;
+}
+
+.compared-chats__name {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.compared-chats__dot {
+    flex: none;
+    width: 10px;
+    height: 10px;
+    margin-right: 8px;
+    border-radius: 50%;
+}
+
+.compared-chats__hinted {
+    cursor: help;
+    border-bottom: 1px dotted rgba(0, 0, 0, 0.35);
+}
+
+.compared-chats__largest {
+    font-weight: 600;
+}
+
+/* An AntDesign tag keeps its gap on the right, for a row of tags; here it trails a right-aligned value. */
+.compared-chats ::deep .compared-chats__tag {
+    margin-left: 8px;
+    margin-right: 0;
+}
+
+.compared-chats__chart-title {
+    margin-top: 24px;
+    margin-bottom: 4px;
+    font-weight: 500;
+}
+
+.compared-chats__row {
+    display: grid;
+    grid-template-columns: 160px minmax(0, 1fr);
+    align-items: start;
+    column-gap: 8px;
+}
+
+/* Level with the middle of the plot, which every row places alike. */
+.compared-chats__row-name {
+    margin-top: 43px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    text-align: right;
+    font-weight: 500;
+}
+
+.compared-chats__row-chart {
+    min-width: 0;
+}

@@ -1,0 +1,11 @@
+@inherits LoadingSoundSwitchComponent
+
+@if (OffersSound)
+{
+    <Switch CheckedChildren="Playing" UnCheckedChildren="Stopped" OnChange="@(() => IsPlaying = !IsPlaying)" />
+
+    @if (IsPlaying)
+    {
+        <audio autoplay loop><source src="/audio/loading.mp3" /></audio>
+    }
+}

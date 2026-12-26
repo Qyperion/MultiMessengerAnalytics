@@ -1,0 +1,19 @@
+@inherits ExportInstructionsComponent
+
+<div class="export-steps">
+    <div class="export-steps__title">How to make the export</div>
+    <ExportSteps Steps="@Guide.Steps" Places="@Guide.Places" />
+    @foreach (var way in Guide.Ways)
+    {
+        <div class="export-steps__way">@way.Title</div>
+        <ExportSteps Steps="@way.Steps" Places="@way.Places" />
+    }
+    @foreach (var note in Guide.Notes)
+    {
+        <div class="export-steps__note"><GuideText Text="@note" /></div>
+    }
+    @foreach (var aside in Guide.Asides)
+    {
+        <div class="stat-note export-steps__note"><GuideText Text="@aside" /></div>
+    }
+</div>

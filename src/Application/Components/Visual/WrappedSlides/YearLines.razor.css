@@ -1,0 +1,44 @@
+.wrapped-lines {
+    display: block;
+    width: 100%;
+    height: auto;
+    overflow: visible;
+}
+
+.wrapped-lines__grid {
+    stroke: var(--wr-line);
+}
+
+.wrapped-lines__axis,
+.wrapped-lines__legend {
+    fill: var(--wr-faint);
+    font-size: 22px;
+    dominant-baseline: middle;
+}
+
+.wrapped-lines__legend {
+    fill: var(--wr-muted);
+}
+
+.wrapped-lines__previous,
+.wrapped-lines__current {
+    fill: none;
+    stroke-linejoin: round;
+    stroke-linecap: round;
+}
+
+.wrapped-lines__previous {
+    stroke-width: 5;
+    stroke-dasharray: 10 10;
+}
+
+.wrapped-lines__current {
+    stroke-width: 7;
+}
+
+.wrapped-lines__peak {
+    fill: var(--wr-text);
+    font-size: 28px;
+    font-weight: 800;
+    text-anchor: middle;
+}

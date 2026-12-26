@@ -1,0 +1,129 @@
+@attribute [Route(AppRoutes.CacheManagement)]
+@using MultiMessengerAnalytics.Application.Utilities
+@inherits CacheManagementComponent
+
+<PageHeading Title="Cache"
+            Trail="@([PageCrumb.Diagnostics, new("Cache")])"
+            Facts="@Facts">
+    <Actions>
+        <Space>
+            <SpaceItem>
+                <Button Type="@ButtonType.Primary" OnClick="Refresh">
+                    Refresh
+                </Button>
+            </SpaceItem>
+            <SpaceItem>
+                <Popconfirm Title="Clear every store except the provider sessions and imported exports, for all accounts? Messages, photos and summaries are deleted for good; every account stays signed in."
+                            OkText="Clear all"
+                            CancelText="Cancel"
+                            OnConfirm="ClearAllStores"
+                            Disabled="@IsClearAllBlocked">
+                    <Button Type="@ButtonType.Default" Danger="true" Disabled="@IsClearAllBlocked">
+                        Clear all
+                    </Button>
+                </Popconfirm>
+            </SpaceItem>
+        </Space>
+    </Actions>
+</PageHeading>
+
+<div class="diag-page diag-cache-page">
+
+    @if (!KeepsTokenInCookie)
+    {
+        <AuthTokenCard IsLoading="@(CacheEntries is null)" Token="@AuthToken" />
+    }
+
+    <h2 class="diag-section-title">Cache data (cache.db)</h2>
+
+    @if (CacheEntries is null)
+    {
+        <Skeleton Active="true"></Skeleton>
+    }
+    else
+    {
+        <Tabs ActiveKey="@ActiveStore" ActiveKeyChanged="ShowStore" Type="@TabType.Card" Class="full-width-flex-tabs">
+            @foreach (var storeName in StoreNames)
+            {
+                var storeEntries = GetEntriesForStore(storeName);
+                var isStoreEmpty = storeEntries.Count == 0;
+
+                <TabPane Key="@storeName">
+                    <TabTemplate>
+                        <span class="diag-tab-label">
+                            @StoreTitle(storeName)
+                            <Tag Color="@TagColor.Blue">@NumberFormat.Integer(storeEntries.Count)</Tag>
+                        </span>
+                    </TabTemplate>
+                    <ChildContent>
+                        @if (IsClearable(storeName))
+                        {
+                            <div class="diag-tab-toolbar">
+                                <Popconfirm Title="@($"Clear all entries in {storeName}, for all accounts signed in on this computer?")"
+                                            OkText="Clear"
+                                            CancelText="Cancel"
+                                            OnConfirm="@(() => ClearStore(storeName))"
+                                            Disabled="@isStoreEmpty">
+                                    <Button Type="@ButtonType.Default"
+                                            Danger="true"
+                                            Disabled="@isStoreEmpty">
+                                        Clear @storeName
+                                    </Button>
+                                </Popconfirm>
+                            </div>
+                        }
+
+                        @if (isStoreEmpty)
+                        {
+                            <Empty>
+                                <DescriptionTemplate>
+                                    No entries in @storeName.
+                                </DescriptionTemplate>
+                            </Empty>
+                        }
+                        else
+                        {
+                            <div class="diag-table-shell">
+                                <Table TItem="CacheEntryViewModel" DataSource="@storeEntries" PageIndex="@ShownPage(storeName).Index" PageSize="@ShownPage(storeName).Size" Bordered="true" TableLayout="fixed" ScrollX="100%">
+                                    <ChildContent>
+                                        <Column Title="Id" TData="string" DataIndex="Id" Width="24%">
+                                            <div class="diag-cell diag-mono" title="@context.Id">
+                                                @context.Id
+                                            </div>
+                                        </Column>
+                                        <Column Title="Type" TData="string" DataIndex="TypeName" Width="16%">
+                                            <div class="diag-cell" title="@context.TypeName">
+                                                @context.TypeName
+                                            </div>
+                                        </Column>
+                                        <Column Title="Value" TData="string" DataIndex="ValueJson">
+                                            <div class="diag-json-preview diag-cell-value" title="@GetValueHint(context.ValueJson)">
+                                                @GetValuePreview(context.ValueJson)
+                                            </div>
+                                        </Column>
+                                        <ActionColumn Title="Action" Width="96px">
+                                            <Button Type="@ButtonType.Default" Size="@ButtonSize.Small" OnClick="@(() => OpenCacheEntryViewer(context))">
+                                                View
+                                            </Button>
+                                        </ActionColumn>
+                                    </ChildContent>
+                                    <PaginationTemplate Context="pager">
+                                        <TablePagination Total="@pager.Total" PageSize="@pager.PageSize" Current="@pager.PageIndex" OnChange="@(args => ShowPage(storeName, args, pager.HandlePageChange))" Unit="entry" UnitPlural="entries" />
+                                    </PaginationTemplate>
+                                </Table>
+                            </div>
+                        }
+                    </ChildContent>
+                </TabPane>
+            }
+        </Tabs>
+    }
+
+    <h2 class="diag-section-title">Summaries and imported exports (cache.db)</h2>
+
+    <SummaryStoresCard Stores="@SummaryStores" OnClear="@ClearSummaryStores" />
+
+    <ImportedExportsCard Exports="@ImportedExports" />
+
+    <CacheEntryViewer Entry="@SelectedCacheEntry" OnClose="@CloseCacheEntryViewer" />
+</div>

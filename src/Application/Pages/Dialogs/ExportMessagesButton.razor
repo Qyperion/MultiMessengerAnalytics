@@ -1,0 +1,10 @@
+@inherits ExportMessagesButtonComponent
+
+<Tooltip Title="@ExportHint">
+    <Button Type="@ButtonType.Default"
+            Icon="@IconType.Outline.Download"
+            OnClick="ExportMessagesAsync"
+            Loading="@IsExporting">
+        Export messages
+    </Button>
+</Tooltip>

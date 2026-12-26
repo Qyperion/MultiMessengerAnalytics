@@ -1,0 +1,164 @@
+@using MultiMessengerAnalytics.Application.Extensions
+@using MultiMessengerAnalytics.Application.Utilities
+@using MultiMessengerAnalytics.Domain.DataAnalysis.Dialog
+@using MultiMessengerAnalytics.Application.Charting
+@inherits OverviewPrivateSectionComponent
+
+@if (!IsSavedMessages)
+{
+    <div class="count-stat-section">
+        <Card Title="Ratio of messages" Class="count-stat-card">
+            <ChildContent>
+                <ApexChart TItem="UserMessagesStatistics" Options="@RatioMessagesDonutOptions" Height="@ChartHeights.Half">
+                    <ApexPointSeries TItem="UserMessagesStatistics"
+                                     Items="UsersStatistics"
+                                     SeriesType="SeriesType.Pie"
+                                     XValue="@((UserMessagesStatistics u) => GroupPresentationContext.ResolveMemberName(u))"
+                                     YValue="@((UserMessagesStatistics u) => u.CountStatistics.MessagesCount)"
+                                     ShowDataLabels="true" />
+                </ApexChart>
+            </ChildContent>
+        </Card>
+        @* Two averages are not parts of a whole: side by side, not a pie. *@
+        <Card Class="count-stat-card count-stat-card--centered">
+            <TitleTemplate><span data-contents-title="Average length">Average message length</span></TitleTemplate>
+            <ChildContent>
+                <div class="avg-length">
+                    @foreach (var entry in AverageMessageLengths)
+                    {
+                        <div>
+                            <KpiCard Variant="KpiCardVariant.Plain"
+                                     Title="@entry.Name"
+                                     Value="@LengthText(entry)"
+                                     Unit="@LengthUnit(entry)" />
+                            @if (entry.Length is { } length)
+                            {
+                                <ProportionBar Value="@length"
+                                               Max="@AverageLengthComparison.Longest(AverageMessageLengths)"
+                                               FillColor="@entry.Color"
+                                               TrackColor="transparent"
+                                               MinHeight="10px" />
+                            }
+                        </div>
+                    }
+                    @if (AverageLengthComparison.Note(AverageMessageLengths) is { } note)
+                    {
+                        <div class="avg-length__note">@note</div>
+                    }
+                </div>
+            </ChildContent>
+        </Card>
+        <Card Title="Ratio of characters" Class="count-stat-card">
+            <ChildContent>
+                @if (NoTextMessagesLine is { } noText)
+                {
+                    <div class="stat-note">@noText</div>
+                }
+                else
+                {
+                    <ApexChart TItem="UserMessagesStatistics" Options="@RatioCharsDonutOptions" Height="@ChartHeights.Half">
+                        <ApexPointSeries TItem="UserMessagesStatistics"
+                                         Items="UsersStatistics"
+                                         SeriesType="SeriesType.Pie"
+                                         XValue="@((UserMessagesStatistics u) => GroupPresentationContext.ResolveMemberName(u))"
+                                         YValue="@((UserMessagesStatistics u) => u.CountStatistics.CharsCount)"
+                                         ShowDataLabels="true" />
+                    </ApexChart>
+                }
+            </ChildContent>
+        </Card>
+    </div>
+
+    <br />
+}
+
+<div class="stats-grid">
+    @foreach (var section in StatsSections)
+    {
+        <Card Title="@section.Title" Class="stats-card">
+            <ComparisonTable Model="@ComparisonTableModel.ForUsers(section.Rows, TableUsersStatistics)" />
+        </Card>
+    }
+</div>
+
+@if (Asymmetry is { Rows.Count: > 0 } asymmetry && AsymmetryColors is [var firstColor, var secondColor, ..])
+{
+    <Card Bordered Class="overview-section-card">
+        <TitleTemplate><span data-contents-title="Who does more">Who does more of what</span></TitleTemplate>
+        <ChildContent>
+            <div class="stat-note">@AsymmetryNote</div>
+            <AsymmetryProfileChart Profile="@asymmetry" FirstColor="@firstColor" SecondColor="@secondColor" />
+        </ChildContent>
+    </Card>
+}
+
+<Card Title="Message length distribution" Bordered Class="overview-section-card">
+    <Extra>
+        @if (NoTextMessagesLine is null)
+        {
+            <RadioGroup @bind-Value="LengthDistributionScale" ButtonStyle="@RadioButtonStyle.Solid">
+                <Radio RadioButton Value="@DistributionScaleMode.Absolute">Count</Radio>
+                <Radio RadioButton Value="@DistributionScaleMode.Percent">Percent</Radio>
+            </RadioGroup>
+        }
+    </Extra>
+    <ChildContent>
+        @if (NoTextMessagesLine is { } noText)
+        {
+            <div class="stat-note">@noText</div>
+        }
+        else if (MirroredLengthDistribution is { } bars)
+        {
+            <MirroredBarChart Bars="@bars"
+                              Colors="@LengthDistributionOptions.Colors"
+                              CategoryAxisTitle="Message length"
+                              ValueAxisTitle="@(LengthDistributionInPercent ? "Share of own messages" : "Messages")"
+                              Percent="@LengthDistributionInPercent" />
+        }
+        else
+        {
+            <ApexChart TItem="ChartPoint" @key="@LengthDistributionScale" Height="@ChartHeights.FullWidth" Options="@LengthDistributionOptions">
+                @foreach (var series in LengthDistributionSeries)
+                {
+                    <ApexPointSeries TItem="ChartPoint"
+                                     Name="@series.DisplayName"
+                                     Items="@series.Points"
+                                     SeriesType="SeriesType.Line"
+                                     XValue="@((ChartPoint p) => p.X)"
+                                     YValue="@((ChartPoint p) => p.Y)"
+                                     ShowDataLabels="false" />
+                }
+            </ApexChart>
+        }
+    </ChildContent>
+</Card>
+
+@if (TopCount > 0)
+{
+    <Collapse Bordered="false" Class="overview-section-card">
+        <Panel Key="topn">
+            <HeaderTemplate>@($"Top messages by length ({NumberFormat.Quantity(TopCount, "bucket")})")<HelpHint Text="@TopMessagesHint" /></HeaderTemplate>
+            <ChildContent>
+                <Table TItem="TableItem" DataSource="@TopCountEnumeration" PageSize="@TopCountEnumeration.Length"
+                       HidePagination="true" Bordered="true" Size="@TableSize.Small">
+                    <Column Title="" TData="object" DataIndex="Value">
+                        @($"Top {NumberFormat.Integer(TopAllMsgStat[(int)context.Value].MessagesCount)} by length")
+                    </Column>
+                    @foreach (var userStatistics in TableUsersStatistics)
+                    {
+                        <Column Title="@MemberDisplayName.OfScope(userStatistics)" TData="object" DataIndex="Value">
+                            @if (userStatistics.TopCountStatistics.Count > (int)context.Value)
+                            {
+                                <span>@NumberFormat.Integer(userStatistics.TopCountStatistics[(int)context.Value].WordsCount) words · @NumberFormat.Integer(userStatistics.TopCountStatistics[(int)context.Value].CharsCount) chars · @MeanLengthText(userStatistics.TopCountStatistics[(int)context.Value]) chars per message</span>
+                            }
+                            else
+                            {
+                                <span>@Placeholder.Missing</span>
+                            }
+                        </Column>
+                    }
+                </Table>
+            </ChildContent>
+        </Panel>
+    </Collapse>
+}

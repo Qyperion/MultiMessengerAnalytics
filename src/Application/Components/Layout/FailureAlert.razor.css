@@ -1,0 +1,10 @@
+.failure-alert {
+    margin-bottom: 24px;
+}
+
+.failure-alert__line {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    flex-wrap: wrap;
+}

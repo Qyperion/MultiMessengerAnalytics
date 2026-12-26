@@ -1,0 +1,15 @@
+@inherits StatisticsSettingInputComponent
+
+<div class="setting-row">
+    <span>
+        @Label
+        <HelpHint Text="@Tooltip" />
+    </span>
+    <span class="setting-input @(Unit is null ? null : "setting-input--unit")" style="@UnitStyle">
+        <AntDesign.InputNumber TValue="int" Style="width: 150px" Min="@Min" Max="@Max" Value="@ShownValue" ValueChanged="@OnEdited" />
+        @if (Unit is not null)
+        {
+            <span class="setting-input__unit">@Unit</span>
+        }
+    </span>
+</div>

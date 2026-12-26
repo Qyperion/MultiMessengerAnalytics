@@ -1,0 +1,177 @@
+@using MultiMessengerAnalytics.Application.Utilities
+@using MultiMessengerAnalytics.Application.Charting
+@inherits WordsStatisticsTabComponent
+
+<div class="words-vocabulary">
+    <div class="words-vocabulary__head">
+        <span class="words-vocabulary__title">Vocabulary</span>
+        <MemberScopePicker Statistics="@Statistics" @bind-Value="SelectedUser" />
+        <HideCommonWordsSwitch />
+    </div>
+
+    @if (!SelectedScopeHasText)
+    {
+        <div class="words-vocabulary__empty">@NoTextLine</div>
+    }
+    else
+    {
+        <section class="stat-section">
+            <Card Title="Word cloud">
+                <WordCloudToolbar Settings="@CloudSettings" Changed="@StateHasChanged" />
+
+                @if (CloudSettings.Shown)
+                {
+                    <SafeEChart Owner="@this" Options="@WordCloudOption" Class="word-cloud-chart" FileName="@MultiMessengerAnalytics.Application.Charting.WordCloudChart.FileName" />
+                }
+            </Card>
+        </section>
+
+        <section class="stat-section">
+            <h2 class="stat-section-title">Most used</h2>
+
+            <Card Title="Most used words by length">
+                <Table TItem="Dictionary<int, WordElement>" DataSource="@WordStatRows" PageSize="@PageSize" Bordered="true">
+                    <ChildContent>
+                        @foreach (var column in MostUsedColumns)
+                        {
+                            <Column Title="@column.Title" TData="int" DataIndex="Count" Align="ColumnAlign.Center">
+                                @{
+                                    context.TryGetValue(column.Key, out var wordElement);
+                                    var columnMax = WordLengthMaxCounts.GetValueOrDefault(column.Key);
+                                }
+                                @if (wordElement is not null)
+                                {
+                                    <ProportionBar Value="@wordElement.Count" Max="@columnMax"
+                                                   TrackColor="transparent" FillColor="@WordBarFill" MinHeight="34px">
+                                        <span class="word-bar-word">@wordElement.Word</span>
+                                        <span class="word-bar-count">@NumberFormat.Integer(wordElement.Count)</span>
+                                    </ProportionBar>
+                                }
+                            </Column>
+                        }
+                    </ChildContent>
+                    <PaginationTemplate Context="pager">
+                        <TablePagination Total="@pager.Total" PageSize="@pager.PageSize" Current="@pager.PageIndex" OnChange="@pager.HandlePageChange" />
+                    </PaginationTemplate>
+                </Table>
+            </Card>
+
+            <div class="two-column-grid words-row-2col">
+                <Card Title="Top symbols">
+                    <Extra><span class="ce-panel-caption">top @NumberFormat.Integer(TopChars.Count)</span></Extra>
+                    <ChildContent>
+                        @if (TopChars.Count == 0)
+                        {
+                            <Empty Description="@NoSymbolsText" />
+                        }
+                        else
+                        {
+                            <div class="char-bar-list">
+                                @foreach (var c in TopChars)
+                                {
+                                    <div class="char-bar-row">
+                                        <span class="char-bar-glyph">@c.Symbol</span>
+                                        <ProportionBar Grow="true" Value="@c.Count" Max="@MaxCharCount" />
+                                        <span class="bar-count bar-count--small">@NumberFormat.Integer(c.Count)</span>
+                                    </div>
+                                }
+                            </div>
+                        }
+                    </ChildContent>
+                </Card>
+
+                <div class="words-emoji-column">
+                    <Card Title="Top emoji">
+                        <Extra><span class="ce-panel-caption">@EmojiCaption</span></Extra>
+                        <ChildContent>
+                            <EmojiChipGrid Items="@EmojiChips" EmptyText="@NoEmojiText" />
+                        </ChildContent>
+                    </Card>
+
+                    @if (HasEmojiVariety)
+                    {
+                        if (IsGroup)
+                        {
+                            <Card Title="Emoji variety">
+                                <GroupBreakdownTable Breakdown="@EmojiVarietyBreakdown" Caption="@ChatEmojiVarietyCaption"
+                                                     EmptyText="@NoEmojiText" ShowBar="false" />
+                            </Card>
+                        }
+                        else
+                        {
+                            <UserStatTable Title="Emoji variety" Stats="@EmojiVarietyRows" Users="@Statistics.UsersStatistics" />
+                        }
+                    }
+                </div>
+            </div>
+        </section>
+
+        if (ChatTextSmileys.MessagesWithSmileyCount > 0)
+        {
+            <section class="stat-section">
+                <Card Title="Text smileys">
+                    <div class="stat-note">Smileys typed as text, such as :) or xD, and bracket runs such as ))) — apart from emoji.</div>
+                    <Row Gutter="16" Class="kpi-mini-grid">
+                        <AntDesign.Col Span="6">
+                            <KpiCard Variant="@KpiCardVariant.Plain" Title="Text messages with a text smiley" Hint="@HintOf(MetricKey.TextSmiley)" Value="@ChatSmileyShareText" Caption="@SharesOfWhom" />
+                        </AntDesign.Col>
+                        <AntDesign.Col Span="6">
+                            <KpiCard Variant="@KpiCardVariant.Plain" Title="Text messages with an emoji" Value="@ChatEmojiShareText" Caption="@SharesOfWhom" />
+                        </AntDesign.Col>
+                    </Row>
+                    @if (IsGroup)
+                    {
+                        <GroupBreakdownTable Breakdown="@TextSmileyBreakdown" EmptyText="No text smileys." ShowBar="false" />
+                    }
+                    else
+                    {
+                        <UserStatTable Stats="@TextSmileyRows" Users="@Statistics.UsersStatistics" />
+                    }
+
+                    <div class="smiley-chip-rows">
+                        @foreach (var row in SmileyChipRows)
+                        {
+                            <div>
+                                <div class="stat-note">@row.Name</div>
+                                <EmojiChipGrid Items="@row.Chips" EmptyText="No text smileys." />
+                            </div>
+                        }
+                    </div>
+
+                    @if (HasSmileyYearChart)
+                    {
+                        <ApexChart @key="@Statistics.Id" TItem="MemberSharePoint" Height="@ChartHeights.Half" Options="@SmileyYearOptions">
+                            @foreach (var series in SmileyYearChart.Series)
+                            {
+                                <ApexPointSeries TItem="MemberSharePoint" Items="@series.Points" SeriesType="SeriesType.Line"
+                                                 Name="@series.Name" XValue="@(point => point.Month)" YValue="@(point => (decimal?)point.Share)" />
+                            }
+                        </ApexChart>
+                        <PartialPeriodNote Marks="@SmileyYearChart.PartialPeriods" />
+                        <div class="stat-note stat-note--below">@SmileyYearNote</div>
+                    }
+                </Card>
+            </section>
+        }
+
+        if (TopHashtags.Count > 0)
+        {
+            <section class="stat-section">
+                <Card Title="Top hashtags">
+                    <Extra><span class="ce-panel-caption">@HashtagCaption</span></Extra>
+                    <ChildContent>
+                        <div class="hashtag-chip-grid">
+                            @foreach (var hashtag in TopHashtags)
+                            {
+                                <div class="hashtag-chip">
+                                    <span class="hashtag-chip-tag">#@hashtag.Hashtag</span>
+                                    <span class="hashtag-chip-count">@NumberFormat.Integer(hashtag.Count)</span>
+                                </div>
+                            }
+                        </div>
+                    </ChildContent>
+                </Card>
+            </section>
+        }
+    }
+</div>

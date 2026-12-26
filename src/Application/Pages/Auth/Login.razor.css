@@ -1,0 +1,27 @@
+.sign-in-opening {
+    display: flex;
+    justify-content: center;
+    padding: 32px 0;
+}
+
+.data-stays-here {
+    display: flex;
+    gap: 10px;
+    margin-top: 22px;
+    padding: 10px 14px;
+    border: 1px solid var(--success-border);
+    border-radius: 6px;
+    background: var(--success-bg);
+    font-size: 13px;
+    line-height: 1.55;
+    color: var(--text-informative);
+}
+
+.data-stays-here__icon {
+    flex: none;
+    color: var(--success);
+}
+
+.data-stays-here b {
+    color: var(--success);
+}

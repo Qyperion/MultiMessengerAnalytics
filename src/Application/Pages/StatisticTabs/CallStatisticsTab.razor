@@ -1,0 +1,188 @@
+@using MultiMessengerAnalytics.Application.Components.Visual.MessagesSearching
+@using MultiMessengerAnalytics.Application.Utilities
+@using MultiMessengerAnalytics.Application.Charting
+@inherits CallStatisticsTabComponent
+
+@{
+    if (!HasCallsOrInvites)
+    {
+        <Empty Description="@NoCallsText" />
+        return;
+    }
+}
+
+<MissingDataNote Text="@CallsNote" />
+
+@if (HasOneToOneCalls)
+{
+    <Row Gutter="16" Class="equal-height-row">
+        <AntDesign.Col Span="@(IsGroup ? 10 : 12)">
+            <div class="calls-summary">
+                @if (TellsCallKinds)
+                {
+                    <Card Title="Ratio of call types">
+                        <ProportionBar Value="@CallTypeShares[0].Count"
+                                       Max="@AllUsersStatistics.CallStatistics.TotalCallsCount"
+                                       FillColor="@CallTypeShares[0].Color"
+                                       TrackColor="@CallTypeShares[^1].Color"
+                                       MinHeight="40px" />
+                        <div class="call-types-legend">
+                            @foreach (var type in CallTypeShares)
+                            {
+                                <span>
+                                    <UserNameWithBullet Color="@type.Color" Name="@type.Name" />
+                                    <b>@NumberFormat.Integer(type.Count)</b>
+                                    <span class="call-types-legend__share">· @NumberFormat.PercentValue(type.Percent)</span>
+                                </span>
+                            }
+                        </div>
+                    </Card>
+                }
+                <Card Title="Call outcomes">
+                    @* Sized so the column ends level with the stats table beside it; a donut left to auto-size grows with the column width. *@
+                    <ApexChart TItem="CallTypesViewModel" Height="@ChartHeights.Pie" Options="@OutcomeDonutOptions">
+                        <ApexPointSeries TItem="CallTypesViewModel"
+                                         Items="CallOutcomeViewModels"
+                                         SeriesType="SeriesType.Donut"
+                                         XValue="@((CallTypesViewModel stats) => stats.Name)"
+                                         YValue="@((CallTypesViewModel stats) => stats.Value)"
+                                         ShowDataLabels="true" />
+                    </ApexChart>
+                </Card>
+            </div>
+        </AntDesign.Col>
+        <AntDesign.Col Span="@(IsGroup ? 14 : 12)">
+            @if (IsGroup)
+            {
+                <Card Title="Calls by member">
+                    <GroupBreakdownTable Breakdown="@CallsBreakdown" EmptyText="@NoCallsText"
+                                         BarValueAxisTitle="Calls"
+                                         BarSeriesName="Calls" />
+                </Card>
+            }
+            else
+            {
+                <UserStatTable Title="Calls by user" Stats="@TableStats" Users="@Statistics.UsersStatistics" />
+            }
+        </AntDesign.Col>
+    </Row>
+
+    @if (HasCallMap)
+    {
+        <br/>
+
+        <Card Title="Every call by day and time of day">
+            <div class="stat-note">@CallMapNote</div>
+            <CallMapChart Map="@CallsMap" OnCallClicked="@ShowCall" />
+        </Card>
+    }
+
+    <br/>
+
+    <Row Gutter="16" Class="equal-height-row">
+        @if (ShowsDurationDistribution)
+        {
+            <AntDesign.Col Span="@DurationDistributionSpan">
+                <Card Title="Call duration distribution">
+                    @if (HasTimedCalls)
+                    {
+                        <ApexChart @key="@DurationDistributionAxisTitle" TItem="ChartPoint" Height="@ChartHeights.Half" Options="@DurationDistributionOptions">
+                            @foreach (var caller in UsersStatistics)
+                            {
+                                <ApexPointSeries TItem="ChartPoint"
+                                                 Items="@MinuteBucketLabels.Points(caller.CallStatistics.DurationBuckets)"
+                                                 SeriesType="SeriesType.Bar"
+                                                 Name="@ResolveMemberName(caller)"
+                                                 XValue="@((ChartPoint point) => point.X)"
+                                                 YValue="@((ChartPoint point) => point.Y)"
+                                                 ShowDataLabels="true" />
+                            }
+                        </ApexChart>
+                    }
+                    else
+                    {
+                        <Empty Description="@NoDurationsText" />
+                    }
+                </Card>
+            </AntDesign.Col>
+        }
+        @if (HasTimeline)
+        {
+            <AntDesign.Col Span="@TimelineSpan">
+                <Card Title="Calls over time">
+                    <ApexChart TItem="CallsTimelineViewModel" Height="@ChartHeights.Half" Options="@TimelineChartOptions">
+                        @if (TellsCallKinds)
+                        {
+                            <ApexPointSeries TItem="CallsTimelineViewModel"
+                                             Items="CallsTimelineViewModels"
+                                             SeriesType="SeriesType.Bar"
+                                             Name="Audio"
+                                             XValue="@((CallsTimelineViewModel m) => m.MonthLabel)"
+                                             YValue="@((CallsTimelineViewModel m) => m.AudioCount)"
+                                             ShowDataLabels="false" />
+                            <ApexPointSeries TItem="CallsTimelineViewModel"
+                                             Items="CallsTimelineViewModels"
+                                             SeriesType="SeriesType.Bar"
+                                             Name="Video"
+                                             XValue="@((CallsTimelineViewModel m) => m.MonthLabel)"
+                                             YValue="@((CallsTimelineViewModel m) => m.VideoCount)"
+                                             ShowDataLabels="false" />
+                        }
+                        else
+                        {
+                            <ApexPointSeries TItem="CallsTimelineViewModel"
+                                             Items="CallsTimelineViewModels"
+                                             SeriesType="SeriesType.Bar"
+                                             Name="Completed"
+                                             XValue="@((CallsTimelineViewModel m) => m.MonthLabel)"
+                                             YValue="@((CallsTimelineViewModel m) => m.AudioCount + m.VideoCount)"
+                                             ShowDataLabels="false" />
+                        }
+                        <ApexPointSeries TItem="CallsTimelineViewModel"
+                                         Items="CallsTimelineViewModels"
+                                         SeriesType="SeriesType.Bar"
+                                         Name="@MissedSeriesName"
+                                         XValue="@((CallsTimelineViewModel m) => m.MonthLabel)"
+                                         YValue="@((CallsTimelineViewModel m) => m.MissedOrDeclinedCount)"
+                                         ShowDataLabels="false" />
+                    </ApexChart>
+                    <PartialPeriodNote Marks="@TimelinePartialPeriods" />
+                </Card>
+            </AntDesign.Col>
+        }
+    </Row>
+}
+
+@if (HasGroupCalls)
+{
+    <br/>
+
+    <Card Title="Group calls by starter">
+        <GroupBreakdownTable EmptyText="@($"No group calls {InChatOrPeriod}.")" Caption="@GroupCallsSummary"
+                             Breakdown="@GroupCallsBreakdown"
+                             BarValueAxisTitle="Group calls"
+                             BarSeriesName="Group calls" />
+    </Card>
+}
+
+@if (HasGroupCallInvites)
+{
+    <br/>
+
+    <Card Title="Invites to group calls">
+        <p class="stat-note">@GroupCallInvitesNote</p>
+        <CappedRows TItem="GroupCallInviterRow" Items="@GroupCallInviterRows" InvolvesMember="@((row, memberId) => row.UserId == memberId)" Context="capped">
+            <Table TItem="GroupCallInviterRow" DataSource="@capped.Rows" PageSize="@capped.Rows.Count" HidePagination="true" Bordered="true"
+                   Size="@TableSize.Small" RowKey="row => row.UserId ?? row.Name" RowClassName="@capped.RowClass">
+                <Column Title="Invited by" TData="string">
+                    <UserNameWithBullet Color="@ColorOfMember(context.UserId)" Name="@context.Name" MemberId="@context.UserId" />
+                </Column>
+                <PropertyColumn Title="Invites" Property="@(row => row.Invites)" Align="ColumnAlign.Right" Width="@StatisticsDisplayConstants.Tables.CountColumnWidth">@Integer(context.Invites)</PropertyColumn>
+                <PropertyColumn Title="First" Property="@(row => row.First)" Align="ColumnAlign.Right" />
+                <PropertyColumn Title="Last" Property="@(row => row.Last)" Align="ColumnAlign.Right" />
+            </Table>
+        </CappedRows>
+    </Card>
+}
+
+<MessageContextDrawer Source="@ContextSource" Target="@ContextPanel.Target" OnClose="@ContextPanel.Close" />

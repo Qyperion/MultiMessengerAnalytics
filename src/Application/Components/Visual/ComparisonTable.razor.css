@@ -1,0 +1,4 @@
+/* Body cells only: a long name in the head may wrap, so the narrow Overview cards keep equal widths. */
+.comparison-table ::deep td {
+    white-space: nowrap;
+}

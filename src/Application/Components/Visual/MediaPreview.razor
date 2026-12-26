@@ -1,0 +1,10 @@
+@inherits MediaPreviewComponent
+
+@if (Picture is { } picture)
+{
+    <img class="media-preview" src="@picture" alt="" />
+}
+else
+{
+    <span class="media-preview media-preview--empty"></span>
+}

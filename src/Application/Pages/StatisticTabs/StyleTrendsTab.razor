@@ -1,0 +1,163 @@
+@using MultiMessengerAnalytics.Application.Charting
+@inherits StyleTrendsTabComponent
+
+<MissingDataNote Text="@ReactionsNote" />
+<TrendGroupingBar @bind-Value="SelectedGrouping" />
+
+@if (!HasData)
+{
+    <Empty Description="@("Not enough text messages to chart style over time.")" />
+}
+else
+{
+    <Card Title="Writing style over time">
+        <div class="trends-metric-switch">
+            <RadioGroup @bind-Value="SelectedMetric" ButtonStyle="@RadioButtonStyle.Solid">
+                @foreach (var metric in ShownMetrics)
+                {
+                    <Radio RadioButton Value="@metric">@TrendViz.MetricLabel(metric)</Radio>
+                }
+            </RadioGroup>
+        </div>
+        <div class="stat-note">
+            @TrendViz.MetricDescription(SelectedMetric, Statistics.Configuration.MonologueMinLength)
+            @(HasStyleValues ? SeriesNote : NoStyleValuesText)
+            @StyleAxisNote
+        </div>
+        @if (HasStyleValues)
+        {
+            <ApexChart TItem="TrendChartPoint" @key="@($"style-{SelectedGrouping}-{SelectedMetric}")" Height="@ChartHeights.FullWidth" Options="StyleChartOptions">
+                @foreach (var series in StyleSeries)
+                {
+                    <ApexPointSeries TItem="TrendChartPoint" Name="@series.Name" Items="series.Points" SeriesType="SeriesType.Line"
+                                     XValue="@(point => point.Period)" YValue="@(point => point.Value)" ShowDataLabels="false" />
+                }
+            </ApexChart>
+            @if (StyleMetricRestsOnVolume)
+            {
+                <PeriodVolumeStrip Periods="@StylePeriods" Granularity="@ChartGrouping" PartialPeriods="@StylePartialPeriods" CursorGroup="@LineCursorGroup" />
+            }
+            else
+            {
+                <PartialPeriodNote Marks="@StylePartialPeriods" />
+            }
+        }
+    </Card>
+
+    <br />
+
+    <CompositionTrendCard Title="Message composition over time" Unit="message" Buckets="@CompositionPriority"
+                          @bind-Mode="CompositionMode" Grouping="@SelectedGrouping" Series="@CompositionSeriesList" Options="@CompositionChartOptions"
+                          Volumes="@CompositionPeriods" PartialPeriods="@CompositionPartialPeriods" CursorGroup="@LineCursorGroup" />
+
+    <br />
+
+    <Card Title="Compare two periods">
+        <div class="stat-note">
+            Pick any two periods (only periods that had messages are listed) to see how each metric moved between them
+            for the whole chat. It opens on the latest period of at least @FullPeriodMessages messages — or the one before
+            it while the latest is still going on and there are more than two such periods — against the latest such period
+            at least a year earlier, or the first one when none is that old; while fewer than two periods have that many
+            messages, it picks among all the periods listed. The arrow and the change beside it compare “to” against “from”.
+        </div>
+        <div class="trends-compare-bar">
+            <div class="stat-note">From</div>
+            <div class="trends-compare-select">
+                <Select @key="@($"from-{SelectedGrouping}")" TItem="string" TItemValue="string" @bind-Value="FromLabel">
+                    <SelectOptions>
+                        @foreach (var label in ComparablePeriodLabels)
+                        {
+                            <SelectOption TItem="string" TItemValue="string" Value="@label" Label="@ComparableOptionLabel(label)" />
+                        }
+                    </SelectOptions>
+                </Select>
+                @foreach (var label in WidestComparableOptionLabels)
+                {
+                    <span class="trends-compare-select__sizer" aria-hidden="true">@label</span>
+                }
+            </div>
+            <Icon Type="@IconType.Outline.ArrowRight" />
+            <div class="stat-note">To</div>
+            <div class="trends-compare-select">
+                <Select @key="@($"to-{SelectedGrouping}")" TItem="string" TItemValue="string" @bind-Value="ToLabel">
+                    <SelectOptions>
+                        @foreach (var label in ComparablePeriodLabels)
+                        {
+                            <SelectOption TItem="string" TItemValue="string" Value="@label" Label="@ComparableOptionLabel(label)" />
+                        }
+                    </SelectOptions>
+                </Select>
+                @foreach (var label in WidestComparableOptionLabels)
+                {
+                    <span class="trends-compare-select__sizer" aria-hidden="true">@label</span>
+                }
+            </div>
+        </div>
+        <Table TItem="TrendSummaryRow" DataSource="TrendSummaryRows" PageSize="TrendSummaryRows.Count"
+               HidePagination="true" Bordered="true" Size="@TableSize.Small" RowKey="@(row => row.Metric)">
+            <PropertyColumn Title="Metric" Property="@(row => row.Metric)">@context.Metric<HelpHint Text="@context.Hint" /></PropertyColumn>
+            <PropertyColumn Title="@FromLabel" Property="@(row => row.FirstText)" Align="@ColumnAlign.Right" />
+            <PropertyColumn Title="@ToLabel" Property="@(row => row.LastText)" Align="@ColumnAlign.Right" />
+            <Column TData="TrendDirection" DataIndex="Direction" Align="@ColumnAlign.Right">
+                <TitleTemplate>Trend<HelpHint Text="@TrendHint" /></TitleTemplate>
+                <ChildContent>
+                    @switch (context.Direction)
+                    {
+                        case TrendDirection.Up:
+                            <Icon Type="@IconType.Outline.ArrowUp" Class="trend-up" />
+                            break;
+                        case TrendDirection.Down:
+                            <Icon Type="@IconType.Outline.ArrowDown" Class="trend-down" />
+                            break;
+                        case TrendDirection.Flat when context.Change != Placeholder.Missing:
+                            <Icon Type="@IconType.Outline.Minus" Class="trend-flat" />
+                            break;
+                    }
+                    <span class="trend-change">@context.Change</span>
+                </ChildContent>
+            </Column>
+        </Table>
+    </Card>
+
+    <br />
+
+    <Card Title="Word & emoji of the period">
+        <Extra>
+            @if (HasTextMessages)
+            {
+                <HideCommonWordsSwitch />
+            }
+        </Extra>
+        <ChildContent>
+            @if (!HasTextMessages)
+            {
+                <div class="stat-note">@NoTextMessagesLine</div>
+            }
+            else
+            {
+                <Table TItem="PeriodHighlight" DataSource="Highlights" PageSize="@StatisticsDisplayConstants.Tables.PeriodHighlightsPageSize" Bordered="true" Size="@TableSize.Small" RowKey="@(row => row.PeriodStart)">
+                    <ChildContent>
+                        <Column Title="Period" TData="string" Align="@ColumnAlign.Right">@LabelOf(context.PeriodStart)</Column>
+                        <PropertyColumn Title="Messages" Property="@(row => row.MessagesCount)" Align="@ColumnAlign.Right">@Integer(context.MessagesCount)</PropertyColumn>
+                        <Column Title="Top word" TData="string">@(TopWord(context)?.Word ?? Placeholder.Missing)</Column>
+                        <Column Title="Count" TData="int" Align="@ColumnAlign.Right" Width="@StatisticsDisplayConstants.Tables.CountColumnWidth">@(TopWord(context) is { } word ? Integer(word.Count) : Placeholder.Missing)</Column>
+                        <Column Title="Top emoji" TData="string" DataIndex="TopEmoji">
+                            @if (string.IsNullOrEmpty(context.TopEmoji))
+                            {
+                                @(Placeholder.Missing)
+                            }
+                            else
+                            {
+                                <span class="table-emoji">@context.TopEmoji</span>
+                            }
+                        </Column>
+                        <Column Title="Count" TData="int" Align="@ColumnAlign.Right" Width="@StatisticsDisplayConstants.Tables.CountColumnWidth">@(string.IsNullOrEmpty(context.TopEmoji) ? Placeholder.Missing : Integer(context.TopEmojiCount))</Column>
+                    </ChildContent>
+                    <PaginationTemplate Context="pager">
+                        <TablePagination Total="@pager.Total" PageSize="@pager.PageSize" Current="@pager.PageIndex" OnChange="@pager.HandlePageChange" Unit="period" />
+                    </PaginationTemplate>
+                </Table>
+            }
+        </ChildContent>
+    </Card>
+}

@@ -1,0 +1,209 @@
+@using MultiMessengerAnalytics.Application.Utilities
+@using MultiMessengerAnalytics.Application.Components.Visual.MessagesSearching
+@using MultiMessengerAnalytics.Application.Charting
+@inherits MediaStatisticsTabComponent
+
+<MissingDataNote Text="@LeftOutNote" />
+
+@if (TellsAlbums || HasAudioPlayTime)
+{
+    <KpiGrid>
+        @if (TellsAlbums)
+        {
+            <KpiCard Title="Albums" Hint="Media sent together as one post. The per-type counts already include each album's items." Value="@NumberFormat.Integer(AllMedia.AlbumsCount)" />
+            <KpiCard Title="Largest album" Value="@LargestAlbumText" Caption="@LargestAlbumCaption" />
+        }
+        @if (HasAudioPlayTime)
+        {
+            <KpiCard Title="Audio play time" Value="@AudioPlayTimeText" />
+        }
+    </KpiGrid>
+
+    <br/>
+}
+
+<Row Gutter="16" Class="equal-height-row">
+    <Col Span="@CompositionSpan">
+        @* A donut left to auto-size grows with the column width. Its height levels the card with the stats table beside it
+           for Telegram's media types; the row stretches the shorter card, so a source with fewer types or a chat with bot
+           rows leaves room under one of the two. *@
+        <MediaCompositionCard Media="@AllMedia"
+                              Title="@(IsGroup ? "Ratio of media types (whole group)" : "Ratio of media types")"
+                              DonutHeight="@MediaDonutHeight"
+                              EmptyText="@($"No media {InChatOrPeriod}.")" />
+    </Col>
+    @if (!IsGroup)
+    {
+        <AntDesign.Col Span="@StatisticsDisplayConstants.GridSpans.HalfRow">
+            <UserStatTable Title="Media by type" Stats="@TableStats" Users="@Statistics.UsersStatistics" />
+        </AntDesign.Col>
+    }
+</Row>
+
+@if (IsGroup)
+{
+    <br />
+    <Card Title="Media by member">
+        <GroupBreakdownTable Breakdown="@MediaBreakdown" EmptyText="@($"No media {InChatOrPeriod}.")"
+                             BarValueAxisTitle="Media files"
+                             BarSeriesName="Media files" />
+    </Card>
+}
+
+<br/>
+
+@if (!IsGroup && UsersStatistics.Count >= 2 && MediaComparisonViewModels.Count > 0)
+{
+    <Card Title="Media by user">
+        <ApexChart TItem="MediaComparisonViewModel" Height="@ChartHeights.FullWidth" Options="ComparisonChartOptions">
+            @foreach (var grouping in MediaComparisonViewModels.GroupBy(x => x.UserName))
+            {
+                <ApexPointSeries TItem="MediaComparisonViewModel"
+                                 Name="@grouping.Key"
+                                 Items="@grouping.ToList()"
+                                 SeriesType="SeriesType.Bar"
+                                 XValue="@((MediaComparisonViewModel item) => item.MediaType)"
+                                 YValue="@((MediaComparisonViewModel item) => item.Count)"
+                                 ShowDataLabels="true"/>
+            }
+        </ApexChart>
+    </Card>
+
+    <br/>
+}
+
+@if (ShowsFileExtensions || HasDiceRolls)
+{
+    <Row Gutter="16">
+        @if (ShowsFileExtensions)
+        {
+            <AntDesign.Col Span="@ExtensionsSpan">
+                <Card Title="Top file extensions">
+                    @if (ExtensionRows.Count > 0)
+                    {
+                        <div class="@(ExtensionsSideBySide ? "two-column-grid" : null)">
+                            <TreemapChart Tiles="@ExtensionTiles" />
+                            <Table TItem="FileExtensionCount" DataSource="@ExtensionRows" PageSize="@ExtensionRows.Count"
+                                   HidePagination="true" Bordered="true" Size="@TableSize.Small" RowKey="row => row.Extension">
+                                <PropertyColumn Title="Extension" Property="@(row => row.Extension)" />
+                                <PropertyColumn Title="Files" Property="@(row => row.Count)" Align="ColumnAlign.Right" Width="@StatisticsDisplayConstants.Tables.CountColumnWidth">@Integer(context.Count)</PropertyColumn>
+                            </Table>
+                        </div>
+                    }
+                    else
+                    {
+                        <Empty Description="@NoFileNamesText" />
+                    }
+                </Card>
+            </AntDesign.Col>
+        }
+        @if (HasDiceRolls)
+        {
+            <AntDesign.Col Span="@StatisticsDisplayConstants.GridSpans.HalfRow">
+                <Card Title="Dice rolls">
+                    <Table TItem="DiceEmojiStat" DataSource="@AllMedia.DiceStats" PageSize="@AllMedia.DiceStats.Count"
+                           HidePagination="true" Bordered="true" Size="@TableSize.Small" RowKey="row => row.Emoji">
+                        <PropertyColumn Title="Emoji" Property="@(row => row.Emoji)"><span class="table-emoji">@context.Emoji</span></PropertyColumn>
+                        <PropertyColumn Title="Rolls" Property="@(row => row.Count)" Align="ColumnAlign.Right">@Integer(context.Count)</PropertyColumn>
+                        <PropertyColumn Title="Best" Property="@(row => row.MaxValue)" Align="ColumnAlign.Right" />
+                        <PropertyColumn Title="Worst" Property="@(row => row.MinValue)" Align="ColumnAlign.Right" />
+                    </Table>
+                </Card>
+            </AntDesign.Col>
+        }
+    </Row>
+
+    <br/>
+}
+
+<Row>
+    <Col Span="24">
+        <Card Title="Links by host">
+            @if (HasLinks)
+            {
+                <TreemapChart Tiles="@HostTiles" />
+                <LinkHostsTable Hosts="@AllMedia.Links" SenderNames="@MemberNamesById" />
+            }
+            else
+            {
+                <Empty Description="@NoLinksText" />
+            }
+        </Card>
+    </Col>
+</Row>
+
+@if (ShowsBotCards)
+{
+    <br />
+
+    <Row Gutter="16">
+        @if (HasBots)
+        {
+            <AntDesign.Col Span="@BotCardSpan">
+                <Card Title="Sent through bots">
+                    <p class="stat-note">Messages written with an inline bot, such as a GIF or a sticker search, by whoever sent them.</p>
+                    <GroupBreakdownTable Breakdown="@BotBreakdown" EmptyText="No messages through a bot." ShowBar="false" />
+                    <br />
+                    <Table TItem="BotRow" DataSource="@BotRows" PageSize="@BotRows.Count" HidePagination="true" Bordered="true"
+                           Size="@TableSize.Small" RowKey="row => row.BotId">
+                        <PropertyColumn Title="Bot" Property="@(row => row.Name)" />
+                        <PropertyColumn Title="Messages" Property="@(row => row.Messages)" Align="ColumnAlign.Right" Width="@StatisticsDisplayConstants.Tables.CountColumnWidth">@Integer(context.Messages)</PropertyColumn>
+                        <PropertyColumn Title="Used most by" Property="@(row => row.MostBy)" />
+                    </Table>
+                </Card>
+            </AntDesign.Col>
+        }
+        @if (HasCommands)
+        {
+            <AntDesign.Col Span="@CommandCardSpan">
+                <Card Title="Commands">
+                    <p class="stat-note">Bot commands typed in a message, such as /start; a command addressed to one bot counts as the command itself.</p>
+                    <Table TItem="CommandRow" DataSource="@CommandRows" PageSize="@CommandRows.Count" HidePagination="true" Bordered="true"
+                           Size="@TableSize.Small" RowKey="row => row.Command">
+                        <PropertyColumn Title="Command" Property="@(row => row.Command)" />
+                        <PropertyColumn Title="Uses" Property="@(row => row.Uses)" Align="ColumnAlign.Right" Width="@StatisticsDisplayConstants.Tables.CountColumnWidth">@Integer(context.Uses)</PropertyColumn>
+                        <PropertyColumn Title="Used most by" Property="@(row => row.MostBy)" />
+                    </Table>
+                </Card>
+            </AntDesign.Col>
+        }
+    </Row>
+}
+
+@if (HasStickers)
+{
+    <br />
+
+    <Card Title="Stickers">
+        <p class="stat-note">@StickersNote</p>
+        @if (IsGroup)
+        {
+            <GroupBreakdownTable Breakdown="@StickerBreakdown" EmptyText="No stickers." ShowBar="false" />
+        }
+        else
+        {
+            <UserStatTable Stats="@StickerStats" Users="@Statistics.UsersStatistics" />
+        }
+        <br />
+        <StickerGallery Columns="@StickerColumns" Kind="@ConversationKind" ConversationId="@Statistics.TargetDialogId" />
+    </Card>
+}
+
+@if (HasPolls)
+{
+    <br />
+
+    <Card Title="Polls">
+        <p class="stat-note">@PollsNote</p>
+        <KpiGrid>
+            <KpiCard Title="Polls" Value="@NumberFormat.Integer(ChatPolls.PollsCount)" Caption="@PollKindsCaption" />
+            <KpiCard Title="Average turnout" Hint="@TurnoutHint" Value="@AverageTurnoutText" />
+            <KpiCard Title="Average agreement" Hint="@AgreementHint" Value="@AverageAgreementText" />
+            <KpiCard Title="You voted in" Value="@OwnerVotedText" />
+        </KpiGrid>
+        <p class="stat-note stat-note--below">@PollAuthorsLine</p>
+        <PollBlocks Polls="@PollBlocks" OnShow="@(target => ContextPanel.Show(target))" />
+    </Card>
+}
+
+<MessageContextDrawer Source="@ContextSource" Target="@ContextPanel.Target" OnClose="@ContextPanel.Close" />

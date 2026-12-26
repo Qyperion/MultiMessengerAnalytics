@@ -1,0 +1,111 @@
+@using AntDesign.TableModels
+@inherits GroupBreakdownTableComponent
+
+@{
+    RenderFragment<GroupBreakdownRow> nameCell = row =>
+        @<text>@if (RowLink?.Invoke(row) is { } href)
+        {
+            <a href="@href">@row.Name</a>
+        }
+        else
+        {
+            <MemberLink MemberId="@row.UserId" Name="@row.Name" />
+        }</text>;
+
+    RenderFragment<int> columnTitle = columnIndex =>
+        @<text>@Breakdown.ColumnTitles[columnIndex]<HelpHint Text="@Breakdown.ColumnHintAt(columnIndex)" /></text>;
+
+    RenderFragment<(GroupBreakdownRow Row, int Column)> cell = shown =>
+        @<text>@if (IsTagCell(shown.Row, shown.Column))
+        {
+            <Tag>@shown.Row.CellAt(shown.Column)</Tag>
+        }
+        else
+        {
+            @shown.Row.CellAt(shown.Column)
+        }</text>;
+
+    RenderFragment<RowData<GroupBreakdownRow>> tailTable = _ =>
+        @<Table TItem="GroupBreakdownRow" DataSource="@TableTailRows" Context="tailRow"
+                PageSize="@Math.Max(1, Breakdown.TailRows.Count)" HidePagination="true" Size="@TableSize.Small"
+                RowKey="r => r.Rank" RowClassName="@RowClassName">
+            <Column Title="#" TData="int" Align="ColumnAlign.Right">@RankText(tailRow)</Column>
+            <Column Title="@NameColumnTitle" TData="string">@nameCell(tailRow)</Column>
+            @foreach (var columnIndex in ShownColumns)
+            {
+                <Column TData="string" Align="@AlignOf(columnIndex)">
+                    <TitleTemplate>@columnTitle(columnIndex)</TitleTemplate>
+                    <ChildContent>@cell((tailRow, columnIndex))</ChildContent>
+                </Column>
+            }
+        </Table>;
+}
+
+@if (!Breakdown.HasRows)
+{
+    <Empty Description="@EmptyText" />
+}
+else
+{
+    @if (!string.IsNullOrEmpty(Caption))
+    {
+        <div class="stat-note">@Caption</div>
+    }
+
+    @if (ShowChart)
+    {
+        @* Blazor-ApexCharts draws its series once, on creation: the key re-creates the chart for another breakdown. *@
+        <ApexChart @key="Breakdown" TItem="GroupBreakdownRow" Height="@ChartHeight" Options="@BarOptions">
+            @if (BarSplit is { } split)
+            {
+                foreach (var part in new[] { split.First, split.Second })
+                {
+                    <ApexPointSeries TItem="GroupBreakdownRow"
+                                     Items="Breakdown.NamedRows"
+                                     SeriesType="SeriesType.Bar"
+                                     Name="@Breakdown.ColumnTitles[part]"
+                                     XValue="@((GroupBreakdownRow r) => r.Name)"
+                                     YValue="@((GroupBreakdownRow r) => (decimal)(r.SortValueAt(part) ?? 0))"
+                                     ShowDataLabels="true" />
+                }
+            }
+            else
+            {
+                <ApexPointSeries TItem="GroupBreakdownRow"
+                                 Items="Breakdown.NamedRows"
+                                 SeriesType="SeriesType.Bar"
+                                 Name="@BarSeriesName"
+                                 XValue="@((GroupBreakdownRow r) => r.Name)"
+                                 YValue="@((GroupBreakdownRow r) => (decimal)r.BarValue)"
+                                 PointColor="@BarColor"
+                                 ShowDataLabels="true" />
+            }
+        </ApexChart>
+    }
+
+    @if (ShowTable)
+    {
+        @* The component orders the rows, so "Others" stays last under any sort. The key rebuilds the table when its
+           columns change, so a sort never lands on another column. Without a folded tail there is nothing to expand, and
+           the table draws no column for it. *@
+        <Table @key="TableLayout" TItem="GroupBreakdownRow" DataSource="@TableRows" RemoteDataSource="true"
+               Total="@TableRows.Count" OnChange="@OnTableChange" SortDirections="@DescendingFirst"
+               PageSize="@TableRows.Count" HidePagination="true" Bordered="true" Size="@TableSize.Small"
+               RowKey="r => r.Rank" Title="@Title" RowExpandable="@IsRowExpandable" RowClassName="@RowClassName"
+               ExpandTemplate="@(HasTail ? tailTable : null)">
+            <ColumnDefinitions>
+                <Column Title="#" TData="int" Align="ColumnAlign.Right">@RankText(context)</Column>
+                <Column Title="@NameColumnTitle" TData="string">@nameCell(context)</Column>
+                @foreach (var columnIndex in ShownColumns)
+                {
+                    @* A header with a "?" keeps only that hint: the sorter's own tooltip would cover it. *@
+                    <Column TData="double?" Align="@AlignOf(columnIndex)" Sortable="@IsSortable(columnIndex)"
+                            DataIndex="@SortValuePath(columnIndex)" ShowSorterTooltip="@(Breakdown.ColumnHintAt(columnIndex) is null)">
+                        <TitleTemplate>@columnTitle(columnIndex)</TitleTemplate>
+                        <ChildContent>@cell((context, columnIndex))</ChildContent>
+                    </Column>
+                }
+            </ColumnDefinitions>
+        </Table>
+    }
+}

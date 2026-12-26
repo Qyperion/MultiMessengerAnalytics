@@ -1,0 +1,5 @@
+/* AntDesign stretches an input with addons to full width, which in a flex row pushes its neighbours aside. */
+.min-word-length {
+    display: inline-block;
+    flex: none;
+}

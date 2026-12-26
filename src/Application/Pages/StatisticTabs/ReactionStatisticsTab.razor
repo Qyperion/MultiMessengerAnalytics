@@ -1,0 +1,211 @@
+@using MultiMessengerAnalytics.Application.Charting
+@using MultiMessengerAnalytics.Application.Components.Visual.MessagesSearching
+@using MultiMessengerAnalytics.Application.Utilities
+@inherits ReactionStatisticsTabComponent
+
+<Row>
+    <Col Span="24">
+        @if (IsGroup)
+        {
+            <Card Title="Reactions received by member">
+                <GroupBreakdownTable Breakdown="@ReactionsBreakdown" EmptyText="@NoReactionsText"
+                                     BarValueAxisTitle="Reactions"
+                                     BarSeriesName="Reactions" />
+            </Card>
+        }
+        else
+        {
+            <UserStatTable Title="Reactions received by user" Stats="@TableStats" Users="@Statistics.UsersStatistics" />
+        }
+    </Col>
+</Row>
+
+<br />
+
+<Row>
+    <Col Span="24">
+        <Card Title="Top reactions">
+            <ChildContent>
+                <StatSection HasData="@AllReactions.TopReactions.Any()"
+                             EmptyDescription="@NoReactionsText">
+                    <div class="reactions-grid">
+                        @foreach (var reaction in AllReactions.TopReactions.Take(StatisticsConstants.Reactions.TopReactionsCount))
+                        {
+                            <div class="reaction-item" title="@(reaction.IsCustomEmoji ? ReactionLabel.CustomEmojiHint : null)">
+                                <span class="reaction-emoji">@ReactionLabel.Glyph(reaction.Emoji, reaction.IsCustomEmoji)</span>
+                                <span class="reaction-count">@NumberFormat.Integer(reaction.Count)</span>
+                            </div>
+                        }
+                    </div>
+                </StatSection>
+            </ChildContent>
+        </Card>
+    </Col>
+</Row>
+
+<br/>
+
+@if (Givers is { } givers)
+{
+    @if (IsLowCoverage)
+    {
+        <Alert Type="@AlertType.Warning" ShowIcon="true" Message="@CoverageText" Class="stat-alert" />
+    }
+    else if (IsPartialCoverage)
+    {
+        <p class="stat-note">@CoverageText</p>
+    }
+
+    <Card Title="Reactions given">
+        <p class="stat-note">@GivenNote</p>
+        <div class="given-split">
+            @if (givers.First.Given > 0)
+            {
+                <div class="given-split__part" style="@givers.First.PartStyle" title="@givers.First.Label">@givers.First.Label</div>
+            }
+            @if (givers.Second.Given > 0)
+            {
+                <div class="given-split__part given-split__part--end" style="@givers.Second.PartStyle" title="@givers.Second.Label">@givers.Second.Label</div>
+            }
+        </div>
+        <div class="given-split__most">
+            <span>Most given: <span class="table-emoji">@givers.First.MostGiven</span></span>
+            <span>Most given: <span class="table-emoji">@givers.Second.MostGiven</span></span>
+        </div>
+        <p class="stat-note stat-note--below">@GenerositySentence(givers)</p>
+    </Card>
+
+    <br/>
+}
+
+@if (KindRows.Count > 0)
+{
+    <Card>
+        <TitleTemplate>Reaction kinds<HelpHint Text="@KindsHint" /></TitleTemplate>
+        <ChildContent>
+            <div class="stat-note">@KindsNote</div>
+            @if (KindBarRows.Count > 0)
+            {
+                <ApexChart @key="@KindChartOptions" TItem="ReactionKindRow" Height="@KindChartHeight" Options="@KindChartOptions">
+                    @foreach (var kind in BarKinds)
+                    {
+                        <ApexPointSeries TItem="ReactionKindRow"
+                                         Items="@KindBarRows"
+                                         SeriesType="SeriesType.Bar"
+                                         Name="@ReactionKindText.Name(kind)"
+                                         XValue="@KindLabel"
+                                         YValue="@(row => KindShare(row, kind))"
+                                         ShowDataLabels="true" />
+                    }
+                </ApexChart>
+            }
+            <Table TItem="ReactionKindRow" DataSource="@KindRows" PageSize="@KindRows.Count" HidePagination="true" Bordered="true" Size="@TableSize.Small" RowKey="row => row.Key">
+                <PropertyColumn Title="@ParticipantNoun" Property="@(row => row.Name)">
+                    @if (IsGroup && context.MemberId is { } memberId)
+                    {
+                        <UserNameWithBullet Color="@ColorOfMember(memberId)" Name="@context.Name" MemberId="@memberId" />
+                    }
+                    else
+                    {
+                        @context.Name
+                    }
+                </PropertyColumn>
+                @if (ShowsKindDirections)
+                {
+                    <PropertyColumn Title="Reactions" Property="@(row => row.Direction)" />
+                }
+                @foreach (var kind in ShownKinds)
+                {
+                    <Column Title="@ReactionKindText.Name(kind)" TData="int" Align="ColumnAlign.Right">@Integer(context.Counts[kind])</Column>
+                }
+                <Column Title="Total" TData="int" Align="ColumnAlign.Right">@Integer(context.Counts.Total)</Column>
+            </Table>
+            @if (HasKindYears)
+            {
+                <div class="stat-note stat-note--below">@KindYearsNote</div>
+                <ApexChart @key="@KindYearChartOptions" TItem="YearReactionKinds" Height="@ChartHeights.FullWidth" Options="@KindYearChartOptions">
+                    @foreach (var kind in YearKinds)
+                    {
+                        <ApexPointSeries TItem="YearReactionKinds"
+                                         Items="@KindYears"
+                                         SeriesType="SeriesType.Bar"
+                                         Name="@ReactionKindText.Name(kind)"
+                                         XValue="@YearLabel"
+                                         YValue="@(year => KindYearShare(year, kind))"
+                                         ShowDataLabels="true" />
+                    }
+                </ApexChart>
+                <PartialPeriodNote Marks="@KindYearPartialPeriods" />
+            }
+        </ChildContent>
+    </Card>
+
+    <br/>
+}
+
+<Row>
+    <Col Span="24">
+        <Card Title="Reactions by message type">
+            <ChildContent>
+                <StatSection HasData="@(ReactionsByType.Count > 0)" EmptyDescription="@NoReactionsText">
+                    <Table TItem="ReactionsByTypeRow" DataSource="@ReactionsByType" PageSize="@ReactionsByType.Count" HidePagination="true" Bordered="true" Size="@TableSize.Small" RowKey="x => x.Name">
+                        <PropertyColumn Title="Message type" Property="@(c => c.Name)">@context.Name<HelpHint Text="@context.Hint" /></PropertyColumn>
+                        <PropertyColumn Title="Messages" Property="@(c => c.MessagesCount)" Align="ColumnAlign.Right">@Integer(context.MessagesCount)</PropertyColumn>
+                        <PropertyColumn Title="With reactions %" Property="@(c => NumberFormat.PercentValue(c.MessagesWithReactionsPercentage))" Align="ColumnAlign.Right" />
+                        <PropertyColumn Title="Total reactions" Property="@(c => c.TotalReactions)" Align="ColumnAlign.Right">@Integer(context.TotalReactions)</PropertyColumn>
+                        @if (StacksReactions)
+                        {
+                            <PropertyColumn Title="Average reactions per reacted message" Property="@(c => FormatAverageReactions(c))" Align="ColumnAlign.Right" />
+                        }
+                        <PropertyColumn Title="Top reaction" Property="@(c => FormatTopReaction(c))">
+                            @if (context.TopReaction is null)
+                            {
+                                @FormatTopReaction(context)
+                            }
+                            else
+                            {
+                                <span class="table-emoji">@FormatTopReaction(context)</span>
+                            }
+                        </PropertyColumn>
+                    </Table>
+                </StatSection>
+            </ChildContent>
+        </Card>
+    </Col>
+</Row>
+
+@if (ReactedMediaRows.Count > 0)
+{
+    <br/>
+
+    <Card Title="Most reacted media">
+        <Table TItem="ReactedMediaRow" DataSource="@ReactedMediaRows" PageSize="@ReactedMediaRows.Count" HidePagination="true" Bordered="true" Size="@TableSize.Small" RowKey="row => row.Rank">
+            <PropertyColumn Title="#" Property="@(row => row.Rank)" Align="ColumnAlign.Right" />
+            @if (ShowsPreviews)
+            {
+                <Column Title="" TData="string" Width="@MediaPreviewColumnWidth">
+                    @if (context.Picture is { } picture)
+                    {
+                        <MediaPreview Place="@picture" />
+                    }
+                </Column>
+            }
+            <PropertyColumn Title="Type" Property="@(row => row.Type)" />
+            <PropertyColumn Title="Day" Property="@(row => row.Day)" Align="ColumnAlign.Right" />
+            <Column Title="@ParticipantNoun" TData="string">
+                <UserNameWithBullet Color="@ColorOfMember(context.UserId)" Name="@context.Name" MemberId="@context.UserId" />
+            </Column>
+            <PropertyColumn Title="Caption" Property="@(row => row.Caption)" />
+            <PropertyColumn Title="Reactions" Property="@(row => row.Reactions)" />
+            <ActionColumn Title="">
+                @if (context.Target is { } target)
+                {
+                    <MessageContextLink Text="@MessageContextLinkComponent.ShowInChatText" OnClick="@(() => ContextPanel.Show(target))" />
+                }
+            </ActionColumn>
+        </Table>
+        <div class="stat-note stat-note--below">@ReactedMediaNote</div>
+    </Card>
+}
+
+<MessageContextDrawer Source="@ContextSource" Target="@ContextPanel.Target" OnClose="@ContextPanel.Close" />

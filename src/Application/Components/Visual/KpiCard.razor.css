@@ -1,0 +1,41 @@
+.kpi-card__title {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: 12px;
+}
+
+.kpi-card__action {
+    white-space: nowrap;
+}
+
+/* A tile that leads somewhere rises under the pointer; a click still follows the link in its title. */
+.kpi-card.ant-card:has(.kpi-card__action) {
+    transition: transform 0.12s, box-shadow 0.12s;
+}
+
+.kpi-card.ant-card:has(.kpi-card__action):hover {
+    transform: translateY(-3px);
+    box-shadow: var(--shadow-card-lifted);
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .kpi-card.ant-card:has(.kpi-card__action) {
+        transition: none;
+    }
+
+    .kpi-card.ant-card:has(.kpi-card__action):hover {
+        transform: none;
+    }
+}
+
+.kpi-card__caption {
+    color: var(--text-informative);
+}
+
+.kpi-card__quote {
+    margin-top: 8px;
+    font-style: italic;
+    color: var(--text-informative);
+    overflow-wrap: anywhere;
+}

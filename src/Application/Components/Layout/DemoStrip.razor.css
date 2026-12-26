@@ -1,0 +1,18 @@
+/* ProLayout has no place above its top bar, so the strip comes with the footer and its order lifts it there: both are
+   children of the same column. */
+.demo-strip {
+    display: flex;
+    flex: none;
+    order: -1;
+    align-items: center;
+    justify-content: center;
+    gap: var(--space-sm);
+    height: 36px;
+    border-bottom: 1px solid var(--primary-border);
+    background: var(--primary-bg);
+    color: var(--text-heading);
+}
+
+.demo-strip__icon {
+    color: var(--primary);
+}

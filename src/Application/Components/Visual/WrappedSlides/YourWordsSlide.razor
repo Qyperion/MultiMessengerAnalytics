@@ -1,0 +1,12 @@
+@using MultiMessengerAnalytics.Application.Models.Wrapped
+@inherits YourWordsSlideComponent
+
+<WrappedSlideFrame Slide="@Slide" HeadlineSize="WrappedHeadlineSize.Compact">
+    <div class="wrapped-two-columns">
+        <WordBars Title="@WrappedPerson.OwnerLabel" Items="@WrappedBarItem.Of(Slide.Data.Owner.TopWords)" Color="@OwnerColor" />
+        @if (Slide.Data.TopWords.Count > 0)
+        {
+            <WordBars Title="The group" Items="@WrappedBarItem.Of(Slide.Data.TopWords)" Color="@WrappedColors.Group" />
+        }
+    </div>
+</WrappedSlideFrame>

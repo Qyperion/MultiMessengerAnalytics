@@ -1,0 +1,46 @@
+@inherits SavedAccountsListComponent
+
+@if (SavedAccounts.Count > 0)
+{
+    <div class="saved-accounts__label">Continue as</div>
+    @foreach (var account in SavedAccounts)
+    {
+        <div class="saved-account">
+            <button type="button" class="choice-card saved-account__main @(account.NotOpened ? "saved-account__main--not-opened" : null)"
+                    disabled="@(ResumingSessionId is not null)"
+                    @onclick="@(() => OpenAccount(account))">
+                <AccountAvatar PhotoSrc="@account.PhotoSrc" Name="@account.Name" Pixels="@AvatarPixels" Class="saved-account__avatar" />
+                <span class="saved-account__text">
+                    <span class="saved-account__name">
+                        @account.Name
+                        @if (account.IsImport)
+                        {
+                            <span class="saved-account__tag">@account.ProviderName</span>
+                        }
+                    </span>
+                    <span class="saved-account__details">@account.Details</span>
+                </span>
+                <span class="saved-account__go">
+                    @if (ResumingSessionId == account.SessionId)
+                    {
+                        <Icon Type="loading" />
+                    }
+                    @account.GoText
+                </span>
+            </button>
+            <Tooltip Title="@AccountDeletionPrompt.ActionName">
+                <Button Type="@ButtonType.Text" Danger Disabled="@(ResumingSessionId is not null)"
+                        OnClick="@(() => AskToDeleteAccount(account))">
+                    <Icon Type="delete" Theme="@IconThemeType.Outline" />
+                </Button>
+            </Tooltip>
+        </div>
+        @if (account.Hint is { } hint)
+        {
+            <div class="saved-account__hint">@hint</div>
+        }
+    }
+    <Divider Plain>@(OffersFileImport ? "or add an account or an export" : "or add another account")</Divider>
+
+    <DeleteAccountDataDialog Prompt="@AccountDeletion" OnDeleted="@LoadSavedAccounts" />
+}

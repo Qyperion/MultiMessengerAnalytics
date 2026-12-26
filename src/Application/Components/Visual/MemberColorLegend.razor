@@ -1,0 +1,83 @@
+@using MultiMessengerAnalytics.Application.Utilities
+@inherits MemberColorLegendComponent
+
+@if (MemberChips.Count > 0)
+{
+    <div class="@(AreChipsShown ? "member-color-legend" : "member-color-legend member-color-legend--collapsed")" @ref="Legend">
+        <button type="button"
+                class="member-color-legend__toggle"
+                aria-expanded="@(AreChipsShown ? "true" : "false")"
+                @onclick="ToggleChips">
+            <Icon Type="@IconType.Outline.Right" />
+            <span>Member colors</span>
+        </button>
+        <div class="member-color-legend__chips">
+            <Tooltip Title="@($"All members combined · {NumberFormat.Quantity(AllMessages, "message")}")">
+                <span class="member-color-legend__chip">
+                    <span class="member-dot" style="background-color: @AllColor"></span>
+                    <span class="member-color-legend__name">All</span>
+                </span>
+            </Tooltip>
+            @foreach (var chip in ShownChips)
+            {
+                <Tooltip Title="@NumberFormat.Quantity(chip.Messages, "message")">
+                    <span class="member-color-legend__chip">
+                        <span class="member-dot" style="background-color: @chip.Color"></span>
+                        <span class="member-color-legend__name">@chip.Name</span>
+                    </span>
+                </Tooltip>
+            }
+            @if (FoldedChips.Count > 0)
+            {
+                <Tooltip>
+                    <TitleTemplate>
+                        @foreach (var chip in FoldedChips)
+                        {
+                            <span class="member-color-legend__folded">
+                                <span class="member-dot" style="background-color: @chip.Color"></span>
+                                <span>@chip.Name · @NumberFormat.Quantity(chip.Messages, "message")</span>
+                            </span>
+                        }
+                    </TitleTemplate>
+                    <ChildContent>
+                        <span class="member-color-legend__chip member-color-legend__chip--more">@FoldedLabel</span>
+                    </ChildContent>
+                </Tooltip>
+            }
+            @if (OthersCount > 0)
+            {
+                <Tooltip Title="Members past the distinctly colored top are gray here and in the folded “Others”; a chart that draws one of them on their own may give them a muted shade.">
+                    <span class="member-color-legend__chip">
+                        <span class="member-dot" style="background-color: @OthersColor"></span>
+                        <span class="member-color-legend__name">@GroupPresentationContext.OthersLabel(OthersCount)</span>
+                    </span>
+                </Tooltip>
+            }
+        </div>
+        @if (Extra is not null)
+        {
+            <div class="member-color-legend__extra">@Extra</div>
+        }
+        <div class="member-color-legend__measure" aria-hidden="true">
+            <span class="member-color-legend__chip" data-chip="all">
+                <span class="member-dot"></span>
+                <span class="member-color-legend__name">All</span>
+            </span>
+            @foreach (var chip in MemberChips)
+            {
+                <span class="member-color-legend__chip" data-chip="member">
+                    <span class="member-dot"></span>
+                    <span class="member-color-legend__name">@chip.Name</span>
+                </span>
+            }
+            <span class="member-color-legend__chip member-color-legend__chip--more" data-chip="more">@WidestFoldedLabel</span>
+            @if (OthersCount > 0)
+            {
+                <span class="member-color-legend__chip" data-chip="others">
+                    <span class="member-dot"></span>
+                    <span class="member-color-legend__name">@GroupPresentationContext.OthersLabel(OthersCount)</span>
+                </span>
+            }
+        </div>
+    </div>
+}

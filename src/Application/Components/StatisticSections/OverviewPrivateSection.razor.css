@@ -1,0 +1,36 @@
+.count-stat-section {
+    display: grid !important;
+    grid-template-columns: repeat(3, 1fr) !important;
+    gap: 14px !important;
+}
+
+.count-stat-section ::deep .count-stat-card {
+    padding: 0 !important;
+}
+
+.count-stat-section ::deep .count-stat-card.count-stat-card--centered {
+    display: flex;
+    flex-direction: column;
+}
+
+.count-stat-section ::deep .count-stat-card--centered > .ant-card-body {
+    display: flex;
+    flex: 1 1 auto;
+    flex-direction: column;
+    justify-content: center;
+}
+
+.avg-length {
+    display: flex;
+    flex-direction: column;
+    gap: 28px;
+    padding: 0 24px;
+}
+
+.avg-length ::deep .proportion-bar {
+    margin-top: 6px;
+}
+
+.avg-length__note {
+    color: var(--text-informative);
+}

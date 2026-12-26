@@ -1,0 +1,3 @@
+﻿namespace MultiMessengerAnalytics.ConversationProvider.TelegramExport;
+
+public class TelegramExportConversationProvider : ConversationProviderBase<TelegramExportConversationProviderInfo, TelegramExportProviderFactory>;

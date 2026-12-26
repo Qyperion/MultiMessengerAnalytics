@@ -1,0 +1,8 @@
+{
+  // An index past the Web host's list adds the provider to it, however long the list grows.
+  "ConversationProvidersConfiguration": {
+    "EnabledConversationProviders": {
+      "100": "MultiMessengerAnalytics.ConversationProvider.Synthetic"
+    }
+  }
+}

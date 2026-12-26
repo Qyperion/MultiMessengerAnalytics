@@ -1,0 +1,37 @@
+@attribute [Route(AppRoutes.NotFound)]
+@layout EmptyLayout
+@inherits NotFoundComponent
+
+@if (IsSignedIn is true)
+{
+    <LayoutView Layout="@typeof(MainLayout)">
+        <PageCrumbs PageName="@Title" Trail="@([new(Title)])" StartsAtHome="false" />
+
+        <Card>
+            <div class="ant-result not-found">
+                <div class="ant-result-icon not-found__icon"><FaIcon Icon="@Fas.Compass" /></div>
+                <div class="ant-result-title">@Heading</div>
+                <div class="ant-result-subtitle">@Explanation</div>
+                <div class="ant-result-extra">
+                    <a class="ant-btn ant-btn-primary" href="@AppRoutes.Dashboard">@GoToHome</a>
+                    <Button OnClick="@GoBackAsync">Back</Button>
+                </div>
+            </div>
+        </Card>
+    </LayoutView>
+}
+else if (IsSignedIn is false)
+{
+    <LayoutView Layout="@typeof(LoginLayout)">
+        <PageTitle>@BrowserTitle.Of(Title)</PageTitle>
+
+        <div class="ant-result not-found">
+            <div class="ant-result-icon not-found__icon"><FaIcon Icon="@Fas.Compass" /></div>
+            <div class="ant-result-title">@Heading</div>
+            <div class="ant-result-subtitle">@Explanation</div>
+            <div class="ant-result-extra">
+                <a class="ant-btn ant-btn-primary" href="@AppRoutes.Home">@GoToSignIn</a>
+            </div>
+        </div>
+    </LayoutView>
+}

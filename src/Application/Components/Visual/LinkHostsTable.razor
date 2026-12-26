@@ -1,0 +1,27 @@
+@using MultiMessengerAnalytics.Application.Utilities
+@inherits LinkHostsTableComponent
+
+<Table TItem="LinkHostAggregate" DataSource="@Hosts" Bordered Size="@TableSize.Small">
+    <ColumnDefinitions>
+        <PropertyColumn Title="Host" Property="@(c => c.Host)" Sortable Filterable />
+        <Column Title="Links" TData="int" DataIndex="@nameof(context.LinksCount)" Sortable Align="ColumnAlign.Right">@NumberFormat.Integer(context.LinksCount)</Column>
+    </ColumnDefinitions>
+    <ExpandTemplate Context="rowData">
+        <Table DataSource="@LinksOf(rowData.Data)" Size="@TableSize.Small" RowKey="row => row.Index">
+            <ChildContent>
+                <Column Title="Date" TData="DateTime" DataIndex="MessageDate" Sortable Align="ColumnAlign.Right"><span class="table-date">@DateFormat.DayAndTime(context.MessageDate)</span></Column>
+                @if (ShowsSender)
+                {
+                    <Column TData="string" DataIndex="Sender" Sortable Filterable />
+                }
+                <Column TData="string" DataIndex="Url" Sortable Filterable />
+            </ChildContent>
+            <PaginationTemplate Context="pager">
+                <TablePagination Total="@pager.Total" PageSize="@pager.PageSize" Current="@pager.PageIndex" OnChange="@pager.HandlePageChange" Unit="link" />
+            </PaginationTemplate>
+        </Table>
+    </ExpandTemplate>
+    <PaginationTemplate Context="pager">
+        <TablePagination Total="@pager.Total" PageSize="@pager.PageSize" Current="@pager.PageIndex" OnChange="@pager.HandlePageChange" Unit="host" />
+    </PaginationTemplate>
+</Table>

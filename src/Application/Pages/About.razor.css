@@ -1,0 +1,105 @@
+.about-page {
+    flex: 1 0 auto;
+    padding: 40px 64px 24px;
+}
+
+.about-card {
+    max-width: 980px;
+    margin: 0 auto;
+    padding: 36px 48px 32px;
+    border-radius: var(--radius-card);
+    background: #fff;
+    box-shadow: 0 6px 24px rgba(0, 0, 0, 0.08);
+}
+
+.about-back {
+    display: inline-block;
+    margin-bottom: 20px;
+}
+
+.about-brand {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+}
+
+.about-brand__logo {
+    height: 48px;
+}
+
+.about-brand__title {
+    margin: 0;
+    font-size: 30px;
+    font-weight: 600;
+}
+
+.about-intro {
+    margin: 16px 0 0;
+    font-size: 16px;
+    line-height: 1.6;
+    color: var(--text-informative);
+}
+
+.about-section {
+    margin-top: 36px;
+}
+
+.about-section__title {
+    margin: 0 0 16px;
+    font-size: 20px;
+    font-weight: 500;
+}
+
+.about-text {
+    margin: 0;
+    line-height: 1.6;
+}
+
+.about-steps {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 16px;
+}
+
+.about-step {
+    padding: 16px;
+    border: 1px solid var(--border-split);
+    border-radius: 8px;
+}
+
+.about-step__title {
+    margin-bottom: 6px;
+    font-weight: 600;
+}
+
+.about-step__text {
+    font-size: 13px;
+    line-height: 1.5;
+    color: var(--text-informative);
+}
+
+.about-page code,
+.about-page ::deep code {
+    padding: 1px 4px;
+    border-radius: 4px;
+    background: var(--surface-muted);
+    font-size: 13px;
+}
+
+.about-page ::deep .about-faq {
+    background: transparent;
+}
+
+.about-page ::deep .about-faq > .ant-collapse-item > .ant-collapse-header {
+    padding-left: 0;
+}
+
+.about-page ::deep .about-question {
+    font-weight: 500;
+}
+
+.about-page ::deep .about-faq .ant-collapse-content > .ant-collapse-content-box {
+    padding: 0 0 16px;
+    line-height: 1.6;
+    color: var(--text-informative);
+}

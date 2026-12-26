@@ -1,0 +1,39 @@
+@inherits PosterComponent
+
+<div class="wrapped-poster-stage">
+    <div class="wrapped-poster wr-rise">
+        <div class="wrapped-poster__head">
+            <div>
+                <div class="wrapped-poster__title">@Title</div>
+                <div class="wrapped-poster__year">@Year</div>
+            </div>
+            @Badge
+        </div>
+        <div class="wrapped-poster__facts">
+            @foreach (var fact in Facts)
+            {
+                <div>
+                    <div class="wrapped-poster__label">@fact.Label</div>
+                    <div class="wrapped-poster__value @WrappedTextLineComponent.ToneClass(fact.Tone)">@fact.Value</div>
+                    <div class="wrapped-poster__caption">@fact.Caption</div>
+                </div>
+            }
+        </div>
+        <div class="wrapped-poster__foot">
+            <span>@BrowserTitle.AppName</span>
+            <span>Year Wrapped</span>
+        </div>
+    </div>
+
+    <div class="wrapped-poster__actions wr-rise" style="@WrappedCss.Order(3)">
+        @if (BackHref is { } backHref)
+        {
+            <a class="wrapped-poster__action is-primary" href="@backHref">Back to statistics</a>
+        }
+        <button type="button" class="wrapped-poster__action" @onclick="OnReplay">Replay</button>
+        @if (OtherYearHref is { } otherYearHref)
+        {
+            <a class="wrapped-poster__action" href="@otherYearHref">@OtherYearLabel</a>
+        }
+    </div>
+</div>

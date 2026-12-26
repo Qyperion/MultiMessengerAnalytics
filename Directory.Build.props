@@ -1,0 +1,25 @@
+<Project>
+
+  <PropertyGroup>
+    <TargetFramework>net11.0</TargetFramework>
+    <LangVersion>15.0</LangVersion>
+    <ImplicitUsings>enable</ImplicitUsings>
+
+    <!-- The only warnings-as-errors gate in the repo. -->
+    <Nullable>enable</Nullable>
+    <WarningsAsErrors>$(WarningsAsErrors);nullable;RZ10012</WarningsAsErrors>
+
+    <AssemblyName>MultiMessengerAnalytics.$(MSBuildProjectName)</AssemblyName>
+    <RootNamespace>MultiMessengerAnalytics.$(MSBuildProjectName)</RootNamespace>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Meziantou.Analyzer" Version="3.0.360" PrivateAssets="all"
+                      IncludeAssets="runtime; build; native; contentfiles; analyzers" />
+  </ItemGroup>
+
+  <ItemGroup Condition="$(MSBuildProjectDirectory.StartsWith('$(MSBuildThisFileDirectory)src'))">
+    <InternalsVisibleTo Include="MultiMessengerAnalytics.UnitTests" />
+  </ItemGroup>
+
+</Project>

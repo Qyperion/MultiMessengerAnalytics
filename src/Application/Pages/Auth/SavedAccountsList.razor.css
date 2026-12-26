@@ -1,0 +1,94 @@
+.saved-accounts__label {
+    margin: 4px 0 8px;
+    font-size: 13px;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    color: var(--text-secondary);
+}
+
+.saved-account {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    margin-bottom: 8px;
+}
+
+.saved-account__main {
+    flex: 1;
+    min-width: 0;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 10px 14px;
+    text-align: left;
+}
+
+.saved-account__main--not-opened {
+    border-color: #ffd591;
+    background: var(--highlight-bg);
+}
+
+.saved-account__main--not-opened .saved-account__details {
+    color: #ad6800;
+}
+
+.saved-account__hint {
+    margin: -2px 0 10px 2px;
+    font-size: 13px;
+    color: var(--text-secondary);
+}
+
+.saved-account__main ::deep .saved-account__avatar {
+    flex: none;
+}
+
+.saved-account__main ::deep .saved-account__avatar.account-avatar__initials {
+    background: #722ed1;
+}
+
+/* The row's own size, not the half of the avatar's width the avatar sets inline. */
+.saved-account__main ::deep .saved-account__avatar .ant-avatar-string {
+    font-size: 14px;
+}
+
+.saved-account__main ::deep .saved-account__avatar .anticon {
+    font-size: 18px;
+}
+
+.saved-account__text {
+    flex: 1;
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+}
+
+.saved-account__name {
+    font-size: 15px;
+    font-weight: 600;
+    color: var(--text-heading);
+}
+
+.saved-account__tag {
+    margin-left: 6px;
+    padding: 1px 7px;
+    border: 1px solid var(--primary-border);
+    border-radius: 4px;
+    background: var(--primary-bg);
+    font-size: 12px;
+    font-weight: 500;
+    color: #096dd9;
+    vertical-align: 1px;
+}
+
+.saved-account__details {
+    font-size: 13px;
+    color: var(--text-secondary);
+}
+
+.saved-account__go {
+    flex: none;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    color: var(--primary);
+}

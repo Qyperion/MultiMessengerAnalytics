@@ -1,0 +1,19 @@
+# Only what the image is built from gets in. Local files lie beside the sources, exports and pictures of real chats among
+# them, and a new one is left out without a line here.
+*
+
+!global.json
+!.editorconfig
+!Directory.Build.props
+!Directory.Build.targets
+!LICENSE
+!THIRD-PARTY-NOTICES.md
+!src
+!tests/DemoExport
+!tests/TestData
+
+src/Desktop
+**/bin
+**/obj
+**/TestResults
+**/*.user

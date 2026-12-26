@@ -1,0 +1,6 @@
+@inherits MemberRaceChartComponent
+
+@if (Options is not null)
+{
+    <SafeEChart Owner="@this" Options="@Options" OnReady="@OnChartReady" Height="@ChartHeight" />
+}

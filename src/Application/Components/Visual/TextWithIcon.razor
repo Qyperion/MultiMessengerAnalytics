@@ -1,0 +1,25 @@
+@inherits TextWithIconComponent
+
+<Space Align="@SpaceAlign.Center">
+    @if (Icon is not null)
+    {
+        <SpaceItem>
+            <div class="space-item">
+                <FaIcon Icon="Icon" />
+            </div>
+        </SpaceItem>
+    }
+    @if (!string.IsNullOrEmpty(Text))
+    {
+        if (Level is null)
+        {
+            <SpaceItem>@Text</SpaceItem>
+        }
+        else
+        {
+            <SpaceItem>
+                <Title Level="@Level.Value" Style="margin-bottom: 0;">@Text</Title>
+            </SpaceItem>
+        }
+    }
+</Space>

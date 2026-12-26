@@ -1,0 +1,28 @@
+.setting-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+}
+
+.setting-input {
+    position: relative;
+    flex: none;
+}
+
+/* Left of the step arrows, which the field shows at its right edge under the pointer; clicks go through to the field. */
+.setting-input__unit {
+    position: absolute;
+    top: 0;
+    right: 30px;
+    bottom: 0;
+    display: flex;
+    align-items: center;
+    color: var(--text-muted);
+    font-size: 13px;
+    pointer-events: none;
+}
+
+.setting-input--unit ::deep .ant-input-number-input {
+    padding-right: calc(30px + var(--setting-unit-chars) * 1ch);
+}

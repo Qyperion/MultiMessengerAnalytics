@@ -1,0 +1,13 @@
+@inherits PodiumComponent
+
+<div class="wrapped-podium">
+    @foreach (int rank in FromLeftToRight)
+    {
+        var place = Places[rank];
+        <div class="wrapped-podium__step wr-grow" style="@StepStyle(rank)">
+            <b>@(rank + 1)</b>
+            <em>@place.Name</em>
+            <small>@place.Caption</small>
+        </div>
+    }
+</div>

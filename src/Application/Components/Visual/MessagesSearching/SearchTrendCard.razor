@@ -1,0 +1,29 @@
+@using MultiMessengerAnalytics.Application.Models.MessagesSearching
+@using MultiMessengerAnalytics.Application.Charting
+@inherits SearchTrendCardComponent
+
+@if (Trend is { } trend)
+{
+    <Card Title="Matches by month">
+        <div class="search-trend">
+            <ApexChart @key="@ChartKey" TItem="SearchTrendMonth" Height="@ChartHeights.Strip" Options="@ChartOptions" OnDataPointSelection="@OnBarClicked">
+                @foreach (var series in trend.Series)
+                {
+                    var capturedSeries = series;
+                    <ApexPointSeries TItem="SearchTrendMonth"
+                                     Items="@trend.Months"
+                                     SeriesType="SeriesType.Bar"
+                                     Name="@capturedSeries.Name"
+                                     XValue="@(month => month.Label)"
+                                     YValue="@(month => month.Counts[capturedSeries.Index])"
+                                     ShowDataLabels="false" />
+                }
+            </ApexChart>
+        </div>
+        @if (trend.DrawsPartialMonth)
+        {
+            <PartialPeriodNote Marks="@trend.PartialMonths" Legend="@PartialMonthsLegend" />
+        }
+        <div class="stat-note stat-note--below">@SummaryLine</div>
+    </Card>
+}

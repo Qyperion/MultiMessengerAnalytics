@@ -1,0 +1,100 @@
+@using MultiMessengerAnalytics.Application.Extensions
+@using MultiMessengerAnalytics.Application.Utilities
+@using MultiMessengerAnalytics.Domain.Utilities.Extensions
+@using MultiMessengerAnalytics.Application.Charting
+@inherits EditStatisticsTabComponent
+
+<MissingDataNote Text="@EditTimesNote" />
+
+@if (EditStats is { } edits)
+{
+    <Card Title="Edits overview">
+        @if (TellsEditDates)
+        {
+            <Row Gutter="16">
+                <AntDesign.Col Span="12">
+                    <Row Gutter="16" Class="kpi-mini-grid">
+                        <AntDesign.Col Span="12">
+                            <KpiCard Variant="@KpiCardVariant.Plain" Title="Edited messages" Value="@NumberFormat.Integer(edits.EditedMessagesCount)" />
+                        </AntDesign.Col>
+                        <AntDesign.Col Span="12">
+                            <KpiCard Variant="@KpiCardVariant.Plain" Title="Edit %" Value="@NumberFormat.PercentValue(edits.EditPercentage)" />
+                        </AntDesign.Col>
+                        <AntDesign.Col Span="12">
+                            <KpiCard Variant="@KpiCardVariant.Plain" Title="@QuickEditsTitle" Value="@NumberFormat.Integer(edits.QuickEditsCount)" />
+                        </AntDesign.Col>
+                        <AntDesign.Col Span="12">
+                            <KpiCard Variant="@KpiCardVariant.Plain" Title="@LateEditsTitle" Value="@NumberFormat.Integer(edits.LateEditsCount)" />
+                        </AntDesign.Col>
+                        <AntDesign.Col Span="12">
+                            <KpiCard Variant="@KpiCardVariant.Plain" Title="Average time to edit" Hint="@AverageTimeToEditHint" Value="@edits.AverageTimeToEditMinutes.FormatMinutesAsDuration()" />
+                        </AntDesign.Col>
+                        <AntDesign.Col Span="12">
+                            <KpiCard Variant="@KpiCardVariant.Plain" Title="Median time to edit" Value="@edits.MedianTimeToEditMinutes.FormatMinutesAsDuration()" />
+                        </AntDesign.Col>
+                        <AntDesign.Col Span="12">
+                            <KpiCard Variant="@KpiCardVariant.Plain" Title="Fastest edit" Value="@edits.FastestEditMinutes.FormatMinutesAsDuration()" />
+                        </AntDesign.Col>
+                        <AntDesign.Col Span="12">
+                            <KpiCard Variant="@KpiCardVariant.Plain" Title="Slowest edit" Value="@edits.SlowestEditMinutes.FormatMinutesAsDuration()" />
+                        </AntDesign.Col>
+                    </Row>
+                </AntDesign.Col>
+                <AntDesign.Col Span="12">
+                    @if (HasEditTimeBuckets(edits))
+                    {
+                        <div class="split-chart-title">Time-to-edit distribution</div>
+                        <ApexChart TItem="ChartPoint"
+                                   Height="@ChartHeights.Half"
+                                   Options="@HistogramOptions(edits)">
+                            <ApexPointSeries TItem="ChartPoint"
+                                             Items="@HistogramPoints(edits)"
+                                             SeriesType="SeriesType.Bar"
+                                             Name="Edits"
+                                             XValue="@(point => point.X)"
+                                             YValue="@(point => point.Y)"
+                                             ShowDataLabels="true" />
+                        </ApexChart>
+                    }
+                    else
+                    {
+                        <Empty Description="@($"No edited messages {InChatOrPeriod}.")" />
+                    }
+                </AntDesign.Col>
+            </Row>
+        }
+        else
+        {
+            <Row Gutter="16" Class="kpi-mini-grid">
+                <AntDesign.Col Span="6">
+                    <KpiCard Variant="@KpiCardVariant.Plain" Title="Edited messages" Value="@NumberFormat.Integer(edits.EditedMessagesCount)" />
+                </AntDesign.Col>
+                <AntDesign.Col Span="6">
+                    <KpiCard Variant="@KpiCardVariant.Plain" Title="Edit %" Value="@NumberFormat.PercentValue(edits.EditPercentage)" />
+                </AntDesign.Col>
+            </Row>
+        }
+    </Card>
+
+    @if (!HasOneParticipant)
+    {
+        <br />
+
+        <Row>
+            <AntDesign.Col Span="24">
+                @if (IsGroup)
+                {
+                    <Card Title="Edits by member">
+                        <GroupBreakdownTable Breakdown="@EditsBreakdown" EmptyText="@($"No edited messages {InChatOrPeriod}.")"
+                                             BarValueAxisTitle="Edited messages"
+                                             BarSeriesName="Edited" />
+                    </Card>
+                }
+                else
+                {
+                    <UserStatTable Title="Edits by user" Stats="@TableStats" Users="@UsersStatistics" />
+                }
+            </AntDesign.Col>
+        </Row>
+    }
+}

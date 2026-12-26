@@ -1,0 +1,43 @@
+.loading-section {
+    height: 90vh;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+}
+
+/* --loading-avatar-size comes from the frame's style. */
+.loading-section ::deep .full-width-skeleton-avatar > .ant-skeleton-avatar {
+    width: var(--loading-avatar-size) !important;
+    height: var(--loading-avatar-size) !important;
+}
+
+.loading-section ::deep #user-avatar {
+    width: var(--loading-avatar-size);
+    height: var(--loading-avatar-size);
+    line-height: var(--loading-avatar-size);
+}
+
+.loading-element {
+    width: 90vh;
+}
+
+.loading-frame__gif {
+    height: 125px;
+    margin-bottom: 16px;
+}
+
+.loading-frame__animation {
+    width: 520px;
+    height: 355px;
+    margin-top: 24px;
+    background: url('/images/loading.gif') no-repeat center center;
+}
+
+.loading-frame__sound {
+    margin-top: 24px;
+}
+
+.loading-frame__sound:empty {
+    display: none;
+}

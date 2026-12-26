@@ -1,0 +1,10 @@
+@inherits StickerPictureComponent
+
+@if (Picture is { } picture)
+{
+    <img class="@CssClass" src="@picture" alt="@Alt" />
+}
+else
+{
+    @ChildContent
+}

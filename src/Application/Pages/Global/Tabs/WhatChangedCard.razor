@@ -1,0 +1,31 @@
+@using MultiMessengerAnalytics.Application.Models.Global
+@using MultiMessengerAnalytics.Application.Utilities
+@using MultiMessengerAnalytics.Domain.DataAnalysis.Global
+@inherits WhatChangedCardComponent
+
+@if (View is { } view)
+{
+    var changes = view.Changes;
+    <Card Title="@("What changed")">
+        <Extra>
+            <RadioGroup @bind-Value="Days" ButtonStyle="@RadioButtonStyle.Solid">
+                @foreach (var days in StatisticsConstants.PeriodChanges.WindowDays)
+                {
+                    <Radio RadioButton Value="@days">@DaysLabel(days)</Radio>
+                }
+            </RadioGroup>
+        </Extra>
+        <ChildContent>
+            <div class="stat-note">@WindowNote(view)</div>
+            <KpiGrid>
+                <KpiCard Title="Messages" Value="@MessagesValue(changes)" Caption="@Before(changes.MessagesBefore)" />
+                <KpiCard Title="Active chats" Value="@NumberFormat.Integer(changes.ActiveChatsNow)" Caption="@Before(changes.ActiveChatsBefore)" />
+                <KpiCard Title="New chats" Value="@NumberFormat.Integer(changes.NewChats.Count)" Caption="first message in the window" />
+            </KpiGrid>
+
+            <div class="what-changed__label">Chats that changed most</div>
+            <div class="stat-note">@TableNote</div>
+            <WhatChangedTable Rows="@view.Rows" EmptyText="Nothing changed." />
+        </ChildContent>
+    </Card>
+}

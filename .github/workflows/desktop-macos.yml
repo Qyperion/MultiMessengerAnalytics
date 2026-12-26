@@ -1,0 +1,43 @@
+name: Desktop on macOS
+
+# Starts the desktop app on a real macOS, over made-up chats, and keeps what was seen: no browser test reaches its window.
+# By hand, after a change of the window or a new version of PhotinoX.
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+
+    strategy:
+      fail-fast: false
+      matrix:
+        runner: [ macos-26, macos-26-intel ]
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 25
+
+    steps:
+    - uses: actions/checkout@v7
+      with:
+        persist-credentials: false
+    - name: Setup .NET
+      uses: actions/setup-dotnet@v6
+      with:
+        global-json-file: global.json
+    - name: Build the app with the probe in its page, and the chats
+      run: |
+        cat .github/desktop-check/probe.js >> src/Application/wwwroot/js/desktop-window.js
+        scripts/package.sh && tar -xzf MultiMessengerAnalytics-Darwin-*.tar.gz -C "$RUNNER_TEMP"
+        dotnet run --project tests/DemoExport --configuration Release -- --data "$RUNNER_TEMP/data" --size Small
+        dotnet run --project tests/DemoExport --configuration Release --no-build -- --out "$RUNNER_TEMP/export/result.json" --size Large
+    - name: Walk it
+      run: bash .github/desktop-check/check.sh "$RUNNER_TEMP/MultiMessenger Analytics.app" "$RUNNER_TEMP/data" "$RUNNER_TEMP/results" "$RUNNER_TEMP/export/result.json"
+    - name: Keep the pictures and the logs
+      if: always()
+      uses: actions/upload-artifact@v7
+      with:
+        name: ${{ matrix.runner }}
+        path: ${{ runner.temp }}/results
+        retention-days: 7

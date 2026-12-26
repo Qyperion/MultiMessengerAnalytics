@@ -1,0 +1,4 @@
+.wrapped-when ::deep .wrapped-frame__extra {
+    font-size: 24px;
+    color: var(--wr-muted);
+}

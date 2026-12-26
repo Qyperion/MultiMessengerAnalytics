@@ -1,0 +1,71 @@
+.kept-parts ::deep .ant-collapse {
+    background: transparent;
+}
+
+.kept-parts ::deep .ant-collapse-borderless > .ant-collapse-item {
+    border-bottom: none;
+}
+
+.kept-parts ::deep .ant-collapse-item > .ant-collapse-header {
+    padding: 4px 0;
+    color: var(--primary);
+}
+
+.kept-parts ::deep .ant-collapse-content > .ant-collapse-content-box {
+    padding: 4px 0 0 0;
+}
+
+.kept-part {
+    display: flex;
+    align-items: flex-start;
+    gap: 12px;
+    padding: 6px 0;
+}
+
+.kept-part ::deep .ant-switch {
+    flex: none;
+    margin-top: 2px;
+}
+
+.kept-part__name {
+    color: var(--text-heading);
+}
+
+.kept-part__text,
+.kept-parts__note {
+    color: var(--text-secondary);
+    font-size: 13px;
+    line-height: 1.5;
+}
+
+.kept-parts__note {
+    padding-top: 6px;
+}
+
+.settings-reset {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 8px;
+}
+
+/* A section heading's icon sits in a soft square, as a statistic tile's does. */
+.settings-section > header ::deep .space-item {
+    justify-content: center;
+    width: 30px;
+    height: 30px;
+    border-radius: var(--radius-control);
+    background: var(--primary-bg);
+    color: var(--primary);
+    font-size: 14px;
+}
+
+/* A section's heading, reached through an address or the strip, stops below the stuck section strip. */
+.settings-section {
+    scroll-margin-top: 64px;
+}
+
+/* Headings follow the strip here, not cards, so it keeps a wider gap. */
+.settings-page ::deep .page-contents {
+    margin-bottom: 16px;
+}

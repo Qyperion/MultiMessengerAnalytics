@@ -1,0 +1,40 @@
+@inherits ChooseExportOwnerComponent
+
+<div class="stat-note sign-in-step-intro">
+    <b>Which of them are you?</b> The export does not tell whose it is. Your messages, replies and habits are then
+    counted as yours.
+</div>
+
+<div class="export-owner" role="radiogroup" aria-label="Which author are you">
+    @foreach (var author in Step.Authors)
+    {
+        <button type="button" role="radio" aria-checked="@(IsChosen(author) ? "true" : "false")" disabled="@IsProceeding"
+                class="choice-card export-owner__option @(IsChosen(author) ? "export-owner__option--chosen" : null)"
+                @onclick="@(() => Choose(author))">
+            <span class="export-owner__name">@author.Name</span>
+            <span class="export-owner__count">@CountOf(author)</span>
+        </button>
+    }
+    <button type="button" role="radio" aria-checked="@(IsNoneChosen ? "true" : "false")" disabled="@IsProceeding"
+            class="choice-card export-owner__option export-owner__option--none @(IsNoneChosen ? "export-owner__option--chosen" : null)"
+            @onclick="@ChooseNone">
+        <span class="export-owner__name">None of them</span>
+        <span class="export-owner__count">No one is counted as you</span>
+    </button>
+</div>
+
+@if (Error is { } error)
+{
+    <div class="stat-alert" role="alert">
+        <Alert Type="@AlertType.Error" ShowIcon Message="@error" />
+    </div>
+}
+
+<Button Type="@ButtonType.Primary" Shape="@ButtonShape.Round" Size="@ButtonSize.Large" Block
+        Disabled="@(Choice is null)" Loading="@IsProceeding" OnClick="@Continue">
+    Continue
+</Button>
+
+<div class="sign-in-links">
+    <SignInBackLink Text="Back" Disabled="@IsProceeding" OnClick="@OnBack" />
+</div>

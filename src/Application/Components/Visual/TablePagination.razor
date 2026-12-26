@@ -1,0 +1,13 @@
+@inherits TablePaginationComponent
+
+@if (IsShown)
+{
+    <Pagination Class="@PaginationClass"
+                Size="@PaginationSize.Small"
+                Total="@Total"
+                PageSize="@PageSize"
+                Current="@Current"
+                ShowTotal="@TotalLabel"
+                ShowSizeChanger="@ShowSizeChanger"
+                OnChange="@OnChange" />
+}

@@ -1,0 +1,14 @@
+@inherits ConversationAvatarComponent
+
+@if (IsSavedMessages)
+{
+    <SavedMessagesAvatar Pixels="@SavedMessagesPixels" />
+}
+else if (string.IsNullOrEmpty(PhotoSrc))
+{
+    <Avatar Icon="@FallbackIcon" Size="@Size" />
+}
+else
+{
+    <Avatar Src="@PhotoSrc" Size="@Size" />
+}

@@ -1,0 +1,83 @@
+@attribute [Route(AppRoutes.Dashboard)]
+@using MultiMessengerAnalytics.Application.Utilities
+@using MultiMessengerAnalytics.Application.Pages.Global
+@inherits MainDashboardComponent
+
+<PageCrumbs PageName="Home" />
+
+@if (AppState.User is null)
+{
+    <ConversationListLoading><Skeleton Active="true" /></ConversationListLoading>
+}
+else
+{
+    <div class="home-profile">
+        <div class="home-profile__head">
+            <OwnAccountAvatar Pixels="@ProfileAvatarPixels" />
+            <div class="home-profile__main">
+                <div class="home-profile__hello">Welcome</div>
+                <div class="home-profile__name">@AppState.User.FullName</div>
+                <div class="home-profile__line">
+                    @foreach (var fact in ProfileFacts)
+                    {
+                        <span>@fact</span>
+                        <span class="home-profile__dot">·</span>
+                    }
+                    <Tag Color="@TagColor.Blue">@AppState.Services.MessengerName</Tag>
+                    @if (DateFormat.Day(SessionCreatedAt) is { } signedInDay)
+                    {
+                        <span>signed in @signedInDay</span>
+                    }
+                </div>
+            </div>
+            <Button Type="@ButtonType.Link" OnClick="ToggleAccountDetails" Class="home-profile__toggle">
+                Account details
+                <FaIcon Icon="@(ShowsAccountDetails ? Fas.ChevronUp : Fas.ChevronDown)" />
+            </Button>
+        </div>
+        @if (ShowsAccountDetails)
+        {
+            <div class="home-profile__details">
+                @foreach (var detail in AccountDetails)
+                {
+                    <div class="home-profile__detail">
+                        <div class="home-profile__detail-label">@detail.Label</div>
+                        <div class="home-profile__detail-value">@detail.Value</div>
+                    </div>
+                }
+            </div>
+        }
+    </div>
+
+    <ConversationListLoading />
+
+    <GlobalStatusCard />
+
+    <div class="home-sections">
+        @foreach (var card in Data)
+        {
+            <a class="home-section" href="@card.Url">
+                <div class="home-section__top">
+                    <span>@card.ConversationType</span>
+                    <FaIcon Icon="@Fas.ArrowRight" />
+                </div>
+                <div class="home-section__count">
+                    <FaIcon Icon="@card.Icon" />
+                    @if (card.ConversationsCount is { } count)
+                    {
+                        <span>@NumberFormat.Integer(count)</span>
+                    }
+                    else if (AppState.DashboardFailure is null)
+                    {
+                        <SkeletonElement Type="@SkeletonElementType.Button" Active="true" Class="home-section__skeleton" />
+                    }
+                    else
+                    {
+                        <span>@Placeholder.Missing</span>
+                    }
+                </div>
+                <div class="home-section__facts">@FactsOf(card)</div>
+            </a>
+        }
+    </div>
+}

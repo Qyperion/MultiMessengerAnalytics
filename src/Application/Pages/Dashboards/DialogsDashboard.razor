@@ -1,0 +1,39 @@
+@attribute [Route(AppRoutes.Dialogs)]
+@using MultiMessengerAnalytics.Application.Extensions
+@using MultiMessengerAnalytics.Application.Utilities
+@inherits DialogsDashboardComponent
+
+@{
+    var progress = GetScoutingProgress();
+}
+
+<PageHeading Title="@List.Title" Trail="@([PageCrumb.Of(List)])" Facts="@HeaderFacts(progress)" />
+
+@if (!AppState.IsConversationListLoaded)
+{
+    <ConversationListLoading><Skeleton Active="true" /></ConversationListLoading>
+}
+else
+{
+    @* An empty list has nothing to scout, so its toolbar is the first thing under the heading. *@
+    if (progress.Total > 0)
+    {
+        <ScoutingProgressPanel Progress="@progress" CountsLabel="Message counts" PhotosLabel="@PhotosLabel" ShowsPhotos="@ShowsPhotos" />
+    }
+
+    <ConversationListToolbar OffersRefresh="@OffersRefresh" IsRefreshBlocked="@IsRefreshBlocked" IsRefreshing="@AppState.IsRefreshingConversations"
+                             OnRefresh="RefreshList" SearchText="@SearchText" OnSearch="OnChangeSearch" />
+
+    <ConversationListTable State="@TableOf([.. FilteredRows])">
+        <OwnColumns>
+            @if (ShowsContacts)
+            {
+                <Column Title="Username" TData="string" DataIndex="UserName" DefaultSortOrder="@RememberedSortOf("UserName")" Sortable>@UsernameLabel.Of(context.UserName)</Column>
+            }
+            @if (ShowsContacts && !IsBots)
+            {
+                <Column TData="string" DataIndex="Phone" DefaultSortOrder="@RememberedSortOf("Phone")" SorterCompare="ColumnSort.Numerically" Sortable>@PhoneNumber.International(context.Phone)</Column>
+            }
+        </OwnColumns>
+    </ConversationListTable>
+}

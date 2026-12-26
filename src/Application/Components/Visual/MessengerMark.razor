@@ -1,0 +1,10 @@
+@inherits MessengerMarkComponent
+
+@if (ImageSrc is not null)
+{
+    <img src="@ImageSrc" alt="" />
+}
+else
+{
+    <FaIcon Icon="@Fas.FileImport" />
+}

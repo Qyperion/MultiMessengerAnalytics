@@ -1,0 +1,45 @@
+@inherits ScoutingProgressPanelComponent
+
+@if (IsShown(Progress))
+{
+    <div class="scouting-progress">
+        <div class="scouting-progress-header">
+            <span class="scouting-progress-title">@Title</span>
+            @if (Progress.IsActive)
+            {
+                <Tag Color="@TagColor.Processing">Loading…</Tag>
+            }
+            else if (Progress.IsComplete)
+            {
+                <Tag Color="@TagColor.Success">Loaded</Tag>
+            }
+            else
+            {
+                <Tag Color="@TagColor.Warning">Incomplete</Tag>
+            }
+        </div>
+
+        <div class="scouting-progress-metrics">
+            <div class="scouting-progress-metric">
+                <div class="scouting-progress-metric-head">
+                    <span class="scouting-progress-metric-label">@CountsLabel</span>
+                    <span class="scouting-progress-metric-count">@LoadedOfTotal(Progress.CountsLoaded)</span>
+                </div>
+                <Progress Percent="@Progress.CountsPercent" Status="@CountsProgressStatus(Progress)" />
+                <div class="scouting-progress-metric-note">@RemainingNote(Progress.CountsRemaining, Progress.IsActive)</div>
+            </div>
+
+            @if (ShowsPhotos)
+            {
+                <div class="scouting-progress-metric">
+                    <div class="scouting-progress-metric-head">
+                        <span class="scouting-progress-metric-label">@PhotosLabel</span>
+                        <span class="scouting-progress-metric-count">@LoadedOfTotal(Progress.PhotosLoaded)</span>
+                    </div>
+                    <Progress Percent="@Progress.PhotosPercent" Status="@PhotosProgressStatus(Progress)" />
+                    <div class="scouting-progress-metric-note">@PhotosNote(Progress)</div>
+                </div>
+            }
+        </div>
+    </div>
+}

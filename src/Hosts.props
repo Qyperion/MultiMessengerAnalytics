@@ -1,0 +1,39 @@
+<Project>
+
+  <PropertyGroup>
+    <!-- One local user gains nothing from Server GC's throughput, which left the host about 600 MB more memory after a 135 000-post channel opened. -->
+    <ServerGarbageCollection>false</ServerGarbageCollection>
+
+    <!-- The Razor components live in Application; without this the host ships no Blazor framework assets. -->
+    <RequiresAspNetWebAssets>true</RequiresAspNetWebAssets>
+
+    <!-- A package holds both hosts in one folder: what they share is there once, so both are published alike. -->
+    <RuntimeIdentifiers>win-x64;linux-x64;linux-arm64;osx-x64;osx-arm64</RuntimeIdentifiers>
+    <SelfContained Condition="'$(RuntimeIdentifier)' != ''">true</SelfContained>
+
+    <!-- It is for IIS, which starts neither. -->
+    <IsTransformWebConfigDisabled>true</IsTransformWebConfigDisabled>
+
+    <!-- Windows shows them in the file's properties, and the host's AssemblyTitle in Task Manager; the SDK's default for each is the assembly name. -->
+    <Product>MultiMessenger Analytics</Product>
+    <Company>Qyperion</Company>
+    <Copyright>Copyright © 2026 Qyperion</Copyright>
+    <ApplicationIcon>$(MSBuildThisFileDirectory)app.ico</ApplicationIcon>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <!-- Application is pulled in transitively via Hosting; do not add a direct reference. -->
+    <ProjectReference Include="$(MSBuildThisFileDirectory)Hosting\Hosting.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <!-- The providers both hosts ship; ConversationProvidersConfiguration:EnabledConversationProviders in Web's appsettings picks the ones they load. -->
+    <ProjectReference Include="$(MSBuildThisFileDirectory)ConversationProvider.Telegram\ConversationProvider.Telegram.csproj" />
+    <ProjectReference Include="$(MSBuildThisFileDirectory)ConversationProvider.TelegramExport\ConversationProvider.TelegramExport.csproj" />
+    <ProjectReference Include="$(MSBuildThisFileDirectory)ConversationProvider.Instagram\ConversationProvider.Instagram.csproj" />
+    <ProjectReference Include="$(MSBuildThisFileDirectory)ConversationProvider.Messenger\ConversationProvider.Messenger.csproj" />
+    <ProjectReference Include="$(MSBuildThisFileDirectory)ConversationProvider.Signal\ConversationProvider.Signal.csproj" />
+    <ProjectReference Include="$(MSBuildThisFileDirectory)ConversationProvider.WhatsApp\ConversationProvider.WhatsApp.csproj" />
+  </ItemGroup>
+
+</Project>

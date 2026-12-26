@@ -1,0 +1,9 @@
+@inherits UserNameWithBulletComponent
+
+<span class="user-name-with-bullet">
+    @if (!string.IsNullOrEmpty(Color))
+    {
+        <span class="user-color-bullet" style="background-color: @Color;"></span>
+    }
+    <span><MemberLink MemberId="@MemberId" Name="@(Name ?? string.Empty)" /></span>
+</span>

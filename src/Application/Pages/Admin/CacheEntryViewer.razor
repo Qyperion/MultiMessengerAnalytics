@@ -1,0 +1,30 @@
+@inherits CacheEntryViewerComponent
+
+<Modal Title="@Title"
+       Visible="@(Entry is not null)"
+       OnCancel="@(() => OnClose.InvokeAsync())"
+       Footer="@null"
+       Width="@("calc(100vw - 48px)")"
+       WrapClassName="diag-cache-viewer-modal">
+    @if (Entry is not null)
+    {
+        <div class="diag-cache-viewer">
+            <dl class="diag-cache-viewer-meta">
+                <div>
+                    <dt>Store</dt>
+                    <dd title="@Entry.Store">@Entry.Store</dd>
+                </div>
+                <div>
+                    <dt>Id</dt>
+                    <dd title="@Entry.Id">@Entry.Id</dd>
+                </div>
+                <div>
+                    <dt>Type</dt>
+                    <dd title="@Entry.TypeName">@Entry.TypeName</dd>
+                </div>
+            </dl>
+
+            <pre class="diag-cache-viewer-value">@Entry.ValueJson</pre>
+        </div>
+    }
+</Modal>

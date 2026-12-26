@@ -1,0 +1,42 @@
+@inherits WordCloudToolbarComponent
+
+<div class="word-cloud-toolbar">
+    <Space Align="@SpaceAlign.Center" Size="@("16")">
+        <SpaceItem>
+            <Space Align="@SpaceAlign.Center">
+                <SpaceItem>
+                    <Switch @bind-Value="@Settings.Shown" @bind-Value:after="NotifyChanged" />
+                </SpaceItem>
+                <SpaceItem>
+                    <Text>Show word cloud</Text>
+                </SpaceItem>
+            </Space>
+        </SpaceItem>
+
+        @if (ShowMinWordLength)
+        {
+            <SpaceItem>
+                <MinWordLengthInput @bind-Value="@Settings.MinWordLength" @bind-Value:after="NotifyChanged" Disabled="!Settings.Shown" />
+            </SpaceItem>
+        }
+
+        <SpaceItem>
+            <AntDesign.Input @bind-Value="@Settings.DisplayedWordsCount" @bind-Value:after="NotifyChanged" Type="@InputType.Number"
+                             AdditionalAttributes="@WordCountAttributes" Style="width: 75px;" Disabled="!Settings.Shown">
+                <AddOnBefore>Display</AddOnBefore>
+                <AddOnAfter>words</AddOnAfter>
+            </AntDesign.Input>
+        </SpaceItem>
+
+        <SpaceItem>
+            <Space Align="@SpaceAlign.Center">
+                <SpaceItem>
+                    <Text>Shape</Text>
+                </SpaceItem>
+                <SpaceItem>
+                    <EnumSelect @bind-Value="@Settings.Shape" Disabled="!Settings.Shown" OnSelectedItemChanged="@((CloudShape _) => NotifyChanged())" />
+                </SpaceItem>
+            </Space>
+        </SpaceItem>
+    </Space>
+</div>

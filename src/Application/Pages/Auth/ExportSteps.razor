@@ -1,0 +1,26 @@
+@inherits ExportStepsComponent
+
+@if (ShownPlace is { } shown)
+{
+    <div class="export-places" role="radiogroup" aria-label="Where you make the export">
+        <RadioGroup TValue="string" Value="@shown.Title" ValueChanged="@ShowPlace" ButtonStyle="@RadioButtonStyle.Solid">
+            @foreach (var place in Places)
+            {
+                <Radio RadioButton Value="@place.Title">@place.Title</Radio>
+            }
+        </RadioGroup>
+    </div>
+}
+@if (ShownSteps.Count > 0)
+{
+    <ol class="export-steps__list">
+        @foreach (var step in ShownSteps)
+        {
+            <li><GuideText Text="@step" /></li>
+        }
+    </ol>
+}
+@foreach (var note in ShownPlace?.Notes ?? [])
+{
+    <div class="export-places__note"><GuideText Text="@note" /></div>
+}

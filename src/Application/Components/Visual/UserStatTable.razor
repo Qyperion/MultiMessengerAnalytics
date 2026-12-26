@@ -1,0 +1,12 @@
+@inherits UserStatTableComponent
+
+@if (Title is not null)
+{
+    <Card Title="@Title">
+        <ComparisonTable Model="@Model" NameColumnTitle="@StatColumnTitle" />
+    </Card>
+}
+else
+{
+    <ComparisonTable Model="@Model" NameColumnTitle="@StatColumnTitle" />
+}

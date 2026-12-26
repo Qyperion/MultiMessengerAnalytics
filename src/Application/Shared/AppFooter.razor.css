@@ -1,0 +1,33 @@
+.app-footer {
+    padding: 24px 16px;
+    text-align: center;
+}
+
+.app-footer__links {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    margin: 0 0 6px;
+    padding: 0;
+    list-style: none;
+    font-size: 13px;
+}
+
+.app-footer__links li + li::before {
+    content: "·";
+    margin: 0 8px;
+    color: var(--text-secondary);
+}
+
+.app-footer__links ::deep a {
+    color: var(--text-informative);
+}
+
+.app-footer__links ::deep a:hover {
+    color: var(--primary);
+}
+
+.app-footer__note {
+    font-size: 12px;
+    color: var(--text-informative);
+}

@@ -1,0 +1,25 @@
+.wrapped-emojis__title {
+    margin: 0 0 22px;
+    font-size: 26px;
+    font-weight: 600;
+    color: var(--wr-muted);
+}
+
+.wrapped-emojis {
+    display: flex;
+    align-items: flex-end;
+    gap: 40px;
+}
+
+.wrapped-emojis__item {
+    font-size: 22px;
+    font-variant-numeric: tabular-nums;
+    text-align: center;
+    color: var(--wr-muted);
+}
+
+.wrapped-emojis__glyph {
+    display: block;
+    font-size: 80px;
+    line-height: 1.1;
+}

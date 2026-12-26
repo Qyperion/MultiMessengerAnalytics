@@ -1,0 +1,12 @@
+@inherits PollOptionsComponent
+
+@foreach (var option in Bars)
+{
+    <div class="poll-option">
+        <div class="poll-option__head">
+            <span class="poll-option__text">@(option.IsOwnerChoice ? OwnerChoiceMark : null)@option.Text</span>
+            <span class="poll-option__votes">@option.Votes</span>
+        </div>
+        <div class="poll-option__track"><span class="@FillClassOf(option)" style="width: @option.BarWidth"></span></div>
+    </div>
+}

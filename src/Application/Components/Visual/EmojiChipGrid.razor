@@ -1,0 +1,19 @@
+@using MultiMessengerAnalytics.Application.Utilities
+@inherits EmojiChipGridComponent
+
+@if (Chips.Count == 0)
+{
+    <Empty Description="@EmptyText" />
+}
+else
+{
+    <div class="emoji-chip-grid">
+        @foreach (var chip in Chips)
+        {
+            <div class="emoji-chip">
+                <span class="emoji-chip-glyph" style="font-size: @GlyphSize(chip.Count)">@chip.Glyph</span>
+                <span class="emoji-chip-count">@NumberFormat.Integer(chip.Count)</span>
+            </div>
+        }
+    </div>
+}

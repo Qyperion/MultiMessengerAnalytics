@@ -1,0 +1,54 @@
+/* A named track on the field's gray, as high as the chat finder beside it; the chosen pill filled with the primary
+   color, so the view in force reads at a glance. */
+.view-mode-switch {
+    display: flex;
+    align-items: center;
+    height: 36px;
+    padding: var(--space-2xs);
+    padding-left: var(--space-sm);
+    border-radius: var(--radius-control);
+    background: var(--page-bg);
+}
+
+.view-mode-switch__label {
+    margin-right: var(--space-xs);
+    color: var(--text-informative);
+    font-size: 13px;
+    line-height: 28px;
+}
+
+.view-mode-switch ::deep .ant-radio-group {
+    display: flex;
+}
+
+.view-mode-switch ::deep .ant-radio-button-wrapper {
+    height: 28px;
+    padding: 0 var(--space-sm);
+    border: none;
+    border-radius: var(--radius-tag);
+    background: transparent;
+    color: var(--text-heading);
+    font-size: 14px;
+    line-height: 28px;
+}
+
+.view-mode-switch ::deep .ant-radio-button-wrapper::before {
+    display: none;
+}
+
+.view-mode-switch ::deep .ant-radio-button-wrapper:not(.ant-radio-button-wrapper-checked):hover {
+    background: rgba(0, 0, 0, 0.05);
+    color: var(--text-heading);
+}
+
+.view-mode-switch ::deep .ant-radio-button-wrapper-checked:not(.ant-radio-button-wrapper-disabled),
+.view-mode-switch ::deep .ant-radio-button-wrapper-checked:not(.ant-radio-button-wrapper-disabled):hover {
+    background: var(--primary);
+    color: #fff;
+    font-weight: 600;
+    box-shadow: 0 1px 3px rgba(24, 144, 255, 0.4);
+}
+
+.view-mode-switch ::deep .ant-radio-button-wrapper:has(.ant-radio-button-input:focus-visible) {
+    box-shadow: inset 0 0 0 2px var(--text-heading);
+}

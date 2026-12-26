@@ -1,0 +1,65 @@
+@attribute [Route(AppRoutes.TelegramApiLog)]
+@using MultiMessengerAnalytics.Application.Utilities
+@using MultiMessengerAnalytics.ConversationProvider.Diagnostics
+@inherits TelegramApiLogComponent
+
+<PageHeading Title="@PageName"
+            Trail="@([PageCrumb.Diagnostics, new(ApiName)])"
+            Facts="@Facts">
+    <Actions>
+        <DiagnosticsLogActions @bind-AutoRefresh="AutoRefresh"
+                               OnRefresh="Refresh"
+                               OnClear="ClearLog"
+                               ClearConfirmTitle="Clear all API request logs? This cannot be undone." />
+    </Actions>
+</PageHeading>
+
+<div class="diag-page">
+
+    <div class="diag-filters">
+        <RadioGroup @bind-Value="StatusFilterKey" @bind-Value:after="Refresh">
+            <Radio RadioButton="true" Value="@AllFilterKey">All</Radio>
+            @foreach (var status in Statuses)
+            {
+                <Radio RadioButton="true" Value="@status.ToString()">@StatusLabel(status)</Radio>
+            }
+        </RadioGroup>
+        <Search Placeholder="Filter by operation"
+                @bind-Value="OperationSearch"
+                OnSearch="Refresh" />
+        <Tag Color="@TagColor.Blue">@CountLabel</Tag>
+    </div>
+
+    @if (Records.Count == 0)
+    {
+        <Empty Description="@NoRecordsText" />
+    }
+    else
+    {
+        <Table TItem="ApiCallRecord" DataSource="Records" PageSize="@PageSize" Size="@TableSize.Small" Bordered="true">
+            <ChildContent>
+                <Column Title="Time" TData="DateTime" DataIndex="TimestampUtc" Width="180px" Align="ColumnAlign.Right">
+                    <span class="diag-mono">@FormatTimestamp(context.TimestampUtc)</span>
+                </Column>
+                <Column Title="Operation" TData="string" DataIndex="Operation" Width="200px">
+                    @context.Operation
+                </Column>
+                <Column Title="Parameters" TData="string" DataIndex="Parameters">
+                    <span class="diag-mono">@context.Parameters</span>
+                </Column>
+                <Column Title="Duration (ms)" TData="long" DataIndex="DurationMs" Width="120px" Align="ColumnAlign.Right">
+                    @NumberFormat.Integer(context.DurationMs)
+                </Column>
+                <Column Title="Status" TData="ApiCallStatus" DataIndex="Status" Width="120px">
+                    <Tag Color="@StatusColor(context.Status)">@StatusLabel(context.Status)</Tag>
+                </Column>
+                <Column Title="Detail" TData="string" DataIndex="Detail">
+                    <span class="diag-mono">@context.Detail</span>
+                </Column>
+            </ChildContent>
+            <PaginationTemplate Context="pager">
+                <TablePagination Total="@pager.Total" PageSize="@pager.PageSize" Current="@pager.PageIndex" OnChange="@pager.HandlePageChange" Unit="call" />
+            </PaginationTemplate>
+        </Table>
+    }
+</div>

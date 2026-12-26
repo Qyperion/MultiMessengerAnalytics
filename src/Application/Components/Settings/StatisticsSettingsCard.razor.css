@@ -1,0 +1,9 @@
+.settings-subgroup {
+    margin-top: 24px;
+}
+
+/* A switch row among the number fields keeps their spacing and draws no rule above itself. */
+.settings-switch ::deep .setting-row {
+    padding: 4px 0;
+    border-top: none;
+}

@@ -1,0 +1,107 @@
+@using MultiMessengerAnalytics.Application.Models.Global
+@using MultiMessengerAnalytics.Domain.Utilities.Extensions
+@using MultiMessengerAnalytics.Application.Charting
+@using MultiMessengerAnalytics.Application.Utilities
+@inherits GlobalRelationshipsStyleLanguageTabComponent
+
+<div class="global-tab">
+
+    @if (HasStyleMirroring)
+    {
+        <Card Title="@("Style mirroring")">
+            <div class="stat-note">
+                How alike I write to each contact — style similarity across @NumberFormat.Integer(StyleDimensionsCount) dimensions, as on a chat's Text → Style
+                fingerprint. Private chats where each side wrote at least @StatisticsConstants.Stylometry.MinTextMessagesPerSide
+                text messages.
+                @if (LeagueFloorCutsStyleMirroring)
+                {
+                    <text>@LeaguesLeftOutNote <SettingsLink /></text>
+                }
+                else
+                {
+                    @UnrankedChatsNote
+                }
+            </div>
+            <CascadingValue Name="@CascadeNames.HighlightedMemberId" Value="@HighlightedChatId">
+                @* No bar: the leading chats sit within a few points of each other, so the bars come out nearly the same length. *@
+                <GroupBreakdownTable Breakdown="@LeagueBreakdown(StyleMirroringLeague)" EmptyText="No chats qualify for style mirroring." NameColumnTitle="Chat" RowLink="@ChatLink" ShowBar="false" />
+            </CascadingValue>
+        </Card>
+    }
+
+    @if (HasVocabularyRichness)
+    {
+        <Card Title="@("Vocabulary richness")">
+            <div class="stat-note">
+                How varied the words are in each chat — the share of distinct words in every run of
+                @NumberFormat.Integer(StatisticsConstants.Vocabulary.RichnessWindowWords) words, as on a chat's Overview. A side with fewer than
+                @NumberFormat.Integer(GlobalRelationshipsView.VocabularyMinWords) words is left out, so short chats do not take the top. The first table ranks my own words chat by chat, its
+                @VocabularyEndRowsInWords richest and @VocabularyEndRowsInWords plainest; the second ranks the partners. @LeaguesLeftOutNote <SettingsLink />
+            </div>
+            <Row Gutter="16">
+                @foreach (var (label, rows, whose) in new[] { ("Where I write richest and plainest", MyRichestVocabulary, "My"), ("Partners with the richest vocabulary", PartnersRichestVocabulary, "Their") })
+                {
+                    <AntDesign.Col Span="12">
+                        <div class="global-relationships__section-label">@label</div>
+                        <Table TItem="VocabularyRichnessRow" DataSource="@rows" PageSize="@rows.Count" HidePagination="true" Bordered="true" Size="@TableSize.Small">
+                            <Column Title="#" TData="int" Align="ColumnAlign.Right">@context.Rank</Column>
+                            <Column Title="Chat" TData="string">
+                                <a href="@DrillThrough(context.ChatKey)">@context.Name</a>
+                            </Column>
+                            <Column TData="double" Align="ColumnAlign.Right">
+                                <TitleTemplate>@whose richness<HelpHint Text="@HintOf(MetricKey.VocabularyRichness)" /></TitleTemplate>
+                                <ChildContent>@NumberFormat.Decimal3(context.Richness)</ChildContent>
+                            </Column>
+                            <Column Title="@($"{whose} words")" TData="int" Align="ColumnAlign.Right">@NumberFormat.Integer(context.WordsCount)</Column>
+                        </Table>
+                    </AntDesign.Col>
+                }
+            </Row>
+        </Card>
+    }
+
+    <Card Title="@("Language map")">
+        @if (!HasLanguageMap)
+        {
+            <Empty Description="@("No detected-language data on my messages yet.")" />
+        }
+        else
+        {
+            <Row Gutter="16">
+                <AntDesign.Col Span="10">
+                    <div class="global-relationships__section-label">My global language split</div>
+                    @if (!HasGlobalLanguageSplit)
+                    {
+                        <Empty Description="@("Not enough language-attributed text to split.")" />
+                    }
+                    else
+                    {
+                        <ApexChart @key="@ChartKey("languages")" TItem="LanguageSlice" Options="@LanguageSplitOptions" Height="@ChartHeights.Pie">
+                            <ApexPointSeries TItem="LanguageSlice"
+                                             Items="LanguageSplitSlices"
+                                             SeriesType="SeriesType.Donut"
+                                             XValue="@(slice => slice.Language)"
+                                             YValue="@(slice => (decimal)slice.Share)"
+                                             ShowDataLabels="true" />
+                        </ApexChart>
+                    }
+                </AntDesign.Col>
+                <AntDesign.Col Span="14">
+                    <div class="global-relationships__section-label">@(IsGroup ? "In which group I speak which language" : "With whom I speak which language")</div>
+                    <Table TItem="LanguageMapRow" DataSource="@LanguageMap" PageSize="@PageSize" Bordered="true" Size="@TableSize.Small">
+                        <ChildContent>
+                            <Column Title="Chat" TData="string">
+                                <a href="@DrillThrough(context.ChatKey)">@context.Name</a>
+                            </Column>
+                            <Column Title="Languages (my messages)" TData="string">@FormatLanguageMix(context.Languages)</Column>
+                        </ChildContent>
+                        <PaginationTemplate Context="pager">
+                            <TablePagination Total="@pager.Total" PageSize="@pager.PageSize" Current="@pager.PageIndex" OnChange="@pager.HandlePageChange" Unit="chat" />
+                        </PaginationTemplate>
+                    </Table>
+                </AntDesign.Col>
+            </Row>
+        }
+    </Card>
+
+</div>

@@ -1,0 +1,82 @@
+@inherits PairAnalysisTabComponent
+
+@if (!HasMembers)
+{
+    <Empty Description="@("This group has fewer than two members to compare.")" />
+}
+else
+{
+    <div class="pair-analysis__pickers">
+        <MemberPicker Label="Member A"
+                      Options="@MemberOptions"
+                      Value="@SelectedMemberIdA"
+                      ValueChanged="OnMemberAChanged"
+                      DisabledId="@SelectedMemberIdB"
+                      Placeholder="Type a name…"
+                      WidthPx="320" />
+
+        <span class="pair-analysis__vs">⇄</span>
+
+        <MemberPicker Label="Member B"
+                      Options="@MemberOptions"
+                      Value="@SelectedMemberIdB"
+                      ValueChanged="OnMemberBChanged"
+                      DisabledId="@SelectedMemberIdA"
+                      Placeholder="Type a name…"
+                      WidthPx="320" />
+        <HelpHint Text="Statistics recomputed from these two members' messages only; everyone else in the group is ignored." />
+    </div>
+
+    @if (IsComputing)
+    {
+        <div class="pair-analysis__computing">
+            <Spin Size="@SpinSize.Large" Tip="@("Computing pair statistics…")" />
+        </div>
+    }
+    else if (PairResult is null)
+    {
+        <Empty Description="@PairNeverWroteText" />
+    }
+    else
+    {
+        <CascadingValue Name="@CascadeNames.IsPairOfGroupMembers" Value="true" IsFixed="true">
+        <Tabs @key="PairResult" @bind-ActiveKey="PairTabKey" Class="nested-stats-tabs">
+            <TabPane Key="@OverviewPairTabKey">
+                <TabTemplate><TextWithIcon Text="Overview" Icon="@Fas.Calculator" /></TabTemplate>
+                <ChildContent>
+                    <PageContents />
+                    <CountStatisticsTab Statistics="@PairResult" ShowKeyTakeaways="false" />
+                </ChildContent>
+            </TabPane>
+            <TabPane Key="replies">
+                <TabTemplate><TextWithIcon Text="Replies" Icon="@Fas.Reply" /></TabTemplate>
+                <ChildContent>
+                    <PageContents />
+                    <ReplyStatisticsTab Statistics="@PairResult" />
+                </ChildContent>
+            </TabPane>
+            <TabPane Key="balance">
+                <TabTemplate><TextWithIcon Text="Balance" Icon="@Fas.BalanceScale" /></TabTemplate>
+                <ChildContent>
+                    <PageContents />
+                    <BalanceTab Statistics="@PairResult" />
+                </ChildContent>
+            </TabPane>
+            <TabPane Key="words">
+                <TabTemplate><TextWithIcon Text="Words" Icon="@Fas.FileWord" /></TabTemplate>
+                <ChildContent>
+                    <PageContents />
+                    <WordsStatisticsTab Statistics="@PairResult" />
+                </ChildContent>
+            </TabPane>
+            <TabPane Key="wordComparison">
+                <TabTemplate><TextWithIcon Text="Word comparison" Icon="@Fas.ScaleBalanced" /></TabTemplate>
+                <ChildContent>
+                    <PageContents />
+                    <WordComparisonTab Statistics="@PairResult" />
+                </ChildContent>
+            </TabPane>
+        </Tabs>
+        </CascadingValue>
+    }
+}

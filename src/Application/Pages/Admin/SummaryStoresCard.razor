@@ -1,0 +1,64 @@
+@using MultiMessengerAnalytics.Application.Utilities
+@inherits SummaryStoresCardComponent
+
+<Card Bordered>
+    <TitleTemplate>
+        <span>Global statistics summaries</span>
+    </TitleTemplate>
+    <Extra>
+        <Popconfirm Title="Clear all chat summaries, for all accounts signed in on this computer? Message chunks stay intact."
+                    OkText="Clear summaries"
+                    CancelText="Cancel"
+                    OnConfirm="@(() => OnClear.InvokeAsync(StoreNames))"
+                    Disabled="@HasNoSummaries">
+            <Button Type="@ButtonType.Default"
+                    Danger="true"
+                    Disabled="@HasNoSummaries">
+                Clear all summaries
+            </Button>
+        </Popconfirm>
+    </Extra>
+    <ChildContent>
+        @if (Stores is null)
+        {
+            <Skeleton Active="true"></Skeleton>
+        }
+        else
+        {
+            <div class="diag-table-shell">
+                <Table TItem="SummaryStoreViewModel" DataSource="@Stores" HidePagination="true" Bordered="true" TableLayout="fixed">
+                    <Column Title="Scope" TData="string" DataIndex="Label" Width="30%">
+                        <div class="diag-cell" title="@context.StoreName">
+                            @context.Label
+                        </div>
+                    </Column>
+                    <Column Title="Summaries" TData="int" DataIndex="EntriesCount" Width="20%" Align="ColumnAlign.Right">
+                        <div class="diag-cell">
+                            @NumberFormat.Integer(context.EntriesCount)
+                        </div>
+                    </Column>
+                    <Column Title="Stored size" TData="string" Width="25%" Align="ColumnAlign.Right">
+                        <div class="diag-cell">
+                            @context.StoredSize.ToString()
+                        </div>
+                    </Column>
+                    <ActionColumn Title="Action" Width="25%">
+                        <Popconfirm Title="@($"Clear {context.Label} summaries, for all accounts signed in on this computer? Message chunks stay intact.")"
+                                    OkText="Clear"
+                                    CancelText="Cancel"
+                                    OnConfirm="@(() => OnClear.InvokeAsync([context.StoreName]))"
+                                    Disabled="@context.IsEmpty">
+                            <Button Type="@ButtonType.Default"
+                                    Size="@ButtonSize.Small"
+                                    Danger="true"
+                                    Disabled="@context.IsEmpty">
+                                Clear
+                            </Button>
+                        </Popconfirm>
+                    </ActionColumn>
+                </Table>
+            </div>
+            <p class="diag-subtitle">Summaries are derived per-chat aggregates for Global statistics; clearing them never touches cached message chunks or scouting data.</p>
+        }
+    </ChildContent>
+</Card>

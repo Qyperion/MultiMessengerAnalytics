@@ -1,0 +1,17 @@
+@inherits AvatarsComponent
+
+<div class="wrapped-avatars">
+    @foreach (var avatar in Avatars)
+    {
+        <span class="wrapped-avatars__avatar" style="@AvatarStyle(avatar)">
+            @if (avatar.Initials.Length > 0)
+            {
+                @avatar.Initials
+            }
+            else
+            {
+                <Icon Type="user" />
+            }
+        </span>
+    }
+</div>

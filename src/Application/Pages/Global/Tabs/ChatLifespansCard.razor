@@ -1,0 +1,64 @@
+@using MultiMessengerAnalytics.Application.Charting
+@using MultiMessengerAnalytics.Application.Models.Global
+@using static MultiMessengerAnalytics.Application.Charting.ApexChartOptionsFactory
+@inherits ChatLifespansCardComponent
+
+<Card Title="@("Chat lifespans")">
+    <Extra>
+        @if (HasLifespan)
+        {
+            <RadioGroup @bind-Value="ShownLifespanView" ButtonStyle="@RadioButtonStyle.Solid">
+                <Radio RadioButton Value="@LifespanView.Lifelines">Lifelines</Radio>
+                <Radio RadioButton Value="@LifespanView.Strips">Strips</Radio>
+                <Radio RadioButton Value="@LifespanView.Scatter">Scatter</Radio>
+            </RadioGroup>
+        }
+    </Extra>
+    <ChildContent>
+    @if (!HasLifespan)
+    {
+        <Empty Description="@("No chats with messages to plot.")" />
+    }
+    else if (ShownLifespanView == LifespanView.Lifelines)
+    {
+        <div class="stat-note">@LifespanNote</div>
+        <TimelineRowsChart Rows="@LifelineRows" />
+        @if (HasMoreLifelines)
+        {
+            <ShowAllToggle @bind-Expanded="ShowsEveryLifeline" TotalCount="@View.LifespanPoints.Count" CollapsedCount="@ChatLifelines.BusiestShown" Noun="chats" />
+        }
+    }
+    else if (ShownLifespanView == LifespanView.Strips)
+    {
+        @if (ActivityStrips.HasEnoughPeriods)
+        {
+            <div class="stat-note">@LifespanNote</div>
+            <ActivityStripsChart Strips="@ActivityStrips" />
+        }
+        else
+        {
+            <Empty Description="@TooFewPeriodsForStripsText" />
+        }
+        @if (HasMoreLifelines)
+        {
+            <ShowAllToggle @bind-Expanded="ShowsEveryLifeline" TotalCount="@View.LifespanPoints.Count" CollapsedCount="@ChatLifelines.BusiestShown" Noun="chats" />
+        }
+    }
+    else
+    {
+        <div class="stat-note">@LifespanNote</div>
+        <ApexChart @key="@ScatterKey" TItem="ChatLifespanPoint" Options="@LifespanOptions" Height="@ChartHeights.FullWidth">
+            @foreach (var series in LifespanSeries)
+            {
+                <ApexPointSeries TItem="ChatLifespanPoint"
+                                 Items="series.Points"
+                                 Name="@series.Name"
+                                 SeriesType="SeriesType.Scatter"
+                                 XValue="@(point => (decimal)ChartTime.AxisMs(point.FirstMessageDate))"
+                                 YValue="@(point => (decimal)ChartTime.AxisMs(point.LastMessageDate))"
+                                 ShowDataLabels="false" />
+            }
+        </ApexChart>
+    }
+    </ChildContent>
+</Card>

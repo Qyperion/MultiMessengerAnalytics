@@ -1,0 +1,36 @@
+.zone-periods {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
+.zone-periods__row {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.zone-periods__row ::deep .ant-picker {
+    flex: none;
+    width: 260px;
+}
+
+.zone-periods__row ::deep .ant-select {
+    flex: 1 1 auto;
+    min-width: 0;
+}
+
+.zone-periods__row ::deep .ant-btn {
+    flex: none;
+    color: var(--text-secondary);
+}
+
+.zone-periods__row--problem ::deep .ant-picker {
+    border-color: var(--danger-icon);
+}
+
+.zone-periods__problem {
+    margin-top: -4px;
+    color: var(--danger);
+    font-size: 13px;
+}

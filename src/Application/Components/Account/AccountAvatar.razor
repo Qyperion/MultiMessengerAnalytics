@@ -1,0 +1,14 @@
+@inherits AccountAvatarComponent
+
+@if (PhotoSrc is { Length: > 0 } photoSrc)
+{
+    <Avatar Src="@photoSrc" Size="@Size" Class="@Class" />
+}
+else if (Initials.Length > 0)
+{
+    <Avatar Size="@Size" Class="@InitialsClass">@Initials</Avatar>
+}
+else
+{
+    <Avatar Size="@Size" Icon="user" Class="@InitialsClass" />
+}

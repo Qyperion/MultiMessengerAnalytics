@@ -1,0 +1,144 @@
+@using MultiMessengerAnalytics.Application.Charting
+@using MultiMessengerAnalytics.Application.Models.Global
+@using MultiMessengerAnalytics.Application.Utilities
+@inherits GlobalAggregatesMediaTabComponent
+
+<div class="global-tab">
+
+    <div class="stat-note">@ScopeIntro</div>
+    <MissingDataNote Text="@LeftOutNote" />
+
+    <Card Title="@("Media")">
+        @if (!HasMedia)
+        {
+            <Empty Description="@("No media in this scope.")" />
+        }
+        else
+        {
+            <Row Gutter="16">
+                <AntDesign.Col Span="12">
+                    <ApexChart @key="@ChartKey("media")" TItem="AggregateMediaBucket" Options="@MediaDonutOptions" Height="@ChartHeights.Pie">
+                        <ApexPointSeries TItem="AggregateMediaBucket"
+                                         Items="MediaDonutBuckets"
+                                         SeriesType="SeriesType.Donut"
+                                         XValue="@(bucket => bucket.Name)"
+                                         YValue="@(bucket => (decimal)bucket.Count)"
+                                         ShowDataLabels="true" />
+                    </ApexChart>
+                </AntDesign.Col>
+                <AntDesign.Col Span="12">
+                    <ComparisonTable NameColumnTitle="Media" Model="@MediaTable" />
+                    @if (MediaTotalNote is { } totalNote)
+                    {
+                        <div class="stat-note stat-note--below">@totalNote</div>
+                    }
+                </AntDesign.Col>
+            </Row>
+        }
+    </Card>
+
+    <Card Title="@CallsAndVoiceTitle">
+        @if (HasCalls)
+        {
+            <div class="stat-note">@CallSidesNote</div>
+        }
+        <ComparisonTable NameColumnTitle="Metric" Model="@CallsAndVoiceTable" />
+    </Card>
+
+    @if (TellsStickerPacks && StickerPacks is { Packs.Count: > 0 } stickerPacks)
+    {
+        <Card Title="@("My sticker packs")">
+            <div class="stat-note">
+                The sticker packs I send from, over my private chats and groups together:
+                @NumberFormat.Quantity(stickerPacks.StickersCount, "sticker") from @NumberFormat.Quantity(stickerPacks.Packs.Count, "pack").
+                A forwarded sticker is not counted.
+            </div>
+            <Table TItem="OwnerStickerPackRow" DataSource="@stickerPacks.Packs" PageSize="@StatisticsDisplayConstants.Tables.PageSize" Bordered="true" Size="@TableSize.Small">
+                <ChildContent>
+                    <Column Title="Pack" TData="string">
+                        <span class="sticker-pack-cell">
+                            <StickerPicture StickerId="@context.CoverStickerId" Place="@context.CoverPlace" Alt="@context.CoverAltEmoji" Small="true">
+                                <span class="sticker-pack-cell__emoji">@context.CoverAltEmoji</span>
+                            </StickerPicture>
+                            <StickerPackTitle SetId="@context.SetId" AccessHash="@context.AccessHash" />
+                        </span>
+                    </Column>
+                    <Column Title="Stickers" TData="int" Align="ColumnAlign.Right">@NumberFormat.Integer(context.Stickers)</Column>
+                    <Column Title="Chats" TData="int" Align="ColumnAlign.Right">@NumberFormat.Integer(context.Chats)</Column>
+                    <Column Title="Sent most in" TData="string"><RouteChatLink Chat="@context.TopChat" Count="@context.TopChatStickers" /></Column>
+                </ChildContent>
+                <PaginationTemplate Context="pager">
+                    <TablePagination Total="@pager.Total" PageSize="@pager.PageSize" Current="@pager.PageIndex" OnChange="@pager.HandlePageChange" Unit="pack" />
+                </PaginationTemplate>
+            </Table>
+        </Card>
+    }
+
+    @if (Routes is { } routes)
+    {
+        <Card Title="@("What I pass on")">
+            <div class="stat-note">@PassedOnNote(routes)</div>
+            @if (routes.PassedOn.Count == 0)
+            {
+                <Empty Description="@("No forwards of mine with a known source.")" />
+            }
+            else
+            {
+                <Table TItem="PassedOnRow" DataSource="@routes.PassedOn" PageSize="@StatisticsDisplayConstants.Tables.PageSize" Bordered="true" Size="@TableSize.Small" RowKey="row => row.Rank">
+                    <ChildContent>
+                        <Column Title="Source" TData="string">
+                            @context.Source
+                            @if (context.IsHidden)
+                            {
+                                <HiddenSourceMark />
+                            }
+                        </Column>
+                        <Column Title="Forwards" TData="int" Align="ColumnAlign.Right">@NumberFormat.Integer(context.Forwards)</Column>
+                        <Column Title="Chats" TData="int" Align="ColumnAlign.Right">@NumberFormat.Integer(context.Chats)</Column>
+                        <Column Title="Sent most to" TData="string"><RouteChatLink Chat="@context.TopChat" Count="@context.TopChatForwards" /></Column>
+                    </ChildContent>
+                    <PaginationTemplate Context="pager">
+                        <TablePagination Total="@pager.Total" PageSize="@pager.PageSize" Current="@pager.PageIndex" OnChange="@pager.HandlePageChange" Unit="source" />
+                    </PaginationTemplate>
+                </Table>
+            }
+        </Card>
+
+        <Card Title="@("Routes between chats")">
+            <div class="stat-note">
+                A route is a link or a forwarded message that came to me in one chat from someone else and that I sent to
+                another chat within @WindowLabel: one per item and pair of chats, over my private chats and groups together.
+                @NumberFormat.Quantity(routes.RoutesCount, "route") between @NumberFormat.Quantity(routes.PairsCount, "pair") of
+                chats, out of @NumberFormat.Quantity(routes.SharedItemsCount, "link or forward", "links and forwards") kept.@AuthorRoutesNote(routes)@ShownRoutesNote(routes)
+            </div>
+            @if (routes.Routes.Count == 0)
+            {
+                <Empty Description="@("Nothing I received went on to another chat.")" />
+            }
+            else
+            {
+                <Table TItem="ContentRouteRow" DataSource="@routes.Routes" PageSize="@routes.Routes.Count" HidePagination="true"
+                       Bordered="true" Size="@TableSize.Small">
+                    <Column Title="From" TData="string"><RouteChatLink Chat="@context.From" /></Column>
+                    <Column Title="To" TData="string"><RouteChatLink Chat="@context.To" /></Column>
+                    <Column Title="Items" TData="int" Align="ColumnAlign.Right">@NumberFormat.Integer(context.Items)</Column>
+                </Table>
+
+                <Row Gutter="16" Class="media-routes__ends">
+                    @foreach (var (label, ends) in new[] { ("Where what I pass on comes from", routes.Suppliers), ("Where I pass it to", routes.Recipients) })
+                    {
+                        <AntDesign.Col Span="12">
+                            <div class="media-routes__label">@label</div>
+                            <Table TItem="ContentRouteEndRow" DataSource="@ends" PageSize="@ends.Count" HidePagination="true"
+                                   Bordered="true" Size="@TableSize.Small">
+                                <Column Title="Chat" TData="string"><RouteChatLink Chat="@context.Chat" /></Column>
+                                <Column Title="Items" TData="int" Align="ColumnAlign.Right">@NumberFormat.Integer(context.Items)</Column>
+                            </Table>
+                        </AntDesign.Col>
+                    }
+                </Row>
+            }
+        </Card>
+    }
+
+</div>

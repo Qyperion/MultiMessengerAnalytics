@@ -1,0 +1,36 @@
+@typeparam TSentence where TSentence : Sentence
+@inherits SentenceRowsComponent<TSentence>
+
+<div class="sentence-rows">
+    @foreach (var sentence in Sentences)
+    {
+        <div class="sentence-rows__row">
+            <span class="sentence-rows__icon"><FaIcon Icon="@IconOf(sentence)" /></span>
+            <span class="sentence-rows__text">
+                @foreach (var fragment in sentence.Fragments)
+                {
+                    @switch (fragment.Kind)
+                    {
+                        case SentenceFragmentKind.Subject:
+                            @SubjectOf(sentence, fragment)
+                            break;
+                        case SentenceFragmentKind.Emphasis:
+                            <b class="sentence-rows__number">@fragment.Text</b>
+                            break;
+                        default:
+                            @fragment.Text
+                            break;
+                    }
+                }
+                @if (TextEnd is not null)
+                {
+                    @TextEnd(sentence)
+                }
+            </span>
+            @if (RowEnd is not null)
+            {
+                @RowEnd(sentence)
+            }
+        </div>
+    }
+</div>

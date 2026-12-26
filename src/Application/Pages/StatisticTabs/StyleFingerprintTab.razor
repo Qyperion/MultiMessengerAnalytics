@@ -1,0 +1,227 @@
+@using MultiMessengerAnalytics.Application.Utilities
+@using MultiMessengerAnalytics.Application.Charting
+@inherits StyleFingerprintTabComponent
+
+@{
+    RenderFragment emphasisRadar =
+        @<text>
+            <p class="stat-note">@EmphasisDimensionsInWords percentage-style dimensions. Each axis is normalized relative to the highest @ParticipantNoun.ToLowerInvariant() (leader = 100%) so the shapes stay readable; absolute values are in the Raw dimension values table below.</p>
+            @if (HasEmphasisData)
+            {
+                <ApexChart TItem="FingerprintRadarPoint" Height="@ChartHeights.Radar" Options="@EmphasisRadarOptions">
+                    @foreach (var user in EmphasisRadarUsers)
+                    {
+                        var capturedUser = user.Name;
+                        <ApexPointSeries TItem="FingerprintRadarPoint"
+                                         Name="@capturedUser"
+                                         Items="@EmphasisViewModels"
+                                         SeriesType="SeriesType.Radar"
+                                         XValue="@(p => p.DimensionLabel)"
+                                         YValue="@(p => RadarValueOf(p, capturedUser))"
+                                         ShowDataLabels="false" />
+                    }
+                </ApexChart>
+                @if (EmphasisRadarGapsNote is { } gapsNote)
+                {
+                    <p class="stat-note">@gapsNote</p>
+                }
+            }
+            else
+            {
+                <Empty Description="@StyleSimilarityWriter.NoFingerprintText" />
+            }
+        </text>;
+}
+
+<Row Gutter="16" Class="equal-height-row">
+    <AntDesign.Col Span="12">
+        <Card Title="@("Style fingerprint — length & density")">
+            <p class="stat-note">@LengthDimensionsInWords length-style dimensions in absolute values. Each dimension has its own scale: its longest bar is the highest @ParticipantNoun.ToLowerInvariant().</p>
+            @if (Fingerprints.HasData && LengthViewModels.Count > 0)
+            {
+                @if (!ShowsNamesOnBars)
+                {
+                    <div class="fingerprint-legend">
+                        @foreach (var user in Fingerprints.Users)
+                        {
+                            <UserNameWithBullet Color="@user.Color" Name="@user.Name" />
+                        }
+                    </div>
+                }
+                <div class="fingerprint-bars">
+                    @foreach (var dimension in LengthViewModels)
+                    {
+                        var dimensionMax = dimension.HighestRawValue;
+                        <div class="fingerprint-bars__label">
+                            @dimension.DimensionLabel
+                            @if (dimension.Unit is { } unit)
+                            {
+                                <span class="fingerprint-bars__unit">(@unit)</span>
+                            }
+                            @if (dimension.Hint is { } hint)
+                            {
+                                <HelpHint Text="@hint" />
+                            }
+                        </div>
+                        <div class="fingerprint-bars__group">
+                            @foreach (var user in Fingerprints.Users)
+                            {
+                                var raw = dimension.GetRaw(user.Name);
+                                <div class="fingerprint-bars__row">
+                                    <ProportionBar Grow="true"
+                                                   Value="@(raw ?? 0)"
+                                                   Max="@dimensionMax"
+                                                   FillColor="@(raw is null ? "transparent" : user.Color)"
+                                                   TrackColor="transparent"
+                                                   MinHeight="20px"
+                                                   Title="@user.Name"
+                                                   Label="@BarLabelOf(user)"
+                                                   NarrowestWidthPx="@LengthBarNarrowestWidthPx" />
+                                    <span class="fingerprint-bars__value">@dimension.FormatRaw(raw)</span>
+                                </div>
+                            }
+                        </div>
+                    }
+                </div>
+                @if (BlankMembersNote is { } blankNote)
+                {
+                    <p class="stat-note stat-note--below">@blankNote</p>
+                }
+            }
+            else
+            {
+                <Empty Description="@StyleSimilarityWriter.NoFingerprintText" />
+            }
+        </Card>
+    </AntDesign.Col>
+    <AntDesign.Col Span="12">
+        <Card Title="@(IsGroup ? "Style similarity — most similar pairs" : "Style similarity")">
+            @if (Fingerprints.SimilarityRows.Count > 0)
+            {
+                @if (HasSimilarityInsight)
+                {
+                    <Alert Type="@AlertType.Success"
+                           ShowIcon="true"
+                           Message="@SimilarityInsight" />
+                    <br />
+                }
+                @if (IsGroup)
+                {
+                    @if (LimitedMembersNote is { } limitedNote)
+                    {
+                        <div class="stat-note">@limitedNote</div>
+                    }
+                    <CappedRows TItem="SimilarityRow" Items="@Fingerprints.SimilarityRows" Noun="pairs" InvolvesMember="@((row, memberId) => row.UserAId == memberId || row.UserBId == memberId)" Context="capped">
+                        <Table TItem="SimilarityRow" DataSource="@capped.Rows" PageSize="@capped.Rows.Count" HidePagination="true" Bordered="true" Size="@TableSize.Small" RowKey="@(r => r.UserA + "|" + r.UserB)" RowClassName="@capped.RowClass">
+                            <PropertyColumn Title="@($"{ParticipantNoun} A")" Property="@(r => r.UserA)"><MemberLink MemberId="@context.UserAId" Name="@context.UserA" /></PropertyColumn>
+                            <PropertyColumn Title="@($"{ParticipantNoun} B")" Property="@(r => r.UserB)"><MemberLink MemberId="@context.UserBId" Name="@context.UserB" /></PropertyColumn>
+                            <Column TData="string" Align="ColumnAlign.Right">
+                                <TitleTemplate>Similarity<HelpHint Text="@SimilarityHint" /></TitleTemplate>
+                                <ChildContent>@NumberFormat.Percent(context.Similarity.Score)</ChildContent>
+                            </Column>
+                            <Column Title="Close dimensions" TData="string" Align="ColumnAlign.Right">@StyleSimilarityWriter.CloseDimensions(context.Similarity)</Column>
+                            <Column TData="string">
+                                <TitleTemplate>Verdict<HelpHint Text="@StyleSimilarityWriter.VerdictHint" /></TitleTemplate>
+                                <ChildContent>@StyleSimilarityWriter.VerdictOf(context.Similarity.Score)</ChildContent>
+                            </Column>
+                        </Table>
+                    </CappedRows>
+                }
+                else
+                {
+                    var similarity = Fingerprints.SimilarityRows[0].Similarity;
+                    <KpiGrid>
+                        <KpiCard Title="Style similarity" Hint="@SimilarityHint" Value="@NumberFormat.Percent(similarity.Score)" Caption="@StyleSimilarityWriter.VerdictOf(similarity.Score)" />
+                        <KpiCard Title="Close dimensions" Value="@StyleSimilarityWriter.CloseDimensions(similarity)" />
+                    </KpiGrid>
+                }
+                <br />
+                <div class="stat-note">@StyleSimilarityWriter.MethodNote<HelpHint Text="@SimilarityMethodDetails" /></div>
+                @if (LeavesMembersOutOfPairs)
+                {
+                    <div class="stat-note">@StyleSimilarityWriter.MembersLeftOutNote</div>
+                }
+            }
+            else
+            {
+                <Empty Description="@NoPairsDescription" />
+            }
+        </Card>
+    </AntDesign.Col>
+</Row>
+
+<br />
+
+@if (OffersParallelView)
+{
+    <Card Title="@("Style fingerprint — members compared")">
+        <Extra>
+            <RadioGroup @bind-Value="ProfileView" ButtonStyle="@RadioButtonStyle.Solid">
+                <Radio RadioButton Value="@StyleProfileView.Parallel">Parallel</Radio>
+                <Radio RadioButton Value="@StyleProfileView.Radar">Radar</Radio>
+            </RadioGroup>
+        </Extra>
+        <ChildContent>
+            @if (ProfileView == StyleProfileView.Parallel)
+            {
+                <p class="stat-note">Every dimension in its own units: an axis per dimension, from zero to its highest value, and a line per member. Hover a line for the member's values; drag along an axis to keep only the members inside that range, click the axis to clear it.</p>
+                <StyleParallelChart Parallels="@Parallels" EmptyText="@StyleSimilarityWriter.NoFingerprintText" />
+            }
+            else
+            {
+                @emphasisRadar
+            }
+        </ChildContent>
+    </Card>
+}
+else
+{
+    <Card Title="@("Style fingerprint — punctuation & emphasis")">
+        @emphasisRadar
+    </Card>
+}
+
+<br />
+
+<Card Title="Raw dimension values">
+    @if (Fingerprints.HasData)
+    {
+        <Table TItem="FingerprintRadarPoint" DataSource="@Fingerprints.Points" PageSize="@Fingerprints.Points.Count" HidePagination="true" Bordered="true" Size="@TableSize.Small" RowKey="@(p => p.DimensionLabel)">
+            <PropertyColumn Title="Dimension" Property="@(p => p.DimensionLabel)">
+                @context.DimensionLabel
+                @if (context.Hint is { } hint)
+                {
+                    <HelpHint Text="@hint" />
+                }
+            </PropertyColumn>
+            @foreach (var userName in Fingerprints.UserNames)
+            {
+                var capturedUser = userName;
+                <Column Title="@capturedUser" TData="object" DataIndex="DimensionLabel" Align="ColumnAlign.Right">
+                    @context.FormatRaw(context.GetRaw(capturedUser))
+                </Column>
+            }
+            <Column TData="object" DataIndex="DimensionLabel" Align="ColumnAlign.Right">
+                <TitleTemplate>@Fingerprints.ComparisonTitle<HelpHint Text="@Fingerprints.ComparisonHint" /></TitleTemplate>
+                <ChildContent>
+                    @Fingerprints.FormatComparison(context)
+                </ChildContent>
+            </Column>
+            @if (Fingerprints.HasCloseness)
+            {
+                <Column TData="string" Align="ColumnAlign.Right">
+                    <TitleTemplate>Closeness<HelpHint Text="@ClosenessHint" /></TitleTemplate>
+                    <ChildContent>@Fingerprints.FormatCloseness(context)</ChildContent>
+                </Column>
+            }
+        </Table>
+        @if (BlankMembersNote is { } blankNote)
+        {
+            <p class="stat-note stat-note--below">@blankNote</p>
+        }
+    }
+    else
+    {
+        <Empty Description="@StyleSimilarityWriter.NoFingerprintText" />
+    }
+</Card>

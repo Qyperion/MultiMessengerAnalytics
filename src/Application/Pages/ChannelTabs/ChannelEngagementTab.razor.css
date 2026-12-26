@@ -1,0 +1,4 @@
+/* Three narrow columns: across the card they would leave an emoji far from its numbers. */
+.channel-reactions-table {
+    max-width: 560px;
+}

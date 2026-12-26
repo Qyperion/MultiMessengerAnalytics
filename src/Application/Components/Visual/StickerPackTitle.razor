@@ -1,0 +1,7 @@
+@using MultiMessengerAnalytics.Domain.DataAnalysis.Core
+@inherits StickerPackTitleComponent
+
+@if (Art.IsOffered)
+{
+    <span>@(Title ?? Placeholder.Missing)</span>
+}

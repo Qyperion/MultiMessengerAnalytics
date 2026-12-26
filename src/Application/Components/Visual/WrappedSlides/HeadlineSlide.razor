@@ -1,0 +1,8 @@
+@inherits HeadlineSlideComponent
+
+<WrappedSlideFrame Slide="@Slide">
+    @if (Slide.Tiles.Count > 0)
+    {
+        <TileRow Tiles="@Slide.Tiles" />
+    }
+</WrappedSlideFrame>

@@ -1,0 +1,11 @@
+@inherits WhoYouTalkedWithSlideComponent
+
+<WrappedSlideFrame Slide="@Slide" HeadlineSize="WrappedHeadlineSize.Compact">
+    <div class="wrapped-two-columns">
+        <WordBars Title="Replied to you" Items="@Repliers" />
+        @if (RepliedTo.Count > 0)
+        {
+            <WordBars Title="You replied to" Items="@RepliedTo" />
+        }
+    </div>
+</WrappedSlideFrame>

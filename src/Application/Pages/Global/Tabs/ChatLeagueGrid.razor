@@ -1,0 +1,14 @@
+@inherits ChatLeagueGridComponent
+
+<Row Gutter="16">
+    @foreach (var league in Leagues)
+    {
+        <AntDesign.Col Span="12">
+            <div class="global-relationships__section-label">@league.Title</div>
+            <CascadingValue Name="@CascadeNames.HighlightedMemberId" Value="@HighlightedChatId">
+                <GroupBreakdownTable Breakdown="@Breakdown(league)" EmptyText="No chats qualify for this league." NameColumnTitle="Chat" RowLink="@GlobalTabBase.ChatLink"
+                                     ShowBar="false" />
+            </CascadingValue>
+        </AntDesign.Col>
+    }
+</Row>

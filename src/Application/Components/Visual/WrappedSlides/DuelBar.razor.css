@@ -1,0 +1,44 @@
+.wrapped-duel {
+    display: flex;
+    flex-direction: column;
+    gap: 46px;
+}
+
+.wrapped-duel__question {
+    margin-bottom: 14px;
+    font-size: 28px;
+    color: var(--wr-muted);
+}
+
+.wrapped-duel__lane {
+    display: grid;
+    grid-template-columns: 220px minmax(0, 1fr);
+    align-items: center;
+    gap: 30px;
+    font-size: 30px;
+}
+
+.wrapped-duel__lane + .wrapped-duel__lane {
+    margin-top: 40px;
+}
+
+.wrapped-duel__name {
+    font-weight: 700;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.wrapped-duel__bar {
+    display: flex;
+    align-items: center;
+    min-width: max-content;
+    height: 70px;
+    padding: 0 24px;
+    border-radius: 14px;
+    font-size: 30px;
+    font-weight: 800;
+    color: var(--wr-on-fill);
+    white-space: nowrap;
+    box-sizing: border-box;
+}

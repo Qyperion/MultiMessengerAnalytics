@@ -1,0 +1,10 @@
+@inherits ChatListRefreshNoteComponent
+
+<div class="chat-list-refresh-note @Class">
+    <span>@Note</span>
+    <Button Size="@ButtonSize.Small"
+            Icon="@IconType.Outline.Reload"
+            Loading="@IsRefreshing"
+            Disabled="@IsBlocked"
+            OnClick="@(() => OnRefresh.InvokeAsync())">Refresh chat list</Button>
+</div>

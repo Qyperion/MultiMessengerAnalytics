@@ -1,0 +1,15 @@
+@inherits ActivityStripsChartComponent
+
+@* Keyed by its strips: Blazor-ApexCharts draws a series once. *@
+<ApexChart @key="@Strips" TItem="ActivityStripCell" Options="@Options" Height="@ChartHeightPx">
+    @foreach (var row in RowsBottomUp)
+    {
+        <ApexPointSeries TItem="ActivityStripCell"
+                         Items="@row.Cells"
+                         SeriesType="SeriesType.Heatmap"
+                         Name="@row.Name"
+                         XValue="@(cell => cell.Period)"
+                         YValue="@(cell => cell.Count)"
+                         ShowDataLabels="false" />
+    }
+</ApexChart>

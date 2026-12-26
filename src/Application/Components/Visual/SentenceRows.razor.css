@@ -1,0 +1,53 @@
+.sentence-rows {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    column-gap: 40px;
+}
+
+.sentence-rows__row {
+    display: flex;
+    align-items: baseline;
+    gap: 12px;
+    padding: 11px 0;
+    border-bottom: 1px solid var(--border-split);
+}
+
+/* No divider under the last grid row, whether it holds two sentences or one. */
+.sentence-rows__row:last-child,
+.sentence-rows__row:nth-last-child(2):nth-child(odd) {
+    border-bottom: 0;
+}
+
+/* A sentence left alone on the last row takes the whole width. */
+.sentence-rows__row:last-child:nth-child(odd) {
+    grid-column: 1 / -1;
+}
+
+/* A soft square, as a statistic tile's icon has; on the text's baseline, so it stays level with a long sentence's first line. */
+.sentence-rows__icon {
+    flex: none;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 28px;
+    height: 28px;
+    border-radius: var(--radius-control);
+    background: var(--primary-bg);
+    color: var(--primary);
+    font-size: 13px;
+}
+
+.sentence-rows__text {
+    flex: 1 1 auto;
+    min-width: 0;
+    overflow-wrap: anywhere;
+}
+
+/* The subject comes from the caller's markup, which carries the caller's scope rather than this one. */
+.sentence-rows ::deep .sentence-rows__subject {
+    font-weight: 500;
+}
+
+.sentence-rows__number {
+    white-space: nowrap;
+}

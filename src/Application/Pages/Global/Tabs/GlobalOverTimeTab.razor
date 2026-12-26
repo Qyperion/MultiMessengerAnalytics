@@ -1,0 +1,132 @@
+@using MultiMessengerAnalytics.Application.Models.Global
+@using MultiMessengerAnalytics.Application.Utilities
+@using MultiMessengerAnalytics.Domain.DataAnalysis.Global
+@using MultiMessengerAnalytics.Application.Charting
+@inherits GlobalOverTimeTabComponent
+
+@if (!HasActivity)
+{
+    <Empty Description="@("No activity to chart over time yet.")" />
+}
+else
+{
+    <div class="global-tab global-over-time">
+
+        <TrendGroupingBar @bind-Value="SelectedGrouping" Groupings="@OfferedGroupings" />
+
+        <Card Title="@("Activity per period")">
+            <div class="global-over-time__metric">
+                <RadioGroup @bind-Value="ActivityMetric" ButtonStyle="RadioButtonStyle.Solid">
+                    <Radio RadioButton Value="OverTimeMetric.Messages">Messages</Radio>
+                    <Radio RadioButton Value="OverTimeMetric.Characters">Characters</Radio>
+                </RadioGroup>
+            </div>
+            <ApexChart TItem="OverTimePoint" @key="@ChartKey($"activity-{SelectedGrouping}-{ActivityMetric}")" Height="@ChartHeights.FullWidth" Options="ActivityOptions">
+                @foreach (var series in ScopeSeries)
+                {
+                    <ApexPointSeries TItem="OverTimePoint" Name="@series.Name" Items="series.Points" SeriesType="SeriesType.Line"
+                                     Hidden="@StartsHidden(series.Name)" XValue="@(point => point.Label)" YValue="@(point => ActivityY(point))" ShowDataLabels="false" />
+                }
+            </ApexChart>
+            <PartialPeriodNote Marks="@PeriodMarks" />
+        </Card>
+
+        <Card Title="@("Which chats made up each period")">
+            <Extra>
+                <RadioGroup @bind-Value="ChatMix" ButtonStyle="RadioButtonStyle.Solid">
+                    <Radio RadioButton Value="ChatMixView.Bars">Bars</Radio>
+                    <Radio RadioButton Value="ChatMixView.Stream">Stream</Radio>
+                    <Radio RadioButton Value="ChatMixView.Ranks">Ranks</Radio>
+                </RadioGroup>
+            </Extra>
+            <ChildContent>
+                @if (ChatMix == ChatMixView.Bars)
+                {
+                    <div class="stat-note">
+                        @StackedReading
+                        @StackedTotalReading
+                    </div>
+                    <ApexChart TItem="OverTimePoint" @key="@ChartKey($"stacked-{SelectedGrouping}")" Height="@ChartHeights.FullWidth" Options="StackedOptions">
+                        @foreach (var series in StackedSeries)
+                        {
+                            <ApexPointSeries TItem="OverTimePoint" Name="@series.Name" Items="series.Points" SeriesType="SeriesType.Bar"
+                                             XValue="@(point => point.Label)" YValue="@(point => (decimal)point.Messages)" ShowDataLabels="false" />
+                        }
+                    </ApexChart>
+                    <PartialPeriodNote Marks="@PeriodMarks" />
+                }
+                else if (ChatMix == ChatMixView.Stream)
+                {
+                    <div class="stat-note">@StreamReading</div>
+                    <ActivityThemeRiver Series="@RiverSeries" UserNames="@RiverNames" UserColors="@RiverColors" />
+                }
+                else if (RanksUnavailableText is { } unavailable)
+                {
+                    <Empty Description="@unavailable" />
+                }
+                else
+                {
+                    <PeriodRanksChart Ranks="@ChatRanks" />
+                    <div class="stat-note">@RanksReading</div>
+                }
+            </ChildContent>
+        </Card>
+
+        @if (HasYearOverYear)
+        {
+            <Card Title="@("Year over year")">
+                <ApexChart TItem="GlobalYearActivity" @key="@ChartKey("yoy")" Height="@ChartHeights.FullWidth" Options="YearlyOptions">
+                    <ApexPointSeries TItem="GlobalYearActivity" Name="Messages" Items="YearlyRows" SeriesType="SeriesType.Bar"
+                                     XValue="@(year => year.Year.ToString())" YValue="@(year => (decimal)year.MessagesCount)" ShowDataLabels="false" />
+                </ApexChart>
+                <PartialPeriodNote Marks="@YearlyMarks" />
+
+                <table class="got-year-table">
+                    <thead>
+                        <tr>
+                            <th class="got-year-table__label">Year</th>
+                            <th>Messages</th>
+                            <th>Characters</th>
+                            <th>Δ messages<HelpHint Text="@YearDeltaHint" /></th>
+                            <th>Δ %</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var row in YearTableRows)
+                        {
+                            var year = row.Activity;
+                            var deltaText = year.MessagesDelta is { } delta ? NumberFormat.SignedInteger(delta) : Placeholder.Missing;
+                            var percentageText = year.MessagesDeltaPercentage is { } percentage ? NumberFormat.SignedPercentValue(percentage) : Placeholder.Missing;
+                            <tr>
+                                <td class="got-year-table__label">
+                                    @year.Year
+                                    @if (row.PartialNote is { } note)
+                                    {
+                                        <span class="partial-year-note">@($" ({note})")</span>
+                                    }
+                                </td>
+                                <td>@NumberFormat.Integer(year.MessagesCount)</td>
+                                <td>@NumberFormat.Integer(year.CharsCount)</td>
+                                @if (row.ChangeNote is { } changeNote)
+                                {
+                                    <td><span class="partial-year-change">@deltaText</span></td>
+                                    <td>
+                                        <Tooltip Title="@changeNote">
+                                            <span class="partial-year-change hinted-text">@percentageText</span>
+                                        </Tooltip>
+                                    </td>
+                                }
+                                else
+                                {
+                                    <td>@deltaText</td>
+                                    <td>@percentageText</td>
+                                }
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </Card>
+        }
+
+    </div>
+}

@@ -1,0 +1,43 @@
+@inherits ChooseExportFileComponent
+
+@if (IsBusy)
+{
+    <div class="export-file__reading" role="status">
+        <div class="export-file__name">
+            <FaIcon Icon="@Fas.FileLines" />
+            <span>@FileLabel</span>
+        </div>
+        <AntDesign.Progress Percent="@PercentRead" Status="@ProgressStatus.Active" ShowInfo="@HasPercent" />
+        <div class="stat-note export-file__state">@StateLine</div>
+        <Button Shape="@ButtonShape.Round" Block Loading="@IsCanceling" OnClick="@Cancel">@(IsCanceling ? "Canceling" : "Cancel")</Button>
+    </div>
+}
+else
+{
+    <div class="stat-note sign-in-step-intro"><GuideText Text="@Intro" /></div>
+
+    @if (Error is { } error)
+    {
+        <div class="stat-alert" role="alert">
+            <Alert Type="@AlertType.Error" ShowIcon Message="@error" />
+        </div>
+    }
+}
+
+@* Stays in the page while a file is read: the browser sends the file this input holds. *@
+<label class="export-file__pick @(IsBusy ? "export-file__pick--hidden" : null)">
+    <input type="file" accept="@Guide.Accept" multiple="@Guide.TakesSeveralFiles" class="export-file__input" @ref="FileInput" />
+    <span class="ant-btn ant-btn-primary ant-btn-round ant-btn-lg ant-btn-block export-file__button">
+        <FaIcon Icon="@Fas.FileImport" />
+        @Guide.PickLabel
+    </span>
+</label>
+
+@if (!IsBusy)
+{
+    <ExportInstructions Guide="@Guide" />
+
+    <div class="sign-in-links">
+        <SignInBackLink Text="@BackText" OnClick="@OnBack" />
+    </div>
+}

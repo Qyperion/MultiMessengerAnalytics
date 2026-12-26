@@ -1,0 +1,162 @@
+@using MultiMessengerAnalytics.Application.Utilities
+@inherits MembersTabComponent
+
+<MissingDataNote Text="@LeftOutNote" />
+
+<Card Title="Active members">
+    <Extra>
+        <RadioGroup @bind-Value="ActiveMembersView" ButtonStyle="@RadioButtonStyle.Solid">
+            <Radio RadioButton Value="@RosterView.Lifelines">Lifelines</Radio>
+            <Radio RadioButton Value="@RosterView.Strips">Strips</Radio>
+            <Radio RadioButton Value="@RosterView.Table">Table</Radio>
+        </RadioGroup>
+    </Extra>
+    <ChildContent>
+        @if (ShowsActiveMembersNote)
+        {
+            <div class="stat-note">
+                @ActiveMembersNote
+            </div>
+        }
+        @if (TellsRoster && EveryoneHasPosted)
+        {
+            <div class="stat-note">@NoSilentMembersText</div>
+        }
+        @if (ActiveMembersView == RosterView.Lifelines)
+        {
+            <TimelineRowsChart Rows="@LifelineRows" />
+        }
+        else if (ActiveMembersView == RosterView.Strips)
+        {
+            @if (ActivityStrips.HasEnoughPeriods)
+            {
+                <ActivityStripsChart Strips="@ActivityStrips" />
+            }
+            else
+            {
+                <Empty Description="@TooFewPeriodsForStripsText" />
+            }
+        }
+        else
+        {
+            <Table TItem="MemberRow"
+                   DataSource="@Members"
+                   PageSize="@MemberCount"
+                   HidePagination="true"
+                   Bordered="true"
+                   Size="@TableSize.Small"
+                   RowKey="r => r.Rank"
+                   RowClassName="@(row => MemberHighlight.RowClassFor(HighlightedMemberId, row.Data.UserId))">
+                <Column Title="#" TData="int" Align="ColumnAlign.Right">@context.Rank</Column>
+                <Column Title="Member" TData="string">
+                    <span><MemberLink MemberId="@context.UserId" Name="@context.Name" /></span>
+                    <RosterBadges Rank="@context.MemberRank" IsBot="@context.IsBot" />
+                </Column>
+                @if (HasJoinDates)
+                {
+                    <Column Title="Joined" TData="DateTime?" Align="ColumnAlign.Right">@(DateFormat.Day(context.Joined) ?? Placeholder.Missing)</Column>
+                }
+                <Column Title="Messages" TData="int" Align="ColumnAlign.Right">@NumberFormat.Integer(context.Messages)</Column>
+                <Column Title="Share" TData="double" Align="ColumnAlign.Right">@NumberFormat.Percent(context.Share)</Column>
+                <Column Title="First active" TData="DateTime" Align="ColumnAlign.Right">@DateFormat.Day(context.FirstActive)</Column>
+                <Column Title="Last active" TData="DateTime" Align="ColumnAlign.Right">@DateFormat.Day(context.LastActive)</Column>
+                <Column Title="Active days" TData="int" Align="ColumnAlign.Right">@NumberFormat.Integer(context.ActiveDays)</Column>
+            </Table>
+        }
+    </ChildContent>
+</Card>
+
+<br />
+
+<Card Title="Member roles">
+    @if (!HasRoles)
+    {
+        <Empty Description="@($"No member's pattern is distinctive enough to earn a role badge {InPeriodOrYet}.")" />
+    }
+    else
+    {
+        <div class="stat-note">@RolesCaption</div>
+        <Table TItem="MemberRoleRow"
+               DataSource="@RoleRows"
+               PageSize="@RoleRows.Count"
+               HidePagination="true"
+               Bordered="true"
+               Size="@TableSize.Small"
+               RowClassName="@(row => MemberHighlight.RowClassFor(HighlightedMemberId, row.Data.UserId))">
+            <Column Title="Member" TData="string"><MemberLink MemberId="@context.UserId" Name="@context.Name" /></Column>
+            <Column Title="Roles" TData="string">
+                <div class="chip-row">
+                    @foreach (var badge in context.Badges)
+                    {
+                        <Tooltip Title="@badge.Tooltip">
+                            <Tag Color="@badge.Color">@badge.Label</Tag>
+                        </Tooltip>
+                    }
+                </div>
+            </Column>
+        </Table>
+    }
+</Card>
+
+@if (TellsRoster && !EveryoneHasPosted)
+{
+    <br />
+
+    <Card Title="@SilentMembersTitle">
+        @if (!HasRoster)
+        {
+            <Empty Description="@("The participant roster is unavailable, so silent members can't be determined.")" />
+        }
+        else
+        {
+            <div class="stat-note">
+                @SilentMembersNote
+            </div>
+            <Table TItem="SilentMemberRow"
+                   DataSource="@SilentMembers"
+                   PageSize="@SilentMemberCount"
+                   HidePagination="true"
+                   Bordered="true"
+                   Size="@TableSize.Small"
+                   RowKey="r => r.Id">
+                <Column Title="Member" TData="string">
+                    <span>@context.Name</span>
+                    <RosterBadges Rank="@context.MemberRank" IsBot="@context.IsBot" />
+                </Column>
+                <Column Title="Username" TData="string">@(string.IsNullOrEmpty(context.Username) ? Placeholder.Missing : "@" + context.Username)</Column>
+                @if (HasJoinDates)
+                {
+                    <Column Title="Joined" TData="DateTime?" Align="ColumnAlign.Right">@(DateFormat.Day(context.Joined) ?? Placeholder.Missing)</Column>
+                }
+            </Table>
+        }
+    </Card>
+}
+
+@if (TellsMemberEvents)
+{
+    <br />
+
+    <Card Title="Membership timeline">
+        @if (MembershipEvents.Count == 0)
+        {
+            <Empty Description="@MembershipEventText.NoHistory(ShownPeriod)" />
+        }
+        else
+        {
+            <CappedRows TItem="MembershipEventRow" Items="@MembershipEvents" Noun="events" InvolvesMember="@((row, memberId) => row.MemberIds.Contains(memberId))" Context="capped">
+                <Table TItem="MembershipEventRow"
+                       DataSource="@capped.Rows"
+                       PageSize="@capped.Rows.Count"
+                       HidePagination="true"
+                       Bordered="true"
+                       Size="@TableSize.Small"
+                       RowKey="r => r.Sequence"
+                       RowClassName="@capped.RowClass">
+                    <Column Title="When" TData="DateTime" Align="ColumnAlign.Right">@DateFormat.DayAndTime(context.Date)</Column>
+                    <Column Title="Event" TData="string">@context.Description</Column>
+                </Table>
+            </CappedRows>
+        }
+    </Card>
+}

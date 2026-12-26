@@ -1,0 +1,72 @@
+@using MultiMessengerAnalytics.Application.Utilities
+@using MultiMessengerAnalytics.Domain.DataAnalysis.Core
+@inherits StickerGalleryComponent
+
+<div class="@ColumnsClass">
+    @foreach (var column in Columns)
+    {
+        <div class="sticker-column">
+            <div class="sticker-column-title">
+                @if (column.MemberId is { } memberId)
+                {
+                    <UserNameWithBullet Color="@column.Color" Name="@column.Title" MemberId="@memberId" />
+                }
+                else
+                {
+                    @column.Title
+                }
+            </div>
+            <div class="sticker-parts">
+                @if (column.Packs.Count > 0)
+                {
+                    <div>
+                        <div class="sticker-subtitle">Favorite packs</div>
+                        <div class="pack-list">
+                            @foreach (var pack in column.Packs)
+                            {
+                                <div class="pack-row">
+                                    @if (PictureOf(pack.Cover) is { } cover)
+                                    {
+                                        <img class="pack-cover" src="@cover" alt="@pack.Cover.AltEmoji" />
+                                    }
+                                    else
+                                    {
+                                        <span class="pack-cover pack-cover-emoji">@pack.Cover.AltEmoji</span>
+                                    }
+                                    <div class="pack-text">
+                                        @if (Art.IsOffered)
+                                        {
+                                            <div class="pack-title">@(PackTitleOf(pack.SetId) ?? Placeholder.Missing)</div>
+                                        }
+                                        <div class="pack-meta">@pack.Meta</div>
+                                        <div class="pack-bar"><span style="width: @pack.BarWidth"></span></div>
+                                    </div>
+                                    <div class="pack-count">@NumberFormat.Integer(pack.Count)</div>
+                                </div>
+                            }
+                        </div>
+                    </div>
+                }
+                <div>
+                    <div class="sticker-subtitle">Most sent stickers</div>
+                    <div class="sticker-grid">
+                        @foreach (var sticker in column.Stickers)
+                        {
+                            <div class="sticker-tile" title="@TooltipOf(sticker)">
+                                @if (PictureOf(sticker) is { } picture)
+                                {
+                                    <img class="sticker-picture" src="@picture" alt="@sticker.AltEmoji" />
+                                }
+                                else
+                                {
+                                    <span class="sticker-picture sticker-emoji">@sticker.AltEmoji</span>
+                                }
+                                <span class="sticker-count">@NumberFormat.Integer(sticker.Count)</span>
+                            </div>
+                        }
+                    </div>
+                </div>
+            </div>
+        </div>
+    }
+</div>

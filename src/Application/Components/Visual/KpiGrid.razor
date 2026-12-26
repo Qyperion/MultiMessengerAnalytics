@@ -1,0 +1,7 @@
+@inherits KpiGridComponent
+
+<CascadingValue Value="@((KpiGridComponent)this)" IsFixed="true">
+    <div class="@RootClass" style="@TilesStyle">
+        <div class="kpi-grid__tiles">@ChildContent</div>
+    </div>
+</CascadingValue>

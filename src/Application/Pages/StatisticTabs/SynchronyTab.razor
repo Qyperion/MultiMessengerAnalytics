@@ -1,0 +1,74 @@
+@using MultiMessengerAnalytics.Application.Charting
+@inherits SynchronyTabComponent
+
+@if (!HasData)
+{
+    <Empty Description="@($"Need at least two {ParticipantNoun.ToLowerInvariant()}s with messages to compute synchrony.")" />
+}
+else
+{
+    <ScoreSummaryCard Title="@(IsGroup ? "Average pairwise sync" : "Activity sync score")"
+                      TitleHint="@HintOf(MetricKey.Synchrony)"
+                      ValuePercent="@SyncScorePercent"
+                      ScaleLabel="Sync score"
+                      Figures="@HeadlineFigures">
+        <Note>
+            @if (IsGroup)
+            {
+                <text>
+                    Higher score = members tend to be active at the same hours of the day. For a group this is the
+                    <Text Strong>average overlap across every pair of members</Text>, which (unlike the all-member
+                    minimum) stays meaningful when some members are quiet.
+                </text>
+            }
+            else
+            {
+                <text>
+                    How much both people are active at the same hours of the day: 100% = the same daily rhythm, 0% = never
+                    active at the same hours.
+                </text>
+            }
+        </Note>
+    </ScoreSummaryCard>
+
+    <br />
+
+    <Card>
+        <TitleTemplate>
+            <div class="synchrony-card-header">
+                <span>Hourly activity</span>
+                <RadioGroup @bind-Value="SelectedViewMode" ButtonStyle="@RadioButtonStyle.Solid">
+                    <Radio RadioButton Value="@HourlyActivityViewMode.Overlay">Area overlay</Radio>
+                    <Radio RadioButton Value="@HourlyActivityViewMode.Polar">Polar</Radio>
+                </RadioGroup>
+            </div>
+        </TitleTemplate>
+        <ChildContent>
+            @if (SelectedViewMode == HourlyActivityViewMode.Overlay)
+            {
+                @if (OverlayNote is { } note)
+                {
+                    <p class="stat-note">@note</p>
+                }
+                @* Keyed by its series: a drawn chart would not pick up the line a Find member pick adds. *@
+                <ApexChart @key="@HourlyActivityOverlay" TItem="HourlyActivityPoint" Height="@ChartHeights.FullWidth" Options="@OverlayOptions">
+                    @foreach (var line in HourlyActivityOverlay)
+                    {
+                        <ApexPointSeries TItem="HourlyActivityPoint"
+                                         Items="@line.Points"
+                                         SeriesType="SeriesType.Area"
+                                         Name="@line.Name"
+                                         XValue="@(p => p.Hour)"
+                                         YValue="@(p => (decimal)p.Value)"
+                                         ShowDataLabels="false" />
+                    }
+                </ApexChart>
+            }
+            else
+            {
+                <p class="stat-note">@PolarNote</p>
+                <PolarHourChart Clock="@HourClock" Height="@ChartHeights.Radar" EmptyText="@($"No messages {InChatOrPeriod}.")" />
+            }
+        </ChildContent>
+    </Card>
+}

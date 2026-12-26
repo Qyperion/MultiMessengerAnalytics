@@ -1,0 +1,50 @@
+.global-picker-section {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-sm);
+}
+
+.global-picker-section-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-md);
+    flex-wrap: wrap;
+}
+
+.global-picker-section-head ::deep h4 {
+    margin: 0;
+}
+
+.global-picker-section-title {
+    display: flex;
+    align-items: center;
+    gap: var(--space-md);
+    flex-wrap: wrap;
+}
+
+.global-picker-section-controls {
+    display: flex;
+    align-items: center;
+    gap: var(--space-md);
+}
+
+.global-picker-selected-count {
+    color: var(--text-informative);
+    font-size: 13px;
+    white-space: nowrap;
+}
+
+.global-picker-section-controls ::deep .ant-checkbox-wrapper {
+    white-space: nowrap;
+}
+
+.global-picker-section-controls ::deep .global-picker-filter {
+    width: 220px;
+}
+
+.global-picker-summary-check {
+    padding: 0 var(--space-xs);
+    color: var(--text-secondary);
+    font-size: 13px;
+}

@@ -1,0 +1,167 @@
+@using Microsoft.AspNetCore.Components.Sections
+@using MultiMessengerAnalytics.Application.Models.Global
+@using MultiMessengerAnalytics.Application.Utilities
+@inherits GlobalChatPickerComponent
+
+<div class="global-picker">
+    <div class="global-picker-intro">
+        <div class="global-picker-head">
+            <Title Level="2">Global statistics — manage chats</Title>
+            @if (HasStatistics)
+            {
+                <Button Icon="@IconType.Outline.ArrowLeft" OnClick="BackToStatistics">Back to statistics</Button>
+            }
+        </div>
+        @if (KnowsSummaries)
+        {
+            @if (HasStatistics)
+            {
+                <div class="global-picker-later-runs">
+                    @LaterRunsText
+                    <button type="button" class="link-button" @onclick="ToggleHowItWorks" aria-expanded="@(IsHowItWorksOpen ? "true" : "false")">How it works</button>
+                    · @OffByDefaultText
+                </div>
+            }
+            @if (IsHowItWorksOpen)
+            {
+                <div class="global-picker-steps">
+                    @foreach (var step in Steps)
+                    {
+                        <div class="global-picker-step">
+                            <div class="global-picker-step-icon">
+                                <FaIcon Icon="@step.Icon" />
+                            </div>
+                            <div>
+                                <div class="global-picker-step-kicker">@step.Kicker</div>
+                                <div class="global-picker-step-title">@step.Title</div>
+                                <div class="global-picker-step-text">
+                                    @step.Text
+                                    @if (step.SettingsLink is { } settingsLink)
+                                    {
+                                        <SettingsLink Href="@settingsLink" />
+                                    }
+                                </div>
+                            </div>
+                        </div>
+                    }
+                </div>
+            }
+            @if (!HasStatistics)
+            {
+                <div class="global-picker-steps-note">@OffByDefaultText</div>
+            }
+        }
+    </div>
+
+    @if (!ListsLoaded || IsReadingPersisted)
+    {
+        <ConversationListLoading><Skeleton Active="true" /></ConversationListLoading>
+    }
+    else
+    {
+        @if (HasPersistedReadFailed)
+        {
+            <FailureAlert Heading="@PersistedReadFailureHeading" Reason="@PersistedReadFailureReason" OnRetry="ReadPersistedAgainAsync" />
+        }
+        <div class="@SectionsClass">
+            <GlobalPickerSection Title="@ConversationLists.PrivateChats.Title"
+                                 Rows="PrivateRows"
+                                 Filter="@PrivateFilter"
+                                 FilterChanged="PrivateFilterChanged"
+                                 Selection="Selection"
+                                 OnToggle="ToggleAsync"
+                                 NoChatsText="The chat list has no private chats."
+                                 PaginationUnit="chat">
+                <TitleExtra>
+                    @if (OffersBots)
+                    {
+                        <RadioGroup TValue="string"
+                                    Value="@PrivateSelectionPreset"
+                                    ValueChanged="@((string value) => ApplyPrivatePresetAsync(value))">
+                            <Radio RadioButton Value="@GlobalPrivatePresets.OnlyHumanChats">Only human chats</Radio>
+                            <Radio RadioButton Value="@GlobalPrivatePresets.IncludeBots">Include bots</Radio>
+                        </RadioGroup>
+                    }
+                </TitleExtra>
+            </GlobalPickerSection>
+
+            <GlobalPickerSection Title="@ConversationLists.Groups.Title"
+                                 Rows="GroupRows"
+                                 Filter="@GroupFilter"
+                                 FilterChanged="GroupFilterChanged"
+                                 Selection="Selection"
+                                 OnToggle="ToggleAsync"
+                                 ShowsMembers="ShowsMembers"
+                                 FallbackIcon="@ConversationLists.Groups.AvatarIcon"
+                                 NoChatsText="The chat list has no group chats."
+                                 PaginationUnit="group" />
+        </div>
+
+        var estimate = Estimate;
+        var cover = GlobalPickerFooter.CoverOf(estimate, Wording);
+        <SectionContent SectionName="@MainLayoutComponent.BackTopSection">
+            <span class="app-no-back-top"></span>
+        </SectionContent>
+        <div class="global-picker-footer">
+            <div class="global-picker-footer-facts">
+                @if (Time is { } time)
+                {
+                    <div class="global-picker-time">
+                        <span class="global-picker-time-icon">
+                            <FaIcon Icon="@time.Icon" />
+                        </span>
+                        <div class="global-picker-fact">
+                            <span class="global-picker-time-value">@time.Value</span>
+                            <span class="global-picker-fact-label">@time.Label</span>
+                        </div>
+                    </div>
+                }
+                <div class="global-picker-fact">
+                    <span class="global-picker-fact-value">@NumberFormat.Integer(TotalSelectedCount)</span>
+                    <span class="global-picker-fact-label">@GlobalPickerFooter.SelectedChatsLabel(RunPlan)</span>
+                </div>
+                <div class="global-picker-cover" style="@CoverStyle(cover)">
+                    <div class="@CoverBarClass(cover)">
+                        <span class="global-picker-cover-fill"></span>
+                    </div>
+                    <div class="global-picker-cover-legend">
+                        @if (cover is null)
+                        {
+                            <span>counting…</span>
+                        }
+                        else
+                        {
+                            <span><span class="global-picker-cover-key global-picker-cover-key-covered"></span>@cover.Covered</span>
+                            <span><span class="global-picker-cover-key global-picker-cover-key-to-get"></span>@cover.ToGet</span>
+                        }
+                    </div>
+                </div>
+            </div>
+            <div class="global-picker-footer-actions">
+                <div class="global-picker-footer-buttons">
+                    @if (NewMessagesCheckNote is { } checkNote)
+                    {
+                        <span class="global-picker-check-note" role="status">
+                            <Text Type="@NewMessagesCheckNoteType">@checkNote</Text>
+                        </span>
+                    }
+                    @if (StaleRowsCount > 0)
+                    {
+                        <Tooltip Title="@("Update only the chats whose summary is out of date — checkboxes are ignored.")">
+                            <Button Icon="@IconType.Outline.Reload" Disabled="IsCheckingForNewMessages" OnClick="RefreshStaleAsync">
+                                @RefreshStaleLabel
+                            </Button>
+                        </Tooltip>
+                    }
+                    <Button Type="@ButtonType.Primary" Size="@ButtonSize.Large" Disabled="!CanStart" Loading="IsCheckingForNewMessages" OnClick="StartAsync">
+                        @StartLabel
+                    </Button>
+                </div>
+                @if (GlobalPickerFooter.OffersStopAndResume(estimate, Wording))
+                {
+                    <span class="global-picker-footer-note">You can stop and resume — finished chats are kept</span>
+                }
+            </div>
+        </div>
+    }
+</div>

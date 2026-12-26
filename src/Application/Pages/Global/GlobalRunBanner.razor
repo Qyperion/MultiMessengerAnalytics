@@ -1,0 +1,14 @@
+@inherits GlobalRunBannerComponent
+
+@if (Run is { } run)
+{
+    <div class="global-stats-run">
+        <Alert Type="@AlertType.Info"
+               ShowIcon="true"
+               Message="@Message(run)"
+               Description="@Description" />
+        <div class="global-stats-run__actions">
+            <Button OnClick="GoToGlobalLoading">View progress</Button>
+        </div>
+    </div>
+}

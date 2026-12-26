@@ -1,0 +1,47 @@
+.export-owner {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    max-height: 360px;
+    margin-bottom: 20px;
+    overflow-y: auto;
+    scrollbar-width: thin;
+    scrollbar-color: var(--scrollbar-thumb) transparent;
+}
+
+.export-owner__option {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 12px;
+    width: 100%;
+    padding: 9px 14px;
+    font: inherit;
+    text-align: left;
+}
+
+.export-owner__option:focus-visible {
+    outline: 2px solid var(--primary);
+    outline-offset: 2px;
+}
+
+.export-owner__option--chosen {
+    border-color: var(--primary);
+    background: var(--primary-bg);
+}
+
+.export-owner__option--none {
+    margin-top: 4px;
+    border-style: dashed;
+}
+
+.export-owner__name {
+    font-size: 14px;
+    color: var(--text-heading);
+}
+
+.export-owner__count {
+    flex-shrink: 0;
+    font-size: 13px;
+    color: var(--text-secondary);
+}

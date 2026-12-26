@@ -1,0 +1,19 @@
+@using MultiMessengerAnalytics.Application.Utilities
+@inherits ConversationCountCellComponent
+
+@if (Count is { } count)
+{
+    @if (IsCached)
+    {
+        <Tooltip Title="@CachedMark.Hint"><span class="cached-mark" role="img" aria-label="@CachedMark.Label"><FaIcon Icon="@Fas.HardDrive" /></span></Tooltip>
+    }
+    <span class="conversation-count">@NumberFormat.Integer(count)</span>
+}
+else if (IsCounting)
+{
+    <span class="calculating-text">Calculating…</span>
+}
+else
+{
+    <span class="calculating-text">@Placeholder.Missing</span>
+}

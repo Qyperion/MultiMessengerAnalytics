@@ -1,0 +1,55 @@
+@using MultiMessengerAnalytics.Application.Charting
+@inherits RelationshipTrendsTabComponent
+
+<TrendGroupingBar @bind-Value="SelectedGrouping" />
+
+@if (!HasData)
+{
+    <Empty Description="@("Not enough messages to chart the relationship over time.")" />
+}
+else
+{
+    <Card Title="Who carries the conversation">
+        <div class="stat-note">
+            @BalanceNote
+        </div>
+        <ApexChart TItem="TrendChartPoint" @key="@($"balance-share-{SelectedGrouping}")" Height="@ChartHeights.FullWidth" Options="BalanceShareOptions">
+            @foreach (var series in BalanceShareSeries)
+            {
+                <ApexPointSeries TItem="TrendChartPoint" Name="@series.Name" Items="series.Points" SeriesType="SeriesType.Area"
+                                 XValue="@(point => point.Period)" YValue="@(point => point.Value)" ShowDataLabels="false" />
+            }
+        </ApexChart>
+        <PeriodVolumeStrip Periods="@BalancePeriods" Granularity="@ChartGrouping" PartialPeriods="@BalancePartialPeriods" CursorGroup="@LineCursorGroup" />
+
+        <div class="trends-subtitle"><Text Strong>@BalanceScoreTitle</Text></div>
+        <ApexChart TItem="TrendChartPoint" @key="@($"balance-score-{SelectedGrouping}")" Height="@ChartHeights.Strip" Options="BalanceScoreOptions">
+            <ApexPointSeries TItem="TrendChartPoint" Name="@BalanceScoreSeriesName" Items="BalanceScorePoints" SeriesType="SeriesType.Line"
+                             XValue="@(point => point.Period)" YValue="@(point => point.Value)" ShowDataLabels="false" />
+        </ApexChart>
+    </Card>
+
+    <br />
+
+    @if (HasInitiative)
+    {
+        <Card Title="Initiative share over time">
+            <div class="stat-note">@HintOf(MetricKey.Initiative) <SettingsLink /></div>
+            <ApexChart TItem="TrendChartPoint" @key="@($"initiative-{SelectedGrouping}")" Height="@ChartHeights.FullWidth" Options="InitiativeShareOptions">
+                @foreach (var series in InitiativeShareSeries)
+                {
+                    <ApexPointSeries TItem="TrendChartPoint" Name="@series.Name" Items="series.Points" SeriesType="SeriesType.Bar"
+                                     XValue="@(point => point.Period)" YValue="@(point => point.Value)" ShowDataLabels="false" />
+                }
+            </ApexChart>
+            <PartialPeriodNote Marks="@InitiativePartialPeriods" />
+        </Card>
+
+        <br />
+    }
+
+    <Card Title="@RiverTitle">
+        <ActivityThemeRiver Series="@RiverSeries" Mirrored="@MirrorsRiver" UserNames="@MemberNamesById" UserColors="@SeriesColorMap" />
+        <div class="stat-note">@RiverReading</div>
+    </Card>
+}

@@ -1,0 +1,29 @@
+.wrapped-dayline__track {
+    position: relative;
+    height: 84px;
+    margin: 50px 0 12px;
+    border-radius: 14px;
+    background: var(--wr-track);
+}
+
+.wrapped-dayline__block {
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    min-width: 6px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 14px;
+    background: linear-gradient(90deg, var(--wr-me), var(--wr-them));
+}
+
+.wrapped-dayline__label {
+    position: absolute;
+    bottom: 100%;
+    margin-bottom: 12px;
+    translate: -50% 0;
+    font-size: 26px;
+    font-weight: 800;
+    white-space: nowrap;
+}

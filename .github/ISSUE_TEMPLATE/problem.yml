@@ -1,0 +1,44 @@
+name: Something is wrong
+description: A wrong number, a page that breaks, an export the app turns down
+body:
+- type: markdown
+  attributes:
+    value: |
+      **Everyone can read this page.** Leave out real messages, names, phone numbers, exports, log files and the data folder, and cover them in a screenshot. To show a problem without your own chats, start the app over made-up ones: [Quick start](https://github.com/Qyperion/MultiMessengerAnalytics#-quick-start) → *Try it on made-up chats first*.
+- type: textarea
+  id: what
+  attributes:
+    label: What happened, and what did you expect?
+  validations:
+    required: true
+- type: textarea
+  id: steps
+  attributes:
+    label: How can it be repeated?
+    placeholder: |
+      1. Open …
+      2. Click …
+- type: dropdown
+  id: system
+  attributes:
+    label: Where does the app run?
+    options: [ Windows, macOS, Linux ]
+  validations:
+    required: true
+- type: dropdown
+  id: messenger
+  attributes:
+    label: Which chats is it about?
+    multiple: true
+    options:
+    - Telegram, signed in
+    - Telegram, an export
+    - WhatsApp
+    - Instagram
+    - Facebook Messenger
+    - Signal
+- type: input
+  id: version
+  attributes:
+    label: Version
+    description: It stands at the bottom of every page.

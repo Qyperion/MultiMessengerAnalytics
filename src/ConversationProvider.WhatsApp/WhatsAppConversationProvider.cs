@@ -1,0 +1,3 @@
+﻿namespace MultiMessengerAnalytics.ConversationProvider.WhatsApp;
+
+public class WhatsAppConversationProvider : ConversationProviderBase<WhatsAppConversationProviderInfo, WhatsAppProviderFactory>;

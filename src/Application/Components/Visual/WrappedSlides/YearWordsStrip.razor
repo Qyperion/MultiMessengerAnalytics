@@ -1,0 +1,12 @@
+@inherits YearWordsStripComponent
+
+<div class="wrapped-year-words">
+    @for (int index = 0; index < Words.Count; index++)
+    {
+        var word = Words[index];
+        <div class="wrapped-year-words__year wr-rise @(word.Year == Year ? "is-current" : null)" style="@OrderStyle(index)">
+            <span class="wrapped-year-words__label">@word.Year</span>
+            <span class="wrapped-year-words__word">@word.Word</span>
+        </div>
+    }
+</div>

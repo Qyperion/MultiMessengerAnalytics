@@ -1,0 +1,43 @@
+@using MultiMessengerAnalytics.Application.Utilities
+
+@inherits PostBreakdownTableComponent
+
+@if (!HasRows)
+{
+    <Empty Description="@EmptyDescription" />
+}
+else
+{
+    <Table TItem="RankedPost" DataSource="@RankedRows" PageSize="@RankedRows.Count" HidePagination="true"
+           Bordered="true" Size="@TableSize.Small" RowKey="row => row.Rank">
+        <Column Title="#" TData="int" Align="ColumnAlign.Right">@context.Rank</Column>
+        <Column Title="Date" TData="DateTime" Align="ColumnAlign.Right">@DateFormat.DayAndTime(context.Post.Date)</Column>
+        <Column Title="Post" TData="string">
+            @if (string.IsNullOrEmpty(context.Post.TextPreview))
+            {
+                <span class="calculating-text">(no text)</span>
+            }
+            else
+            {
+                <span>@context.Post.TextPreview</span>
+            }
+        </Column>
+        <Column Title="Type" TData="string">
+            <Tag>@CompositionCategoryLabels.ForChannels[context.Post.Category]</Tag>
+        </Column>
+        @if (ShowCounters)
+        {
+            <Column Title="Views" TData="string" Align="ColumnAlign.Right" Class="@ColumnClass(PostRanking.Views)">@Compact(context.Post.Views)</Column>
+            <Column Title="Forwards" TData="string" Align="ColumnAlign.Right" Class="@ColumnClass(PostRanking.Forwards)">@Compact(context.Post.ForwardsCount)</Column>
+            @if (ShowsVirality)
+            {
+                <Column Title="@ViralityTitle" TData="string" Align="ColumnAlign.Right" Class="@ColumnClass(PostRanking.Virality)">@ViralityText(context.Post)</Column>
+            }
+        }
+        <Column Title="Reactions" TData="string" Align="ColumnAlign.Right" Class="@ColumnClass(PostRanking.Reactions)">@Integer(context.Post.ReactionsCount)</Column>
+        @if (ShowComments)
+        {
+            <Column Title="Comments" TData="string" Align="ColumnAlign.Right" Class="@ColumnClass(PostRanking.Comments)">@Compact(context.Post.CommentsCount)</Column>
+        }
+    </Table>
+}

@@ -1,0 +1,13 @@
+@using MultiMessengerAnalytics.Application.Models.Global
+@using MultiMessengerAnalytics.Application.Utilities
+@inherits RouteChatLinkComponent
+
+<a href="@GlobalPresentationContext.DrillThrough(Chat.ChatKey)">@Chat.Name</a>
+@if (Chat.IsGroup)
+{
+    <span class="route-chat__muted"> · group</span>
+}
+@if (Count is { } count)
+{
+    <span class="route-chat__muted"> · @NumberFormat.Integer(count)</span>
+}

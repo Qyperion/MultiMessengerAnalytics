@@ -1,0 +1,5 @@
+.period-volume-strip__note {
+    margin: 4px 0 0 4px;
+    color: var(--text-informative);
+    font-size: 13px;
+}

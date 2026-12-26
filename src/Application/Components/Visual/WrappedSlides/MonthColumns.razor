@@ -1,0 +1,42 @@
+@using MultiMessengerAnalytics.Application.Utilities
+@inherits MonthColumnsComponent
+
+<div class="wrapped-columns">
+    <div class="wrapped-columns__plot" style="@PlotStyle">
+        @for (int index = 0; index < Totals.Count; index++)
+        {
+            int column = index;
+            <div class="wrapped-columns__column">
+                @if (Totals[column] > 0)
+                {
+                    <div class="wrapped-columns__stack wr-grow" style="@StackStyle(column)">
+                        @foreach (var series in Series)
+                        {
+                            if (series.Values[column] > 0)
+                            {
+                                <i class="wrapped-columns__segment" style="@SegmentStyle(series, column)"></i>
+                            }
+                        }
+                    </div>
+                    @if (ShowsValueOf(column))
+                    {
+                        <span class="wrapped-columns__value wr-rise @ValueClass(column)" style="@ValueStyle(column)">@NumberFormat.Integer(Totals[column])</span>
+                    }
+                }
+            </div>
+        }
+        @if (SilenceBand is { } band)
+        {
+            <div class="wrapped-columns__silence wr-rise" style="@band.Style">
+                <span>@NumberFormat.Quantity(band.Days, "day")</span>
+                <span>of silence</span>
+            </div>
+        }
+    </div>
+    <div class="wrapped-columns__labels">
+        @for (int index = 0; index < Totals.Count; index++)
+        {
+            <span class="@HighlightClass(index)">@LabelOf(index)</span>
+        }
+    </div>
+</div>

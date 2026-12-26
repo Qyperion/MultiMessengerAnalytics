@@ -1,0 +1,35 @@
+@inherits GlobalRecordsTabComponent
+
+@if (!HasAnyRecord)
+{
+    <Empty Description="@("No records yet — this scope has no chats with messages.")" />
+}
+else
+{
+    <MissingDataNote Text="@LeftOutNote" />
+    <div class="global-records">
+        <KpiGrid TileWidth="@KpiTileWidth.Wide">
+            @foreach (var card in Cards)
+            {
+                if (card.Chat is not null)
+                {
+                    <KpiCard Title="@card.Title" Hint="@card.Hint" Value="@card.Value" Icon="@card.Icon" ValueIsGlyph="@card.ValueIsGlyph" Quote="@card.Preview">
+                        <CaptionTemplate>
+                            @card.ChatLead
+                            <a href="@AppRoutes.DialogStatistics(card.Chat.DialogId)">@ChatName(card.Chat)</a>
+                            @if (!string.IsNullOrEmpty(card.Caption))
+                            {
+                                <text> · </text>
+                            }
+                            @card.Caption
+                        </CaptionTemplate>
+                    </KpiCard>
+                }
+                else
+                {
+                    <KpiCard Title="@card.Title" Hint="@card.Hint" Value="@card.Value" Icon="@card.Icon" ValueIsGlyph="@card.ValueIsGlyph" Caption="@card.Caption" Quote="@card.Preview" />
+                }
+            }
+        </KpiGrid>
+    </div>
+}

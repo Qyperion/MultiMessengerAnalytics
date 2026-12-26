@@ -1,0 +1,82 @@
+@using MultiMessengerAnalytics.Application.Utilities
+@inherits ChatFinderComponent
+
+<div class="@RootClass" @ref="Root">
+    <label class="chat-finder__field">
+        <FaIcon Icon="@Fas.MagnifyingGlass" />
+        <input class="chat-finder__input" type="text" placeholder="Find a chat…" autocomplete="off"
+               spellcheck="false" aria-label="Find a chat" aria-expanded="@(IsOpen ? "true" : "false")" disabled="@(!IsReady)"
+               @oninput="OnInput" @onfocus="OnFocus" />
+        <span class="chat-finder__key chat-finder__key--rest">Ctrl K</span>
+        <span class="chat-finder__key chat-finder__key--focus">Esc</span>
+    </label>
+
+    @if (IsOpen)
+    {
+        var groups = Results();
+        var index = 0;
+        <div class="chat-finder__panel">
+            @if (groups.Count == 0)
+            {
+                <div class="chat-finder__none">No chat matches “@Query.Trim()”.</div>
+            }
+            @foreach (var group in groups)
+            {
+                <div class="chat-finder__group">
+                    <span>@group.List.Title</span>
+                    <span>@NumberFormat.Integer(group.Count)</span>
+                </div>
+                @foreach (var hit in group.Hits)
+                {
+                    var hitIndex = index++;
+                    var name = Split(hit.Name, hit.NameMatch);
+                    var facts = Facts(hit);
+                    <div class="@HitClass(hitIndex)" @onclick="@(() => Open(hit))">
+                        <ListPhotoCell PhotoSrc="@hit.PhotoSrc" IsSavedMessages="@hit.IsSavedMessages" FallbackIcon="@hit.List.AvatarIcon" IsCompact="true" />
+                        <span class="chat-finder__text">
+                            <span class="chat-finder__name">@name.Head<mark>@name.Found</mark>@name.Tail</span>
+                            <span class="chat-finder__facts">
+                                @if (hit.UserName is { } userName)
+                                {
+                                    var handle = Split(userName, hit.UserNameMatch);
+                                    <span class="chat-finder__handle">@("@")@handle.Head<mark>@handle.Found</mark>@handle.Tail</span>
+                                    if (facts.Length > 0)
+                                    {
+                                        <span> · </span>
+                                    }
+                                }
+                                @facts
+                            </span>
+                        </span>
+                        <span class="chat-finder__side">
+                            @if (IsCached(hit))
+                            {
+                                <span class="cached-mark" role="img" aria-label="@CachedMark.Label" title="@CachedMark.Hint"><FaIcon Icon="@Fas.HardDrive" /></span>
+                            }
+                            @if (hitIndex == ActiveIndex)
+                            {
+                                <span class="chat-finder__key">Enter</span>
+                            }
+                        </span>
+                    </div>
+                }
+                @if (group.HasMore)
+                {
+                    var moreIndex = index++;
+                    <button type="button" class="@MoreClass(moreIndex)" tabindex="-1" @onclick="@(() => ShowAll(group))">
+                        <span>Show all @NumberFormat.Integer(group.Count) in @group.List.Title <FaIcon Icon="@Fas.ArrowRight" /></span>
+                        @if (moreIndex == ActiveIndex)
+                        {
+                            <span class="chat-finder__key">Enter</span>
+                        }
+                    </button>
+                }
+            }
+            <div class="chat-finder__foot">
+                <span><span class="chat-finder__key">↑</span> <span class="chat-finder__key">↓</span> to move</span>
+                <span><span class="chat-finder__key">Enter</span> to open</span>
+                <span><span class="chat-finder__key">Esc</span> to close</span>
+            </div>
+        </div>
+    }
+</div>

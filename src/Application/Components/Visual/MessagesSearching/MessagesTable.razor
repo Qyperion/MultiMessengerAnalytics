@@ -1,0 +1,81 @@
+@using MultiMessengerAnalytics.Application.Utilities
+@using MultiMessengerAnalytics.Application.Models.Messages
+@using MultiMessengerAnalytics.Domain.Utilities.Extensions
+@inherits MessagesTableComponent
+
+<div class="search-found">@FoundCaption</div>
+<Table Class="search-results"
+       TItem="MessageViewModel"
+       DataSource="@Messages"
+       PageSize="@PageSize"
+       PageIndex="@PageIndex"
+       Total="@Total"
+       RemoteDataSource
+       OnChange="OnQueryChange"
+       RowClassName="@RowClassName">
+    <ChildContent>
+        <PropertyColumn Title="Date" Property="@(c => c.Date)" Sortable Align="ColumnAlign.Right"><span class="table-date">@DateFormat.DayAndTime(context.Date)</span></PropertyColumn>
+        @if (ShowsSender)
+        {
+            <PropertyColumn Title="@SenderTitle" Property="@(c => c.SenderName)" Sortable><span class="table-sender">@(context.SenderName ?? Placeholder.Missing)</span></PropertyColumn>
+        }
+        @switch (Kind)
+        {
+            case MessagesTableKind.Text:
+                <PropertyColumn Title="Text" Property="@(c => c.Source.Text)" Sortable>
+                    @{
+                        var text = TextOf(context);
+                        var expanded = IsExpanded(context);
+                    }
+                    <div class="@TextClass(text, expanded)">
+                        @foreach (var textSegment in expanded ? text.Full : text.Collapsed)
+                        {
+                            <AntDesign.Text Mark="@textSegment.IsHighlighted">@textSegment.Text</AntDesign.Text>
+                        }
+                    </div>
+                    @if (text.IsCollapsible)
+                    {
+                        <button type="button" class="link-button hit-text-toggle" @onclick="@(() => ToggleExpanded(context))">@ToggleLabel(expanded)</button>
+                    }
+                </PropertyColumn>
+                <PropertyColumn Title="Text length" Property="@(c => c.TextLength)" Sortable Align="ColumnAlign.Right">@NumberFormat.Integer(context.TextLength)</PropertyColumn>
+                <PropertyColumn Title="Media" Property="@(c => c.Media)" Sortable>@context.MediaText</PropertyColumn>
+                break;
+            case MessagesTableKind.Media:
+                <PropertyColumn Title="Media type" Property="@(c => c.Media.Type)" Sortable>@context.MediaTypeText</PropertyColumn>
+                @if (TellsMediaDetails)
+                {
+                    <PropertyColumn Title="Media size" Property="@(c => c.Media.Size.Bytes)" Sortable Align="ColumnAlign.Right">
+                        @ConversationLabels.MediaSize(context.Media)
+                    </PropertyColumn>
+                }
+                break;
+            case MessagesTableKind.Call:
+                @if (TellsCallKinds)
+                {
+                    <PropertyColumn Title="Call type" Property="@(c => c.Call.Type)" Sortable>@ConversationLabels.CallName(context.Call.Type)</PropertyColumn>
+                }
+                @if (ShowsOutcomes)
+                {
+                    <PropertyColumn Title="Outcome" Property="@(c => c.Call.Outcome)" Sortable>@ConversationLabels.CallOutcomeName(context.Call)</PropertyColumn>
+                }
+                @if (TellsCallDurations)
+                {
+                    <PropertyColumn Title="Call duration" Property="@(c => c.Call.TalkSeconds)" Sortable Align="ColumnAlign.Right">
+                        @ConversationLabels.CallDuration(context.Call)
+                    </PropertyColumn>
+                }
+                break;
+        }
+        @if (HasContextColumn)
+        {
+            <ActionColumn Title="" Width="@ContextColumnWidth">
+                <MessageContextLink Text="@ContextLinkText" OnClick="@(() => OnShowContext.InvokeAsync(context))" />
+            </ActionColumn>
+        }
+    </ChildContent>
+    <PaginationTemplate Context="pagination">
+        <TablePagination Total="@pagination.Total" PageSize="@pagination.PageSize" Current="@pagination.PageIndex"
+                         OnChange="@pagination.HandlePageChange" Unit="@ItemNoun" OffersPageSizes="false" />
+    </PaginationTemplate>
+</Table>

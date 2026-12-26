@@ -1,0 +1,20 @@
+.media-routes__label {
+    margin: 16px 0 8px;
+    font-weight: 500;
+}
+
+.sticker-pack-cell {
+    display: flex;
+    align-items: center;
+    gap: var(--space-sm);
+    min-height: 40px;
+}
+
+.sticker-pack-cell__emoji {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 40px;
+    height: 40px;
+    font-size: 24px;
+}

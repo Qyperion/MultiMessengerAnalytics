@@ -1,0 +1,193 @@
+.chat-finder {
+    position: relative;
+    display: flex;
+    align-items: center;
+    line-height: 1.35;
+}
+
+.chat-finder__field {
+    display: flex;
+    align-items: center;
+    gap: var(--space-xs);
+    width: 340px;
+    height: 36px;
+    padding: 0 var(--space-xs) 0 var(--space-sm);
+    border: 1px solid transparent;
+    border-radius: var(--radius-control);
+    background: var(--page-bg);
+    color: var(--text-secondary);
+    font-size: 14px;
+    cursor: text;
+}
+
+.chat-finder__field:focus-within {
+    border-color: var(--primary);
+    background: #fff;
+    box-shadow: 0 0 0 2px rgba(24, 144, 255, 0.15);
+}
+
+.chat-finder__input {
+    flex: 1;
+    min-width: 0;
+    height: 100%;
+    padding: 0;
+    border: none;
+    outline: none;
+    background: transparent;
+    color: var(--text-heading);
+    font-size: 14px;
+}
+
+.chat-finder__input::placeholder {
+    color: var(--text-secondary);
+}
+
+.chat-finder__input:disabled {
+    cursor: not-allowed;
+}
+
+.chat-finder__key {
+    display: inline-block;
+    padding: 0 6px;
+    border: 1px solid var(--border);
+    border-radius: var(--radius-tag);
+    background: #fff;
+    color: var(--text-secondary);
+    font-size: 11px;
+    line-height: 18px;
+    white-space: nowrap;
+}
+
+.chat-finder__key--focus,
+.chat-finder__field:focus-within .chat-finder__key--rest {
+    display: none;
+}
+
+.chat-finder__field:focus-within .chat-finder__key--focus {
+    display: inline-block;
+}
+
+/* Over the stuck strip of a statistics page, under dialogs and drawers. */
+.chat-finder__panel {
+    position: absolute;
+    top: calc(100% + var(--space-xs));
+    right: 0;
+    z-index: 40;
+    width: 480px;
+    max-height: calc(100vh - 96px);
+    overflow-y: auto;
+    border-radius: var(--radius-card);
+    background: #fff;
+    box-shadow: var(--shadow-popup);
+    color: var(--text-heading);
+    font-size: 14px;
+    text-align: left;
+}
+
+.chat-finder__group {
+    display: flex;
+    justify-content: space-between;
+    padding: var(--space-sm) var(--space-md) var(--space-2xs);
+    color: var(--text-secondary);
+    font-size: 12px;
+}
+
+.chat-finder__hit {
+    display: flex;
+    align-items: center;
+    gap: var(--space-sm);
+    padding: 7px var(--space-md);
+    cursor: pointer;
+}
+
+.chat-finder__hit:hover {
+    background: var(--surface-subtle);
+}
+
+.chat-finder__hit--active,
+.chat-finder__hit--active:hover {
+    background: var(--primary-bg);
+}
+
+.chat-finder__text {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    min-width: 0;
+}
+
+.chat-finder__name,
+.chat-finder__facts {
+    overflow: hidden;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+}
+
+.chat-finder__facts {
+    color: var(--text-secondary);
+    font-size: 12px;
+}
+
+.chat-finder__handle {
+    color: var(--text-heading);
+}
+
+.chat-finder mark {
+    padding: 0;
+    background: var(--highlight-bg);
+    color: inherit;
+    font-weight: 600;
+}
+
+.chat-finder__side {
+    display: flex;
+    flex: none;
+    align-items: center;
+    gap: 10px;
+    color: var(--text-secondary);
+    font-size: 12px;
+}
+
+.chat-finder__side .cached-mark {
+    margin: 0;
+    font-size: 13px;
+}
+
+.chat-finder__more {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    width: 100%;
+    padding: 3px var(--space-md) 6px 60px;
+    font-size: 12px;
+}
+
+.chat-finder__more--active {
+    background: var(--primary-bg);
+}
+
+/* No taller than the line, so the row keeps its height as the arrows reach it. */
+.chat-finder__more .chat-finder__key {
+    margin: -2px 0;
+}
+
+.chat-finder__more ::deep i,
+.chat-finder__more ::deep svg {
+    margin-left: var(--space-2xs);
+    font-size: 10px;
+}
+
+.chat-finder__none {
+    padding: 22px var(--space-md);
+    color: var(--text-secondary);
+}
+
+.chat-finder__foot {
+    display: flex;
+    gap: 18px;
+    padding: 9px var(--space-md);
+    border-top: 1px solid var(--border-split);
+    background: var(--surface-subtle);
+    color: var(--text-secondary);
+    font-size: 12px;
+}

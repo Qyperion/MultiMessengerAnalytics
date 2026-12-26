@@ -1,0 +1,43 @@
+.own-api-id {
+    margin-top: 16px;
+}
+
+.own-api-id__toggle {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 0;
+    border: 0;
+    background: none;
+    font-size: 13px;
+    line-height: 22px;
+    color: var(--text-secondary);
+    cursor: pointer;
+}
+
+.own-api-id__toggle--open {
+    font-weight: 500;
+    color: var(--text-heading);
+}
+
+.own-api-id__toggle ::deep .anticon {
+    font-size: 10px;
+    transition: transform 0.24s;
+}
+
+.own-api-id__toggle--open ::deep .anticon {
+    transform: rotate(90deg);
+}
+
+.own-api-id ::deep .own-api-id__form {
+    margin-top: 14px;
+}
+
+.own-api-id__optional {
+    font-weight: 400;
+    color: var(--text-secondary);
+}
+
+.own-api-id__help {
+    margin: 4px 0 0;
+}

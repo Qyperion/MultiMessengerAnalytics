@@ -1,0 +1,15 @@
+@using MultiMessengerAnalytics.Application.Utilities
+@inherits SearchDateRangeFieldComponent
+
+<FormItem Label="Date range">
+    <div @onfocusin="@HalfFocused" @oninput="@HalfTyped">
+        <RangePicker TValue="DateTime?[]"
+                     @bind-Value="@SearchOptions.DateRange"
+                     OnChange="@OnDateRangeChanged"
+                     OnClear="@HalfCleared"
+                     Format="@DatePickerFormat.ShortDate"
+                     ChangeOnClose
+                     AllowClear
+                     Style="width: 100%" />
+    </div>
+</FormItem>

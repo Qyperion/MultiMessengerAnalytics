@@ -1,0 +1,79 @@
+@page "/dialogs/{DialogId}/wrapped"
+@page "/dialogs/{DialogId}/wrapped/{Year:int}"
+@using MultiMessengerAnalytics.Application.Components.Visual.MessagesSearching
+@inherits DialogWrappedComponent
+
+<PageTitle>@BrowserTitle.Of(TabName)</PageTitle>
+
+<div class="wrapped-page @PageClass"
+     style="@PageStyle"
+     @ref="DeckRef"
+     tabindex="0"
+     @onkeydown="HandleKeyDown"
+     @onkeydown:preventDefault="true">
+
+    <header class="wrapped-topbar">
+        <a class="wrapped-back" href="@StatisticsUrl" title="Back to statistics">← <b>Back</b></a>
+
+        <WrappedProgress Sections="@ProgressSections" CurrentIndex="@CurrentIndex" OnPick="@GoToSlide" />
+
+        @if (AvailableYears.Count > 0)
+        {
+            <nav class="wrapped-years" aria-label="Years">
+                @foreach (var year in AvailableYears)
+                {
+                    bool isCurrent = year == CurrentYear;
+                    <a class="wrapped-year-chip @(isCurrent ? "is-current" : null)" href="@YearUrl(year)" aria-current="@(isCurrent ? "page" : null)">@year</a>
+                }
+            </nav>
+        }
+
+        @if (Slides.Count > 0)
+        {
+            <button type="button" class="wrapped-save" title="@SaveHint" @onclick="SaveDeckAsync">Save as HTML</button>
+        }
+    </header>
+
+    @if (WrappedData is null)
+    {
+        <div class="wrapped-loading"><Spin Size="SpinSize.Large" /></div>
+    }
+    else if (!WrappedData.HasData)
+    {
+        <div class="wrapped-empty">
+            <h2>No messages in @CurrentYear</h2>
+            <p>Pick another year above.</p>
+        </div>
+    }
+    else if (Slides.Count > 0)
+    {
+        <div class="wrapped-deck">
+            @* A fresh subtree per slide, so its blocks rise and its numbers count up every time it comes in. *@
+            <CascadingValue Value="@DeckLinks">
+                <WrappedSlide @key="Slides[CurrentIndex]" Slide="@Slides[CurrentIndex]" />
+            </CascadingValue>
+
+            <div class="wrapped-nav-zone wrapped-nav-zone--prev"
+                 title="Previous"
+                 @onclick="GoToPreviousSlide"></div>
+            <div class="wrapped-nav-zone wrapped-nav-zone--next"
+                 title="Next"
+                 @onclick="GoToNextSlide"></div>
+
+            @if (CurrentIndex > 0)
+            {
+                <button type="button" class="wrapped-chevron wrapped-chevron--prev" @onclick="GoToPreviousSlide" aria-label="Previous slide">‹</button>
+            }
+            @if (CurrentIndex < Slides.Count - 1)
+            {
+                <button type="button" class="wrapped-chevron wrapped-chevron--next" @onclick="GoToNextSlide" aria-label="Next slide">›</button>
+            }
+        </div>
+    }
+</div>
+
+@* Beside the deck rather than in it, so the deck's keys leave the panel's scrolling alone. *@
+@if (ContextSource is { } contextSource)
+{
+    <MessageContextDrawer Source="@contextSource" Target="@ContextTarget" OnClose="@CloseContext" />
+}

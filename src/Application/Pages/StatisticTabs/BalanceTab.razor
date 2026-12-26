@@ -1,0 +1,89 @@
+@using MultiMessengerAnalytics.Application.Charting
+@inherits BalanceTabComponent
+
+@if (!HasData)
+{
+    <Empty Description="@("Not enough messages to measure the balance.")" />
+}
+else
+{
+    <ScoreSummaryCard Title="@(IsGroup ? "Contribution evenness" : "Balance score")"
+                      TitleHint="@ScoreHint"
+                      ValuePercent="@BalancePercent"
+                      ScaleLabel="@(IsGroup ? "Evenness" : "Balance")"
+                      Figures="@HeadlineFigures">
+        <Note>
+            @if (OnlyAuthorText is { } onlyAuthorText)
+            {
+                @onlyAuthorText
+            }
+            else if (IsGroup)
+            {
+                <text>
+                    100% = every member sends an equal share of messages; 0% = one member sends everything. This measures
+                    <Text Strong>how evenly contribution is spread</Text>, not who replies to whom — a busy member and a
+                    lurker both lower it.
+                </text>
+            }
+            else
+            {
+                <text>
+                    100% = both participants send an equal share of messages; 0% = one participant sends everything.
+                    @if (ShowsShareChart)
+                    {
+                        <text>The chart below tracks each participant's monthly share — a steady drift apart means one side is going quiet.</text>
+                    }
+                    else
+                    {
+                        <text>Over time, a steady drift apart of the two shares means one side is going quiet.</text>
+                    }
+                </text>
+            }
+        </Note>
+    </ScoreSummaryCard>
+
+    <br />
+
+    @if (ShareTrendLink is { } relationship)
+    {
+        <MovedChartLink Title="Who carries the conversation" Link="@relationship" After="by month, quarter or year" />
+    }
+    else if (ShowsShareChart)
+    {
+        <Card Title="Message share over time">
+            <ApexChart TItem="MemberSharePoint" Height="@ChartHeights.FullWidth" Options="@ShareChartOptions">
+                @foreach (var series in ShareChart.Series)
+                {
+                    <ApexPointSeries TItem="MemberSharePoint"
+                                     Items="@series.Points"
+                                     Name="@series.Name"
+                                     SeriesType="SeriesType.Line"
+                                     XValue="@(point => point.Month)"
+                                     YValue="@(point => (decimal?)point.Share)"
+                                     ShowDataLabels="false" />
+                }
+            </ApexChart>
+            <PeriodVolumeStrip Periods="@SharePeriods" Granularity="ActivityChartGrouping.Month" PartialPeriods="@SharePartialPeriods" CursorGroup="@ShareCursorGroup" />
+        </Card>
+    }
+
+    @if (IsGroup)
+    {
+        <br />
+
+        <Card>
+            <TitleTemplate>Participation concentration<HelpHint Text="@HintOf(MetricKey.ContributionConcentration)" /></TitleTemplate>
+            <ChildContent>
+                <KpiCard Variant="@KpiCardVariant.Plain" Title="Concentration (Gini)" Value="@GiniText" />
+
+                <br />
+
+                <ParetoChart Pareto="@ContributionPareto"
+                             ValueName="Messages"
+                             MajorityLabel="@MajorityLabel"
+                             Caption="@ParetoCaption"
+                             EmptyText="Not enough members to compare their contributions." />
+            </ChildContent>
+        </Card>
+    }
+}

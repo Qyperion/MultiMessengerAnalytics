@@ -1,0 +1,97 @@
+@attribute [Route(AppRoutes.GlobalStatistics)]
+@inherits GlobalStatisticsComponent
+
+<PageCrumbs PageName="Global statistics" Trail="@([new("Global statistics")])" />
+
+<div class="global-stats-header">
+    <div class="global-stats-header__titles">
+        <Title Level="2">Global statistics</Title>
+        @if (IsLoaded && CurrentFreshness.HasSummaries)
+        {
+            <div class="global-stats-coverage">
+                @CoverageLabel · as of @CoverageAsOfLabel · <DayStartFact Boundary="@AppState.StatisticsSettings.DayBoundary" />
+            </div>
+        }
+    </div>
+    <div class="global-stats-header__controls">
+        <GlossaryLink Scope="@GlossaryScope.Global" />
+        @if (IsLoaded && CurrentFreshness.HasSummaries)
+        {
+            @* AntDesign's Select keeps the options it was created with, so each result, with its scope and names, gets its own picker. *@
+            <Select @key="(CurrentResult, ChatSearchKey)"
+                    TItem="string"
+                    TItemValue="string"
+                    @bind-Value="HighlightedChatId"
+                    EnableSearch
+                    AllowClear
+                    OnClearSelected="ResetChatSearch"
+                    Placeholder="@("Find a chat to highlight…")"
+                    Style="@GlobalChatSelect.Style">
+                <SelectOptions>
+                    @foreach (var option in ChatPickerOptions)
+                    {
+                        <SelectOption TItem="string" TItemValue="string" Value="@option.Key" Label="@option.Name" />
+                    }
+                </SelectOptions>
+            </Select>
+        }
+        @if (!CountsNoOneAsOwner)
+        {
+            @if (OffersGroups)
+            {
+                <RadioGroup @bind-Value="ScopeKey"
+                            ButtonStyle="RadioButtonStyle.Solid"
+                            OnChange="@((string _) => OnScopeChangedAsync())">
+                    <Radio RadioButton Value="@AppRoutes.GlobalPrivateScopeKey">@ConversationLists.PrivateChats.Title</Radio>
+                    <Radio RadioButton Value="@AppRoutes.GlobalGroupScopeKey">@ConversationLists.Groups.Title</Radio>
+                </RadioGroup>
+            }
+            @if (!DemoMode.IsOn)
+            {
+                <Button Icon="@IconType.Outline.Setting" OnClick="GoToGlobalLoading">Manage chats</Button>
+            }
+        }
+    </div>
+</div>
+
+@if (CountsNoOneAsOwner)
+{
+    <MissingDataNote Text="@MissingDataNotes.NoOwner" />
+    return;
+}
+
+<GlobalRunBanner HasSummaries="@CurrentFreshness.HasSummaries" RunStateChanged="OnRunStateChangedAsync" />
+
+@if (HasReadFailed)
+{
+    <FailureAlert Heading="@ReadFailureHeading" Reason="@ReadFailureReason" OnRetry="ReadAgainAsync" />
+}
+else if (!IsLoaded)
+{
+    <Skeleton Active />
+}
+else if (!CurrentFreshness.HasSummaries)
+{
+    <GlobalFirstRunCard Facts="@FirstRunFacts" OnChoose="GoToGlobalLoading" />
+}
+else
+{
+    @if (ShowsFreshnessBanner)
+    {
+        <GlobalFreshnessBanner Freshness="@CurrentFreshness" Scope="@Scope" ChatNames="@CurrentChatNames" />
+    }
+
+    <CascadingValue Name="@CascadeNames.HighlightedChatId" Value="@HighlightedChatId">
+    <CascadingValue Name="@CascadeNames.PageTabs" Value="@PageTabs">
+        @if (IsSimpleView)
+        {
+            <StatTabRowStrip @key="TabsKey" Items="@RowTabs" ActiveKey="@ActiveRowTabKey" ActiveKeyChanged="RowTabChanged" TabParametersOf="@RowTabParametersOf" />
+        }
+        else
+        {
+            <StatTabTreeStrip @key="TabsKey" Items="@TabDefinitions" ActiveKey="@ActiveTabKey" ActiveKeyChanged="TabChanged" TabParametersOf="@(tab => TabParametersFor(tab.Key))"
+                              TitleOf="@TitleOf" ActiveSubTabKeyOf="@ActiveSubTabKey" SubTabChangedOf="@SubTabChanged" />
+        }
+    </CascadingValue>
+    </CascadingValue>
+}

@@ -1,0 +1,39 @@
+@using MultiMessengerAnalytics.Application.Components.Visual.MessagesSearching
+
+@inherits ChannelHighlightsTabComponent
+
+@* One flowing grid, so a channel without comments loses its card without leaving a hole mid-grid. *@
+<MissingDataNote Text="@PostCountersNote" />
+
+<KpiGrid TileWidth="@KpiTileWidth.Wide">
+    @if (HasPostCounters)
+    {
+        <KpiCard Title="@MostViewed.Title" Value="@MostViewed.Value" Icon="@Fas.Eye" Caption="@MostViewed.Caption" Quote="@MostViewed.Preview" Action="@LinkOf(MostViewed)" />
+        <KpiCard Title="@MostForwarded.Title" Value="@MostForwarded.Value" Icon="@Fas.Share" Caption="@MostForwarded.Caption" Quote="@MostForwarded.Preview" Action="@LinkOf(MostForwarded)" />
+    }
+    <KpiCard Title="@MostReacted.Title" Value="@MostReacted.Value" Icon="@Fas.Heart" Caption="@MostReacted.Caption" Quote="@MostReacted.Preview" Action="@LinkOf(MostReacted)" />
+    @if (HasComments)
+    {
+        <KpiCard Title="@MostCommented.Title" Value="@MostCommented.Value" Icon="@Fas.Comments" Caption="@MostCommented.Caption" Quote="@MostCommented.Preview" Action="@LinkOf(MostCommented)" />
+    }
+    <KpiCard Title="@LongestPost.Title" Value="@LongestPost.Value" Icon="@Fas.AlignLeft" Caption="@LongestPost.Caption" Quote="@LongestPost.Preview" Action="@LinkOf(LongestPost)" />
+    <KpiCard Title="@BiggestDayTitle" Value="@BiggestDayValue" Icon="@Fas.CalendarDay" Caption="@BiggestDayCaption" Action="@BiggestDayLink" />
+    <KpiCard Title="Busiest hour" Value="@BusiestHourValue" Icon="@Fas.Clock" Caption="@BusiestHourCaption" />
+    <KpiCard Title="Longest streak" Value="@LongestStreak.Value" Icon="@Fas.Fire" Caption="@LongestStreak.Caption" />
+    <KpiCard Title="Longest silence" Value="@LongestSilence.Value" Icon="@Fas.Moon" Caption="@LongestSilence.Caption" />
+    @if (TopWord is { } topWord)
+    {
+        <KpiCard Title="Top word" Value="@topWord.Value" Icon="@Fas.Comment" Caption="@topWord.Caption" />
+    }
+    @if (TopEmoji is { } topEmoji)
+    {
+        @* The value is a glyph itself, so an icon beside it reads as a second emoji. *@
+        <KpiCard Title="Top emoji" Value="@topEmoji.Value" ValueIsGlyph="true" Caption="@topEmoji.Caption" />
+    }
+    @if (TopHashtag is { } topHashtag)
+    {
+        <KpiCard Title="Top hashtag" Value="@topHashtag.Value" Icon="@Fas.Hashtag" Caption="@topHashtag.Caption" />
+    }
+</KpiGrid>
+
+<MessageContextDrawer Source="@ContextSource" Target="@ContextPanel.Target" OnClose="@ContextPanel.Close" />

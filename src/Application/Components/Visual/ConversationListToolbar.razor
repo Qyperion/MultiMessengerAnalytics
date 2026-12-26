@@ -1,0 +1,30 @@
+@inherits ConversationListToolbarComponent
+
+<div class="dialogs-toolbar">
+    @if (OffersRefresh)
+    {
+        <Dropdown Trigger="@([Trigger.Click])" Disabled="@IsRefreshBlocked">
+            <Overlay>
+                <Menu>
+                    <MenuItem OnClick="@(() => OnRefresh.InvokeAsync(false))">Refresh</MenuItem>
+                    <MenuItem OnClick="@(() => OnRefresh.InvokeAsync(true))">Refresh + reload photos</MenuItem>
+                </Menu>
+            </Overlay>
+            <ChildContent>
+                <Button Type="@ButtonType.Default" Disabled="@IsRefreshBlocked" Loading="@IsRefreshing">
+                    Refresh <Icon Type="down" Theme="@IconThemeType.Outline" />
+                </Button>
+            </ChildContent>
+        </Dropdown>
+    }
+
+    <div class="table-search-control">
+        <Search Placeholder="Search…"
+                Size="@InputSize.Large"
+                Value="@SearchText"
+                InputElementSuffixClass="table-search"
+                AllowClear
+                OnInput="@(e => OnSearch.InvokeAsync(e.Value?.ToString()))"
+                ValueChanged="@(value => OnSearch.InvokeAsync(value))" />
+    </div>
+</div>

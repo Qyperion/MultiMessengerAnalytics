@@ -1,0 +1,6 @@
+@inherits QuoteBlockComponent
+
+<blockquote class="wrapped-quote @(IsLong ? "wrapped-quote--long" : null)" style="@BorderStyle">
+    <div class="wrapped-quote__text">“@Text”</div>
+    <footer class="wrapped-quote__by">@Byline</footer>
+</blockquote>

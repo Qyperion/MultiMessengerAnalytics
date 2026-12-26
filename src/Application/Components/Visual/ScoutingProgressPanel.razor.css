@@ -1,0 +1,53 @@
+.scouting-progress {
+    margin-bottom: 16px;
+    padding: 12px 16px;
+    background: var(--surface-subtle);
+    border: 1px solid transparent;
+    border-radius: var(--radius-card);
+    box-shadow: var(--shadow-card);
+}
+
+.scouting-progress-header {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin-bottom: 10px;
+}
+
+.scouting-progress-title {
+    font-weight: 600;
+    color: var(--text-heading);
+}
+
+.scouting-progress-metrics {
+    display: flex;
+    gap: 24px;
+}
+
+.scouting-progress-metric {
+    flex: 1 1 0;
+    min-width: 0;
+}
+
+.scouting-progress-metric-head {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    margin-bottom: 2px;
+}
+
+.scouting-progress-metric-label {
+    color: var(--text-informative);
+}
+
+.scouting-progress-metric-count {
+    font-variant-numeric: tabular-nums;
+    font-weight: 500;
+    color: var(--text-heading);
+}
+
+.scouting-progress-metric-note {
+    margin-top: 2px;
+    font-size: 0.8em;
+    color: var(--text-informative);
+}

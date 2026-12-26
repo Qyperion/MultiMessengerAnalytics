@@ -1,0 +1,15 @@
+.period-counting,
+.period-empty,
+.conversation-empty {
+    display: flex;
+    justify-content: center;
+    padding: 120px 0;
+    background: #fff;
+    border-radius: var(--radius-card);
+    box-shadow: var(--shadow-card);
+}
+
+.dialog-title__sep {
+    color: var(--mark-separator);
+    font-weight: 400;
+}

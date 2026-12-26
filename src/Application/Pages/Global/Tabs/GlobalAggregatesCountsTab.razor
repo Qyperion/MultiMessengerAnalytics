@@ -1,0 +1,74 @@
+@using MultiMessengerAnalytics.Application.Charting
+@using MultiMessengerAnalytics.Application.Models.Global
+@inherits GlobalAggregatesCountsTabComponent
+
+<div class="global-tab">
+
+    <MissingDataNote Text="@ForwardsNote" />
+
+    <div class="stat-note">@ScopeIntro</div>
+
+    <Card Title="@("Counts")">
+        <ComparisonTable NameColumnTitle="Metric" Model="@CountsTable" />
+    </Card>
+
+    <Card Title="@("Length distribution")">
+        <div class="global-aggregates__dist-toggle">
+            <RadioGroup @bind-Value="DistMode" ButtonStyle="RadioButtonStyle.Solid">
+                <Radio RadioButton Value="DistributionMetric.Count">Count</Radio>
+                <Radio RadioButton Value="DistributionMetric.Percent">Percent</Radio>
+            </RadioGroup>
+        </div>
+
+        <div class="global-aggregates__charts">
+            <div>
+                <div class="split-chart-title">Message length</div>
+                @if (!HasMessageLengthData)
+                {
+                    <Empty Description="@("No text messages in this scope.")" />
+                }
+                else
+                {
+                    <ApexChart @key="@ChartKey($"msg-{DistMode}")" TItem="DistributionPoint" Options="@MessageLengthOptions" Height="@ChartHeights.FullWidth">
+                        @foreach (var scope in Scopes)
+                        {
+                            <ApexPointSeries TItem="DistributionPoint"
+                                             Name="@scope.Name"
+                                             Hidden="@StartsHidden(scope.Name)"
+                                             Items="MessageLengthPoints(scope)"
+                                             SeriesType="SeriesType.Line"
+                                             XValue="@(point => point.Label)"
+                                             YValue="@(point => DistY(point, DistMode))"
+                                             ShowDataLabels="false" />
+                        }
+                    </ApexChart>
+                }
+            </div>
+
+            <div>
+                <div class="split-chart-title">Word length</div>
+                @if (!HasWordLengthData)
+                {
+                    <Empty Description="@("No words in this scope.")" />
+                }
+                else
+                {
+                    <ApexChart @key="@ChartKey($"word-{DistMode}")" TItem="DistributionPoint" Options="@WordLengthOptions" Height="@ChartHeights.FullWidth">
+                        @foreach (var scope in Scopes)
+                        {
+                            <ApexPointSeries TItem="DistributionPoint"
+                                             Name="@scope.Name"
+                                             Hidden="@StartsHidden(scope.Name)"
+                                             Items="WordLengthPoints(scope)"
+                                             SeriesType="SeriesType.Line"
+                                             XValue="@(point => point.Label)"
+                                             YValue="@(point => DistY(point, DistMode))"
+                                             ShowDataLabels="false" />
+                        }
+                    </ApexChart>
+                }
+            </div>
+        </div>
+    </Card>
+
+</div>

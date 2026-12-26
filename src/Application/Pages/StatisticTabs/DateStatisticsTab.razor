@@ -1,0 +1,108 @@
+@using MultiMessengerAnalytics.Application.Components.Visual.MessagesSearching
+@using MultiMessengerAnalytics.Application.Utilities
+@inherits DateStatisticsTabComponent
+
+<Card Title="Communication streaks">
+    <Row Gutter="16">
+        <Col Span="8">
+            <KpiCard Variant="@KpiCardVariant.Plain" Title="@StreakName" Value="@NumberFormat.Quantity(StreakDays(AllUsersStatistics), "day")" />
+        </Col>
+        <Col Span="8">
+            <KpiCard Variant="@KpiCardVariant.Plain" Title="@($"{StreakName} start")" Value="@StreakStart(AllUsersStatistics)" />
+        </Col>
+        <Col Span="8">
+            <KpiCard Variant="@KpiCardVariant.Plain" Title="@("Longest streak")" Value="@LongestStreakValue" />
+        </Col>
+    </Row>
+</Card>
+
+<br/>
+
+<Card Title="Longest streaks and silences">
+    <Extra>
+        <div class="card-controls">
+            <RadioGroup @bind-Value="ShownPeriodsCount" ButtonStyle="@RadioButtonStyle.Solid">
+                @foreach (int count in TopPeriodsCounts)
+                {
+                    <Radio RadioButton Value="@count">Top @NumberFormat.Integer(count)</Radio>
+                }
+            </RadioGroup>
+            <RadioGroup @bind-Value="PeriodsView" ButtonStyle="@RadioButtonStyle.Solid">
+                <Radio RadioButton Value="@StreakPeriodsView.Timeline">Timeline</Radio>
+                <Radio RadioButton Value="@StreakPeriodsView.Table">Table</Radio>
+            </RadioGroup>
+        </div>
+    </Extra>
+    <ChildContent>
+        @if (PeriodsView == StreakPeriodsView.Timeline)
+        {
+            <StreakTimeline Model="@Timeline" EmptyText="@($"No messages {InChatOrPeriod}.")" OnBandClicked="@ShowBand" />
+            @if (Timeline.HasMessages)
+            {
+                <div class="stat-note streak-timeline-note">
+                    A band is labeled with its length in days. Click a streak to read its first day, a silence to read the
+                    day after it. To look closer, drag the slider under the chart or scroll over it with Ctrl held.
+                </div>
+            }
+        }
+        else
+        {
+            <Row Gutter="16">
+                @foreach (var (title, periods, emptyText, linkText) in new[] { ("Longest streaks", TopStreaks, $"No active days {InChatOrPeriod}.", ReadFirstDayText), ("Longest silences", TopSilences, "No silences: every day has messages.", ReadDayAfterText) })
+                {
+                    <AntDesign.Col Span="12">
+                        <div class="split-chart-title">@title</div>
+                        @if (periods.Count == 0)
+                        {
+                            <Empty Description="@emptyText" />
+                        }
+                        else
+                        {
+                            <Table TItem="PeriodRow" DataSource="@periods" PageSize="@periods.Count" HidePagination="true" Bordered="true" Size="@TableSize.Small" RowKey="row => row.Rank">
+                                <PropertyColumn Title="#" Property="@(row => row.Rank)" Align="ColumnAlign.Right" />
+                                <PropertyColumn Title="Range" Property="@(row => row.Range)" Align="ColumnAlign.Right" />
+                                <PropertyColumn Title="Days" Property="@(row => row.Days)" Align="ColumnAlign.Right">@Integer(context.Days)</PropertyColumn>
+                                <ActionColumn Title="">
+                                    @if (context.Target is { } target)
+                                    {
+                                        <MessageContextLink Text="@linkText" OnClick="@(() => ContextPanel.Show(target))" />
+                                    }
+                                </ActionColumn>
+                            </Table>
+                        }
+                    </AntDesign.Col>
+                }
+            </Row>
+        }
+    </ChildContent>
+</Card>
+
+<br/>
+
+@if (IsGroup)
+{
+    <Card Title="Activity by member">
+        <GroupBreakdownTable Breakdown="@DateBreakdown" EmptyText="@($"No messages {InChatOrPeriod}.")"
+                             BarValueAxisTitle="Messages"
+                             BarSeriesName="Messages" />
+    </Card>
+}
+else
+{
+    <UserStatTable Title="Activity by user" Stats="@TableStats" Users="@Statistics.UsersStatistics" />
+}
+
+<br/>
+
+<Card Title="Messages by weekday and hour">
+    <WeekdayHourHeatmap Activity="@WeekdayHourActivity" EmptyText="@($"No messages {InChatOrPeriod}.")" />
+</Card>
+
+@if (PolarChartLink is { } synchrony)
+{
+    <br/>
+
+    <MovedChartLink Title="Hourly activity" Of="@PolarChartMembers" Link="@synchrony" />
+}
+
+<MessageContextDrawer Source="@ContextSource" Target="@ContextPanel.Target" OnClose="@ContextPanel.Close" />

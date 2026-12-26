@@ -1,0 +1,39 @@
+@inherits DeleteAccountDataDialogComponent
+
+@{
+    RenderFragment footer =
+        @<text>
+            <Button Disabled="@Prompt.IsDeleting" OnClick="@Prompt.Close">Cancel</Button>
+            <Button Type="@ButtonType.Primary" Danger Loading="@Prompt.IsDeleting" OnClick="@DeleteAsync">Clear data</Button>
+        </text>;
+}
+
+<Modal Title="@($"{AccountDeletionPrompt.ActionName}?")"
+       Visible="@Prompt.IsAsked"
+       Footer="@footer"
+       OnCancel="@Prompt.Close">
+    @if (Prompt.IsImport)
+    {
+        <p>
+            Only this computer's copy goes: the imported export of <b>@Prompt.AccountName</b>, its Global statistics
+            summaries and its entries in the app's log are removed from here, and the account is signed out here. Other
+            accounts signed in here keep their data.
+        </p>
+        <p>
+            Your @Prompt.MessengerName account and the export file stay as they are. To see their statistics here again, import the
+            file again.
+        </p>
+    }
+    else
+    {
+        <p>
+            Only this computer's copy goes: the downloaded chats, photos and Global statistics summaries of
+            <b>@Prompt.AccountName</b> and its entries in the app's log are removed from here, and the account is signed out
+            here. Other accounts signed in here keep their data.
+        </p>
+        <p>
+            Your @Prompt.MessengerName account and its messages stay as they are. To see their statistics here again, sign in and
+            download the chats again.
+        </p>
+    }
+</Modal>

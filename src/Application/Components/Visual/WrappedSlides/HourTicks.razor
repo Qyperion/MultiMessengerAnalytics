@@ -1,0 +1,8 @@
+@inherits HourTicksComponent
+
+<div class="wrapped-hour-ticks">
+    @foreach (var tick in Ticks)
+    {
+        <span style="@TickStyle(tick)">@tick.Label</span>
+    }
+</div>

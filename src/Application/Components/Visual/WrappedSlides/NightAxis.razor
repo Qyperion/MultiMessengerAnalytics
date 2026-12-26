@@ -1,0 +1,19 @@
+@using MultiMessengerAnalytics.Application.Utilities
+@inherits NightAxisComponent
+
+<div class="wrapped-night">
+    @for (int index = 0; index < Nights.Count; index++)
+    {
+        var night = Nights[index];
+        <div class="wrapped-night__row wr-rise" style="@WrappedCss.RowOrder(index)">
+            <span class="wrapped-night__label">@night.Label</span>
+            <DotAxis Dots="@night.Dots" Length="@End" DotPixels="@DotPixels" />
+            <span class="wrapped-night__count"><b>@NumberFormat.Integer(night.Dots.Count)</b> @NumberFormat.Noun(night.Dots.Count, "message")</span>
+        </div>
+    }
+    <div class="wrapped-night__hours">
+        <span></span>
+        <HourTicks Length="@End" />
+        <span></span>
+    </div>
+</div>

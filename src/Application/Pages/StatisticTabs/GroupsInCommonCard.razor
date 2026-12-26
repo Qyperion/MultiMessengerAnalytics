@@ -1,0 +1,24 @@
+@using MultiMessengerAnalytics.Application.Utilities
+@inherits GroupsInCommonCardComponent
+
+@if (Rows.Count > 0)
+{
+    <Card Title="@("Groups in common")">
+        <div class="stat-note">@Note</div>
+        <Table TItem="GroupInCommonRow" DataSource="@Rows" PageSize="@RowsPerPage"
+               Bordered="true" Size="@TableSize.Small">
+            <ChildContent>
+                <Column Title="Group" TData="string">
+                    <a href="@AppRoutes.DialogStatistics(context.DialogId)">@context.Name</a>
+                </Column>
+                <Column Title="Their messages" TData="int" Align="ColumnAlign.Right">@NumberFormat.Integer(context.TheirMessagesCount)</Column>
+                <Column Title="My messages" TData="int" Align="ColumnAlign.Right">@NumberFormat.Integer(context.MyMessagesCount)</Column>
+                <Column Title="All messages" TData="int" Align="ColumnAlign.Right">@NumberFormat.Integer(context.AllMessagesCount)</Column>
+                <Column Title="Last message" TData="DateTime" Align="ColumnAlign.Right">@DateFormat.Day(context.LastMessageDate)</Column>
+            </ChildContent>
+            <PaginationTemplate Context="pager">
+                <TablePagination Total="@pager.Total" PageSize="@pager.PageSize" Current="@pager.PageIndex" OnChange="@pager.HandlePageChange" Unit="group" />
+            </PaginationTemplate>
+        </Table>
+    </Card>
+}

@@ -1,0 +1,17 @@
+@using MultiMessengerAnalytics.Application.Models.MessagesSearching
+@inherits SearchAuthorsFieldComponent
+
+<FormItem Label="@Noun.AuthorsLabel">
+    <Select DataSource="@Authors"
+            @bind-Values="@SearchOptions.FromUsersIds"
+            TItem="SearchAuthor"
+            TItemValue="string"
+            ItemLabel="@(author => author.Name)"
+            ItemValue="@(author => author.Id)"
+            Mode="@SelectMode.Multiple"
+            Placeholder="@Noun.AuthorsPlaceholder"
+            EnableSearch
+            AllowClear
+            Style="width: 100%">
+    </Select>
+</FormItem>

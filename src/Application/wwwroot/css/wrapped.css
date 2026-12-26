@@ -1,0 +1,355 @@
+/* --wr-me and --wr-them come from the page's inline style. */
+.wrapped-page {
+    --wr-ink: #0d1024;
+    --wr-text: #f4f5fb;
+    --wr-muted: #a3a8c9;
+    --wr-faint: #6b7099;
+    --wr-peak: #ffb547;
+    --wr-group: #c79bff;
+    /* The group's grey blue beside an owner whose own color is purple, which the lilac would blur with. */
+    --wr-group-cool: #9fb3cf;
+    --wr-line: rgba(255, 255, 255, 0.1);
+    --wr-surface: rgba(255, 255, 255, 0.05);
+    --wr-track: rgba(255, 255, 255, 0.06);
+    --wr-on-fill: #071425;
+    --wr-step: 0.12s;
+    --wr-ease: cubic-bezier(0.2, 0.8, 0.2, 1);
+
+    position: fixed;
+    inset: 0;
+    z-index: 900;
+    display: flex;
+    flex-direction: column;
+    color: var(--wr-text);
+    background:
+        radial-gradient(1200px 800px at 15% 10%, #1b2152 0%, transparent 60%),
+        radial-gradient(1000px 700px at 90% 100%, #152a2a 0%, transparent 55%),
+        var(--wr-ink);
+    outline: none;
+    overflow: hidden;
+}
+
+.wrapped-page--group {
+    background:
+        radial-gradient(1200px 800px at 15% 10%, #3a1d4f 0%, transparent 60%),
+        radial-gradient(1000px 700px at 90% 100%, #10283a 0%, transparent 55%),
+        var(--wr-ink);
+}
+
+.wrapped-topbar {
+    flex: none;
+    height: 96px;
+    display: flex;
+    align-items: center;
+    gap: 28px;
+    padding: 0 44px;
+    position: relative;
+    z-index: 20;
+}
+
+.wrapped-back {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-size: 17px;
+    color: var(--wr-muted);
+    text-decoration: none;
+    white-space: nowrap;
+}
+
+.wrapped-back b {
+    font-weight: 600;
+    color: var(--wr-text);
+}
+
+.wrapped-back:hover,
+.wrapped-back:hover b {
+    color: var(--wr-text);
+}
+
+.wrapped-progress {
+    flex: 1;
+    min-width: 0;
+    display: flex;
+    align-items: flex-end;
+    gap: 18px;
+}
+
+.wrapped-progress-section {
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 7px;
+}
+
+.wrapped-progress-label {
+    height: 17px;
+    padding: 0;
+    border: 0;
+    background: none;
+    font: inherit;
+    font-size: 13px;
+    font-weight: 600;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+    text-align: left;
+    color: var(--wr-faint);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+button.wrapped-progress-label {
+    cursor: pointer;
+}
+
+button.wrapped-progress-label:hover,
+.wrapped-progress-section.is-current .wrapped-progress-label {
+    color: var(--wr-text);
+}
+
+.wrapped-progress-segments {
+    display: flex;
+    gap: 4px;
+}
+
+.wrapped-progress-segment {
+    flex: 1;
+    height: 4px;
+    border-radius: 2px;
+    background: rgba(255, 255, 255, 0.14);
+    transition: background 250ms ease-out;
+}
+
+.wrapped-progress-segment.is-done {
+    background: rgba(255, 255, 255, 0.55);
+}
+
+.wrapped-progress-segment.is-current {
+    background: var(--wr-text);
+}
+
+.wrapped-years {
+    display: flex;
+    gap: 6px;
+}
+
+.wrapped-year-chip {
+    padding: 6px 12px;
+    border: 1px solid var(--wr-line);
+    border-radius: 16px;
+    font-size: 15px;
+    font-variant-numeric: tabular-nums;
+    color: var(--wr-muted);
+    text-decoration: none;
+}
+
+.wrapped-year-chip:hover {
+    color: var(--wr-text);
+    border-color: rgba(255, 255, 255, 0.3);
+}
+
+.wrapped-year-chip.is-current {
+    background: var(--wr-text);
+    border-color: var(--wr-text);
+    color: var(--wr-ink);
+    font-weight: 600;
+}
+
+.wrapped-save {
+    padding: 6px 14px;
+    border: 1px solid var(--wr-line);
+    border-radius: 16px;
+    background: none;
+    font: inherit;
+    font-size: 15px;
+    color: var(--wr-text);
+    white-space: nowrap;
+    cursor: pointer;
+}
+
+.wrapped-save:hover {
+    border-color: rgba(255, 255, 255, 0.3);
+}
+
+.wrapped-loading,
+.wrapped-empty {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    padding: 40px;
+}
+
+.wrapped-empty h2 {
+    color: var(--wr-text);
+}
+
+.wrapped-empty p {
+    color: var(--wr-muted);
+}
+
+.wrapped-deck {
+    position: relative;
+    flex: 1;
+    min-height: 0;
+    display: flex;
+}
+
+.wrapped-slide {
+    flex: 1;
+    min-width: 0;
+    position: relative;
+    padding: 54px 160px 120px;
+    box-sizing: border-box;
+    overflow: hidden;
+}
+
+.wrapped-nav-zone {
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    width: 35%;
+    cursor: pointer;
+    z-index: 10;
+}
+
+.wrapped-nav-zone--prev { left: 0; }
+.wrapped-nav-zone--next { right: 0; }
+
+/* The days and the hours tell their number on hover, so they lie above the zones; a click on one goes to the zone
+   under it (wrapped-deck.js). */
+.wrapped-frame__visual:has(.wrapped-calendar, .wrapped-clock) {
+    position: relative;
+    z-index: 11;
+    pointer-events: none;
+}
+
+.wrapped-calendar__day,
+.wrapped-clock__sector {
+    pointer-events: auto;
+}
+
+.wrapped-chevron {
+    position: absolute;
+    top: 50%;
+    transform: translateY(-50%);
+    z-index: 15;
+    width: 48px;
+    height: 48px;
+    border-radius: 50%;
+    background: rgba(255, 255, 255, 0.08);
+    color: var(--wr-text);
+    border: 1px solid var(--wr-line);
+    font-size: 32px;
+    line-height: 1;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: background 150ms ease, transform 150ms ease;
+}
+
+.wrapped-chevron:hover {
+    background: rgba(255, 255, 255, 0.18);
+    transform: translateY(-50%) scale(1.06);
+}
+
+.wrapped-chevron--prev { left: 44px; }
+.wrapped-chevron--next { right: 44px; }
+
+.wrapped-tone-owner  { color: var(--wr-me); font-weight: 700; }
+.wrapped-tone-partner { color: var(--wr-them); font-weight: 700; }
+.wrapped-tone-peak    { color: var(--wr-peak); font-weight: 700; }
+.wrapped-tone-strong  { color: var(--wr-text); font-weight: 700; }
+.wrapped-tone-member  { font-weight: 700; }
+
+.wrapped-hero {
+    font-size: 230px;
+    font-weight: 800;
+    line-height: 0.9;
+    letter-spacing: -0.04em;
+    font-variant-numeric: tabular-nums;
+}
+
+@keyframes wr-rise {
+    from { opacity: 0; transform: translateY(26px); }
+    to   { opacity: 1; transform: none; }
+}
+
+@keyframes wr-grow {
+    from { transform: scaleY(0); }
+    to   { transform: scaleY(1); }
+}
+
+@keyframes wr-grow-x {
+    from { transform: scaleX(0); }
+    to   { transform: scaleX(1); }
+}
+
+.wr-rise {
+    animation: wr-rise 0.7s var(--wr-ease) both;
+    animation-delay: calc(var(--wr-order, 0) * var(--wr-step));
+}
+
+.wr-grow,
+.wr-grow-x {
+    transform-box: fill-box;
+    animation: wr-grow 0.9s var(--wr-ease) both;
+    animation-delay: calc(var(--wr-order, 0) * var(--wr-step) + var(--wr-index, 0) * 45ms);
+    transform-origin: bottom;
+}
+
+.wr-grow-x {
+    animation-name: wr-grow-x;
+    transform-origin: left;
+}
+
+.wr-grow-x.wr-from-end {
+    transform-origin: right;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .wrapped-page *,
+    .wrapped-page *::before,
+    .wrapped-page *::after {
+        animation: none !important;
+        transition: none !important;
+    }
+}
+
+.wrapped-biggest-day {
+    width: 100%;
+}
+
+.wrapped-biggest-day__legend {
+    margin-top: 26px;
+    font-size: 24px;
+    color: var(--wr-muted);
+}
+
+.wrapped-biggest-day__swatch {
+    display: inline-block;
+    width: 18px;
+    height: 18px;
+    border-radius: 4px;
+    background: var(--wr-peak);
+    vertical-align: -2px;
+}
+
+.wrapped-two-columns {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 80px;
+}
+
+.wrapped-when {
+    height: 100%;
+}
+
+/* Three classes, so this outranks the frame's own scoped split columns. */
+.wrapped-when .wrapped-frame.wrapped-frame--split {
+    grid-template-columns: minmax(0, 760px) minmax(0, 1fr);
+}

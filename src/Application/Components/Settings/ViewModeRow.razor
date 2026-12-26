@@ -1,0 +1,13 @@
+@inherits ViewModeRowComponent
+
+<SettingRow Icon="@Fas.TableColumns" Title="@StatisticsViewScale.SettingName">
+    <Description>
+        <div class="view-mode-row">
+            <RadioGroup TValue="bool" Name="statistics-view" Value="@ShownView" ValueChanged="@OnChosen" Class="view-mode-row__choices">
+                <Radio Value="true"><b>Simple</b> — @SimpleText</Radio>
+                <Radio Value="false"><b>Full</b> — @FullText</Radio>
+            </RadioGroup>
+            <div class="view-mode-row__hint">The view every page opens in. The Simple | Full switch in the top bar changes it at any time.</div>
+        </div>
+    </Description>
+</SettingRow>

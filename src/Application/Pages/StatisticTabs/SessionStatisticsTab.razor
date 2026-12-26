@@ -1,0 +1,112 @@
+@inherits SessionStatisticsTabComponent
+@using MultiMessengerAnalytics.Application.Utilities
+@using static MultiMessengerAnalytics.Application.Charting.ApexChartOptionsFactory
+@using MultiMessengerAnalytics.Application.Charting
+
+<MissingDataNote Text="@SecondsNote" />
+
+<div class="stat-note">
+    A <strong>session</strong> is a continuous burst of messages with every pause shorter than the session pause; a pause that long or longer starts a new session.
+</div>
+
+<KpiGrid>
+    <KpiCard Title="Sessions" Hint="@SessionHint" HintSettingsHref="@SessionSettingsHref" Value="@NumberFormat.Integer(SessionStatistics.SessionsCount)" />
+    <KpiCard Title="Average messages per session" Value="@NumberFormat.Average(SessionStatistics.AverageMessagesPerSession)" />
+    <KpiCard Title="Median messages per session" Value="@NumberFormat.Median(SessionStatistics.MedianMessagesPerSession)" />
+    <KpiCard Title="Average session duration" Value="@FormatGap(SessionStatistics.AverageSessionDuration)" />
+    <KpiCard Title="Median session duration" Value="@FormatGap(SessionStatistics.MedianSessionDuration)" />
+    <KpiCard Title="Session pause" Value="@FormatThreshold(SessionStatistics.PauseThreshold)" />
+</KpiGrid>
+
+<br/>
+
+@if (ChatRhythmReading is { } reading)
+{
+    <Card Title="Rhythm">
+        @if (IsGroup)
+        {
+            <GroupBreakdownTable Breakdown="@RhythmBreakdown" EmptyText="@reading" ShowBar="false" />
+        }
+        else
+        {
+            <UserStatTable Stats="@RhythmRows" Users="@Statistics.UsersStatistics" />
+        }
+        <div class="stat-note stat-note--below">@reading</div>
+    </Card>
+
+    <br/>
+}
+
+<Row Gutter="16" Class="equal-height-row">
+    <Col Span="12">
+        <Card Title="Session length distribution">
+            <Extra>
+                <ScaleModeSwitch @bind-Value="LengthScaleMode" @bind-Value:after="ApplyLengthScale" />
+            </Extra>
+            <ChildContent>
+                <ApexChart @key="@LengthScaleMode" TItem="SessionDistributionViewModel" Height="@ChartHeights.Half" Options="@LengthChartOptions">
+                    <ApexPointSeries TItem="SessionDistributionViewModel"
+                                     Items="@LengthDistributionViewModels"
+                                     SeriesType="SeriesType.Bar"
+                                     Name="Sessions"
+                                     XValue="@(model => model.Bucket)"
+                                     YValue="@(model => ScaleY(model.Count, LengthTotal, LengthScaleMode))"
+                                     ShowDataLabels="true" />
+                </ApexChart>
+            </ChildContent>
+        </Card>
+    </Col>
+    <Col Span="12">
+        <Card Title="Session duration distribution">
+            <Extra>
+                <ScaleModeSwitch @bind-Value="DurationScaleMode" @bind-Value:after="ApplyDurationScale" />
+            </Extra>
+            <ChildContent>
+                <ApexChart @key="@DurationScaleMode" TItem="SessionDistributionViewModel" Height="@ChartHeights.Half" Options="@DurationChartOptions">
+                    <ApexPointSeries TItem="SessionDistributionViewModel"
+                                     Items="@DurationDistributionViewModels"
+                                     SeriesType="SeriesType.Bar"
+                                     Name="Sessions"
+                                     XValue="@(model => model.Bucket)"
+                                     YValue="@(model => ScaleY(model.Count, DurationTotal, DurationScaleMode))"
+                                     ShowDataLabels="true" />
+                </ApexChart>
+            </ChildContent>
+        </Card>
+    </Col>
+</Row>
+
+<br/>
+
+<Card Title="@TopSessionsTitle">
+    <Table TItem="SessionRowViewModel"
+           DataSource="@LongestSessionsViewModels"
+           PageSize="@StatisticsDisplayConstants.Tables.PageSize"
+           Bordered="true" Size="@TableSize.Small"
+           RowKey="row => row.Index">
+        <ChildContent>
+            <Column Title="Time range" TData="DateTime" DataIndex="Start" Sortable Align="ColumnAlign.Right">
+                @context.TimeRangeText
+            </Column>
+            <Column Title="Duration" TData="TimeSpan" DataIndex="Duration" Sortable Align="ColumnAlign.Right">
+                @context.DurationText
+            </Column>
+            <PropertyColumn Title="Messages" Property="@(row => row.MessagesCount)" Sortable Align="ColumnAlign.Right">@Integer(context.MessagesCount)</PropertyColumn>
+            @if (TellsSeconds)
+            {
+                <Column Title="Messages per hour" TData="double?" DataIndex="MessagesPerHour" Sortable Align="ColumnAlign.Right">
+                    @context.MessagesPerHourText
+                </Column>
+            }
+            <Column Title="Starter" TData="string" DataIndex="Starter" Sortable Hidden="@IsSavedMessages">
+                <UserNameWithBullet Color="@ColorOfMember(context.StarterUserId)" Name="@context.Starter" MemberId="@context.StarterUserId" />
+            </Column>
+            <Column Title="Closer" TData="string" DataIndex="Closer" Sortable Hidden="@IsSavedMessages">
+                <UserNameWithBullet Color="@ColorOfMember(context.CloserUserId)" Name="@context.Closer" MemberId="@context.CloserUserId" />
+            </Column>
+        </ChildContent>
+        <PaginationTemplate Context="pager">
+            <TablePagination Total="@pager.Total" PageSize="@pager.PageSize" Current="@pager.PageIndex" OnChange="@pager.HandlePageChange" Unit="session" />
+        </PaginationTemplate>
+    </Table>
+</Card>

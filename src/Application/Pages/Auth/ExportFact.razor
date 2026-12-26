@@ -1,0 +1,13 @@
+@inherits ExportFactComponent
+
+@if (Value is { } value)
+{
+    <dt>@Term</dt>
+    <dd>
+        @value
+        @if (Why is { } why)
+        {
+            <div class="stat-note export-facts__why">@why</div>
+        }
+    </dd>
+}

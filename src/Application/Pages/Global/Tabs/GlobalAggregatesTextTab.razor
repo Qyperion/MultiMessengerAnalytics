@@ -1,0 +1,100 @@
+@using MultiMessengerAnalytics.Application.Models.Global
+@using MultiMessengerAnalytics.Application.Utilities
+@inherits GlobalAggregatesTextTabComponent
+
+<div class="global-tab">
+
+    <MissingDataNote Text="@ReactionsNote" />
+
+    <div class="stat-note">@ScopeIntro</div>
+
+    <Card Title="@("Text")">
+        <Extra>
+            <HideCommonWordsSwitch />
+        </Extra>
+        <ChildContent>
+            <div class="global-aggregates__text-head">
+                <Space Align="@SpaceAlign.Center">
+                    <SpaceItem>
+                        <Text Strong>Scope</Text>
+                    </SpaceItem>
+                    <SpaceItem>
+                        <RadioGroup @bind-Value="SelectedTextScopeKey"
+                                    ButtonStyle="RadioButtonStyle.Solid"
+                                    OnChange="@((string _) => GenerateWordsCloud())">
+                            @foreach (var scope in Scopes)
+                            {
+                                <Radio RadioButton Value="@scope.Key">@scope.Name</Radio>
+                            }
+                        </RadioGroup>
+                    </SpaceItem>
+                </Space>
+                <MinWordLengthInput @bind-Value="CloudSettings.MinWordLength" @bind-Value:after="GenerateWordsCloud" />
+            </div>
+
+            @if (!GlobalAggregatesView.HasMessages(SelectedTextScope))
+            {
+                <Empty Description="@("No messages in this scope.")" />
+            }
+            else
+            {
+                <div class="two-column-grid">
+                    <div class="ce-panel">
+                        <div class="ce-panel-head">
+                            <span class="ce-panel-title">Top words</span>
+                            <span class="ce-panel-caption">top @NumberFormat.Integer(TopWords.Count)</span>
+                        </div>
+                        @if (TopWords.Count == 0)
+                        {
+                            <Empty Description="@("No words in this scope.")" />
+                        }
+                        else
+                        {
+                            <div class="agg-word-list">
+                                @foreach (var word in TopWords)
+                                {
+                                    <div class="agg-word-row">
+                                        <span class="agg-word-term">@word.Token</span>
+                                        <ProportionBar Grow="true" Value="@word.Count" Max="@MaxWordCount" />
+                                        <span class="bar-count">@NumberFormat.Integer(word.Count)</span>
+                                    </div>
+                                }
+                            </div>
+                        }
+                    </div>
+
+                    <div class="global-aggregates__glyph-panels">
+                        <div class="ce-panel">
+                            <div class="ce-panel-head">
+                                <span class="ce-panel-title">Top emoji</span>
+                                <span class="ce-panel-caption">top @NumberFormat.Integer(TopEmoji.Count)</span>
+                            </div>
+                            <EmojiChipGrid Items="@Chips(TopEmoji)" EmptyText="No emoji in this scope." />
+                        </div>
+
+                        @if (TellsReactions)
+                        {
+                            <div class="ce-panel">
+                                <div class="ce-panel-head">
+                                    <span class="ce-panel-title">Reactions received</span>
+                                    <span class="ce-panel-caption">top @NumberFormat.Integer(TopReactions.Count)</span>
+                                </div>
+                                <EmojiChipGrid Items="@Chips(TopReactions)" EmptyText="No reactions in this scope." />
+                            </div>
+                        }
+                    </div>
+                </div>
+
+                <section class="global-aggregates__cloud">
+                    <WordCloudToolbar Settings="@CloudSettings" Changed="@GenerateWordsCloud" ShowMinWordLength="false" />
+
+                    @if (CloudSettings.Shown)
+                    {
+                        <SafeEChart Owner="@this" Options="@WordCloudOption" Class="word-cloud-chart" FileName="@MultiMessengerAnalytics.Application.Charting.WordCloudChart.FileName" />
+                    }
+                </section>
+            }
+        </ChildContent>
+    </Card>
+
+</div>

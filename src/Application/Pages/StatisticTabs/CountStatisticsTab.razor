@@ -1,0 +1,58 @@
+@using MultiMessengerAnalytics.Application.Utilities
+@inherits CountStatisticsTabComponent
+
+<div class="overview-compact">
+
+    <MissingDataNote Text="@LeftOutNote" />
+
+    @if (ShowKeyTakeaways)
+    {
+        <KeyTakeawaysCard Takeaways="@Takeaways" MemberColors="@GetUserColorMap()" />
+    }
+
+    <KpiGrid>
+        <KpiCard Title="Messages" Value="@NumberFormat.Integer(AllCountStat.MessagesCount)" Icon="@Fas.EnvelopeOpenText" />
+        <KpiCard Title="Words" Value="@NumberFormat.Integer(AllCountStat.WordsCount)" Icon="@Fas.FileWord" />
+        <KpiCard Title="Lines" Value="@NumberFormat.Integer(AllCountStat.LinesCount)" Icon="@Fas.List" Hint="@HintOf(MetricKey.Lines)" />
+        <KpiCard Title="Characters" Value="@NumberFormat.Integer(AllCountStat.CharsCount)" Icon="@Fas.TextHeight" />
+        <KpiCard Title="Average message length" Value="@AverageMessageLengthText" Unit="@AverageMessageLengthUnit" Icon="@Fas.SortAmountUp" Hint="@HintOf(MetricKey.AverageMessageLength)" />
+        <KpiCard Title="Media files" Value="@NumberFormat.Integer(AllMediaStat.TotalMediaCount)" Icon="@Fas.PhotoVideo" />
+    </KpiGrid>
+
+    <br>
+
+    @if (IsGroup)
+    {
+        <OverviewGroupSection Owner="@Owner"
+                              TopContributorsChartOptions="@TopContributorsChartOptions"
+                              TopContributorsChartHeight="@TopContributorsChartHeight"
+                              TopContributors="@TopContributors"
+                              TopContributorColor="@TopContributorColor"
+                              Leaderboard="@Leaderboard"
+                              LeaderboardLimit="@TopK" />
+    }
+    else
+    {
+        <OverviewPrivateSection Statistics="@Statistics"
+                                IsSavedMessages="@IsSavedMessages"
+                                UsersStatistics="@UsersStatistics"
+                                StatsSections="@StatsSections"
+                                RatioMessagesDonutOptions="@RatioMessagesDonutOptions"
+                                AverageMessageLengths="@AverageMessageLengths"
+                                RatioCharsDonutOptions="@RatioCharsDonutOptions"
+                                MessagesDistributionByCountOptions="@MessagesDistributionByCountOptions"
+                                MessagesDistributionByPercentOptions="@MessagesDistributionByPercentOptions"
+                                TopCount="@TopCount"
+                                NoTextMessagesLine="@(HasTextMessages ? null : NoTextMessagesLine)"
+                                Asymmetry="@Asymmetry"
+                                AsymmetryColors="@SeriesColors"
+                                TopCountEnumeration="@TopCountEnumeration"
+                                TopAllMsgStat="@TopAllMsgStat" />
+
+        @if (ShowsGroupsInCommon)
+        {
+            <GroupsInCommonCard PersonId="@Statistics.TargetDialogId" />
+        }
+    }
+
+</div>

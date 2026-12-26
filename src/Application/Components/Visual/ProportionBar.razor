@@ -1,0 +1,13 @@
+@inherits ProportionBarComponent
+
+<div class="proportion-bar" title="@Title" style="@TrackStyle">
+    <div class="proportion-bar__fill" style="@FillStyle"></div>
+    @if (Label is not null)
+    {
+        <div class="proportion-bar__label" style="@LabelStyle">@Label</div>
+    }
+    @if (ChildContent is not null)
+    {
+        <div class="proportion-bar__content">@ChildContent</div>
+    }
+</div>

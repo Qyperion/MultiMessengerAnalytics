@@ -1,0 +1,36 @@
+@using MultiMessengerAnalytics.Application.Charting
+@inherits GlobalOverviewTabComponent
+
+<div class="global-tab global-overview">
+    <MissingDataNote Text="@LeftOutNote" />
+
+    <KpiGrid>
+        @foreach (var kpi in Kpis)
+        {
+            <KpiCard Title="@kpi.Title" Value="@kpi.Value" Icon="@kpi.Icon" />
+        }
+    </KpiGrid>
+
+    <MeVsPartnersCard View="@MeVsPartners" />
+
+    <Row Gutter="16" Class="global-overview__donuts equal-height-row">
+        <AntDesign.Col Span="12">
+            <Card Title="@("Messages by chat")">
+                <div class="stat-note">Every chat of this scope as a tile sized by its messages. Click a tile to open the chat.</div>
+                <ChatTreemap Tiles="@MessagesByChat" />
+            </Card>
+        </AntDesign.Col>
+        <AntDesign.Col Span="12">
+            <Card Title="@("My share of messages")">
+                <ApexChart @key="@ChartKey("me-vs-partners")" TItem="SideSlice" Options="@MeVsPartnersOptions" Height="@ChartHeights.Half">
+                    <ApexPointSeries TItem="SideSlice"
+                                     Items="MeVsPartnersSlices"
+                                     SeriesType="SeriesType.Pie"
+                                     XValue="@(slice => slice.Name)"
+                                     YValue="@(slice => (decimal)slice.Value)"
+                                     ShowDataLabels="true" />
+                </ApexChart>
+            </Card>
+        </AntDesign.Col>
+    </Row>
+</div>

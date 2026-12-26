@@ -1,0 +1,12 @@
+/* A fixed-width number keeps the icon before it on one vertical down the column. */
+.conversation-count {
+    display: inline-block;
+    min-width: 7ch;
+    font-variant-numeric: tabular-nums;
+}
+
+.cached-mark {
+    margin-right: 8px;
+    color: var(--text-secondary);
+    font-size: 13px;
+}

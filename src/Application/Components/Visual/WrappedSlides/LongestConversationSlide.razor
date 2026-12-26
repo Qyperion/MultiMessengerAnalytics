@@ -1,0 +1,5 @@
+@inherits LongestConversationSlideComponent
+
+<WrappedSlideFrame Slide="@Slide" OnRead="@ReadTheConversation" ReadLabel="Read the conversation">
+    <DayLine Start="@Session.Start" End="@Session.End" Label="@Times" DayStart="@Slide.Data.DayStart" />
+</WrappedSlideFrame>

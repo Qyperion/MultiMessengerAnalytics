@@ -1,0 +1,9 @@
+@inherits MinWordLengthInputComponent
+
+<span class="min-word-length">
+    <AntDesign.Input TValue="int" Value="@Value" ValueChanged="@OnValueChanged" Type="@InputType.Number" AdditionalAttributes="@LengthAttributes"
+                     Style="width: 60px;" Disabled="@Disabled">
+        <AddOnBefore>Min length</AddOnBefore>
+        <AddOnAfter>chars</AddOnAfter>
+    </AntDesign.Input>
+</span>

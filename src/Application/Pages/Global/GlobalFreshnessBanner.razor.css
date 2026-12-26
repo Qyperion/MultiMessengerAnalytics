@@ -1,0 +1,14 @@
+.global-stats-freshness {
+    margin-bottom: 16px;
+}
+
+.global-stats-freshness__line {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    flex-wrap: wrap;
+}
+
+.global-stats-stale-list {
+    max-width: 320px;
+}

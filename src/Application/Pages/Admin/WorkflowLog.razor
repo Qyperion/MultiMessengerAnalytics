@@ -1,0 +1,105 @@
+@attribute [Route(AppRoutes.WorkflowLog)]
+@using MultiMessengerAnalytics.Infrastructure.DAL.Diagnostics
+@inherits WorkflowLogComponent
+
+<PageHeading Title="Workflows"
+            Trail="@([PageCrumb.Diagnostics, new("Workflows")])"
+            Facts="Which workflows ran, with which parameters, and what is running now.">
+    <Actions>
+        <DiagnosticsLogActions @bind-AutoRefresh="AutoRefresh"
+                               OnRefresh="Refresh"
+                               OnClear="ClearLog"
+                               ClearConfirmTitle="Clear workflow history? This cannot be undone." />
+    </Actions>
+</PageHeading>
+
+<div class="diag-page">
+
+    <h2 class="diag-section-title">Running now</h2>
+    @if (Running.Count == 0)
+    {
+        <Empty>
+            <DescriptionTemplate>No workflows are running.</DescriptionTemplate>
+        </Empty>
+    }
+    else
+    {
+        <Table TItem="WorkflowExecutionRecord" DataSource="Running" Size="@TableSize.Small" Bordered="true" HidePagination="true">
+            <Column Title="Workflow" TData="string" DataIndex="DefinitionId" Width="180px">@context.DefinitionId</Column>
+            <Column Title="Parameters" TData="string" DataIndex="ParametersSummary">
+                <span class="diag-mono">@context.ParametersSummary</span>
+            </Column>
+            <Column Title="Current step" TData="string" DataIndex="CurrentStep" Width="200px">@context.CurrentStep</Column>
+            <Column Title="Steps" TData="int" DataIndex="StepsCompleted" Width="120px" Align="ColumnAlign.Right">
+                <span class="diag-nowrap">@context.StepsCompleted ok / @context.StepsFailed failed</span>
+            </Column>
+            <Column Title="Started" TData="DateTime" DataIndex="StartedUtc" Width="180px" Align="ColumnAlign.Right">
+                <span class="diag-mono">@FormatTimestamp(context.StartedUtc)</span>
+            </Column>
+            <Column Title="Elapsed" TData="DateTime" DataIndex="StartedUtc" Width="100px" Align="ColumnAlign.Right">@FormatElapsed(context.StartedUtc)</Column>
+        </Table>
+    }
+
+    <h2 class="diag-section-title">History</h2>
+    @if (History.Count == 0)
+    {
+        <Empty>
+            <DescriptionTemplate>No completed workflows yet.</DescriptionTemplate>
+        </Empty>
+    }
+    else
+    {
+        <Table TItem="WorkflowExecutionRecord" DataSource="History" PageSize="@HistoryPageSize" Size="@TableSize.Small" Bordered="true">
+            <ChildContent>
+                <Column Title="Workflow" TData="string" DataIndex="DefinitionId" Width="180px">@context.DefinitionId</Column>
+                <Column Title="Parameters" TData="string" DataIndex="ParametersSummary">
+                    <span class="diag-mono">@context.ParametersSummary</span>
+                </Column>
+                <Column Title="Status" TData="WorkflowExecutionStatus" DataIndex="Status" Width="120px">
+                    <Tag Color="@StatusColor(context.Status)">@context.Status</Tag>
+                </Column>
+                <Column Title="Steps" TData="int" DataIndex="StepsCompleted" Width="120px" Align="ColumnAlign.Right">
+                    <span class="diag-nowrap">@context.StepsCompleted ok / @context.StepsFailed failed</span>
+                </Column>
+                <Column Title="Duration" TData="long?" DataIndex="DurationMs" Width="110px" Align="ColumnAlign.Right">@FormatDuration(context.DurationMs)</Column>
+                <Column Title="Started" TData="DateTime" DataIndex="StartedUtc" Width="180px" Align="ColumnAlign.Right">
+                    <span class="diag-mono">@FormatTimestamp(context.StartedUtc)</span>
+                </Column>
+                <Column Title="Completed" TData="DateTime?" DataIndex="CompletedUtc" Width="180px" Align="ColumnAlign.Right">
+                    <span class="diag-mono">@FormatTimestamp(context.CompletedUtc)</span>
+                </Column>
+                <ActionColumn Title="" Width="96px">
+                    <Button Size="@ButtonSize.Small" OnClick="@(() => OpenDetail(context))">Details</Button>
+                </ActionColumn>
+            </ChildContent>
+            <PaginationTemplate Context="pager">
+                <TablePagination Total="@pager.Total" PageSize="@pager.PageSize" Current="@pager.PageIndex" OnChange="@pager.HandlePageChange" Unit="run" />
+            </PaginationTemplate>
+        </Table>
+    }
+
+    <Modal Title="Workflow run"
+           Visible="@(SelectedRecord is not null)"
+           OnCancel="@CloseDetail"
+           Footer="@null"
+           Width="640">
+        @if (SelectedRecord is not null)
+        {
+            <dl class="diag-detail">
+                <div><dt>Workflow</dt><dd>@SelectedRecord.DefinitionId (v@(SelectedRecord.Version))</dd></div>
+                <div><dt>Instance</dt><dd class="diag-mono">@SelectedRecord.InstanceId</dd></div>
+                <div><dt>Status</dt><dd><Tag Color="@StatusColor(SelectedRecord.Status)">@SelectedRecord.Status</Tag></dd></div>
+                <div><dt>Parameters</dt><dd class="diag-mono">@SelectedRecord.ParametersSummary</dd></div>
+                <div><dt>Steps</dt><dd>@SelectedRecord.StepsCompleted ok / @SelectedRecord.StepsFailed failed</dd></div>
+                <div><dt>Current step</dt><dd>@SelectedRecord.CurrentStep</dd></div>
+                <div><dt>Started</dt><dd>@FormatTimestamp(SelectedRecord.StartedUtc)</dd></div>
+                <div><dt>Completed</dt><dd>@FormatTimestamp(SelectedRecord.CompletedUtc)</dd></div>
+                <div><dt>Duration</dt><dd>@FormatDuration(SelectedRecord.DurationMs)</dd></div>
+                @if (!string.IsNullOrEmpty(SelectedRecord.Error))
+                {
+                    <div><dt>Error</dt><dd class="diag-mono diag-error">@SelectedRecord.Error</dd></div>
+                }
+            </dl>
+        }
+    </Modal>
+</div>

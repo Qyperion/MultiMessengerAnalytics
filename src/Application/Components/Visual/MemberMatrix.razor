@@ -1,0 +1,53 @@
+@inherits MemberMatrixComponent
+
+@if (Model.HasRows)
+{
+    <Card>
+        <TitleTemplate>@Title<HelpHint Text="@TitleHint" /></TitleTemplate>
+        <ChildContent>
+            @if (!string.IsNullOrEmpty(Caption))
+            {
+                <div class="stat-note">@Caption</div>
+            }
+            <div class="member-matrix-scroll">
+                <table class="member-matrix" @onmouseleave="ClearHover">
+                    <thead>
+                        <tr>
+                            <th>@CornerLabel</th>
+                            @for (var col = 0; col < Model.ColumnNames.Count; col++)
+                            {
+                                var columnIndex = col;
+                                <th class="@ColumnClass(columnIndex)"
+                                    @onmouseover="() => HoveredColumn = columnIndex">@Model.ColumnNames[columnIndex]</th>
+                            }
+                            @if (RowTotalTitle is not null)
+                            {
+                                <th>@RowTotalTitle</th>
+                            }
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var row in Model.Rows)
+                        {
+                            <tr class="@RowClass(row)">
+                                <th scope="row">@row.MemberName</th>
+                                @for (var col = 0; col < row.Cells.Count; col++)
+                                {
+                                    var columnIndex = col;
+                                    var cell = row.Cells[columnIndex];
+                                    <td class="@ColumnClass(columnIndex)"
+                                        style="@CellStyle(cell)"
+                                        @onmouseover="() => HoveredColumn = columnIndex">@cell.Display</td>
+                                }
+                                @if (RowTotalTitle is not null)
+                                {
+                                    <td class="row-total">@row.RowTotal</td>
+                                }
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        </ChildContent>
+    </Card>
+}

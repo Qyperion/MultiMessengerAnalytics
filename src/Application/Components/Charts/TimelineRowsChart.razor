@@ -1,0 +1,25 @@
+@inherits TimelineRowsChartComponent
+
+@* Keyed by its rows: Blazor-ApexCharts draws a series once. *@
+<ApexChart @key="@Rows" TItem="TimelineRow" Options="@Options" Height="@ChartHeightPx">
+    <ApexRangeSeries TItem="TimelineRow"
+                     Items="@Rows.Rows"
+                     Name="Span"
+                     XValue="@(row => row.Name)"
+                     YMinValue="@AxisStart"
+                     YMaxValue="@AxisEnd"
+                     PointColor="@(row => row.Color)"
+                     ShowDataLabels="false" />
+</ApexChart>
+@if (Rows.Legend.Count > 0)
+{
+    <div class="timeline-rows__legend">
+        @foreach (var entry in Rows.Legend)
+        {
+            <span class="timeline-rows__legend-item">
+                <span class="member-dot" style="background-color: @entry.Color"></span>
+                @entry.Label
+            </span>
+        }
+    </div>
+}

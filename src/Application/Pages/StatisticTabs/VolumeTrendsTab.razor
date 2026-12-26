@@ -1,0 +1,120 @@
+@using MultiMessengerAnalytics.Application.Extensions
+@using MultiMessengerAnalytics.Application.Charting
+@inherits VolumeTrendsTabComponent
+
+<TrendGroupingBar @bind-Value="SelectedGrouping" IsDisabled="@IsGroupingDisabled" DisabledHint="@DisabledGroupingsHint" />
+
+@if (IsGroup)
+{
+    <Card Title="Group liveliness">
+        <div class="stat-note">
+            Distinct members active each period — the group's liveliness, as opposed to raw volume: a burst from
+            one person lifts the message charts but not this. Peak liveliness is the period with the most members active.
+        </div>
+        @if (HasAuthorsPeak)
+        {
+            <KpiCard Variant="@KpiCardVariant.Plain" Title="Peak liveliness" Value="@PeakLivelinessValue" Icon="@Fas.Users" Caption="@PeakLivelinessCaption" />
+        }
+        <ApexChart TItem="ChartPoint" @key="@($"authors-{SelectedGrouping}")" Height="@ChartHeights.FullWidth" Options="AuthorsOptions">
+            <ApexPointSeries TItem="ChartPoint" Name="Active members" Items="AuthorsSeries" SeriesType="SeriesType.Bar"
+                             XValue="@(point => point.X)" YValue="@(point => point.Y)" ShowDataLabels="false" />
+        </ApexChart>
+        <PartialPeriodNote Marks="@AuthorsPartialPeriods" />
+    </Card>
+
+    <br />
+
+    <div class="stat-note">
+        The charts below show @ChartedMembers.InSentence as lines on the left axis. The grey columns behind them are
+        the whole group (“All”)@(ChartedMembers.AreEveryone ? null : ", the rest included"), on a right axis of its own.
+    </div>
+}
+
+<Card Title="Messages per period">
+    <Extra>
+        @if (IsGroup)
+        {
+            <RadioGroup @bind-Value="MessagesView" ButtonStyle="@RadioButtonStyle.Solid">
+                <Radio RadioButton Value="@MessagesPerPeriodView.Volume">Volume</Radio>
+                <Radio RadioButton Value="@MessagesPerPeriodView.Ranks">Ranks</Radio>
+            </RadioGroup>
+        }
+    </Extra>
+    <ChildContent>
+        @if (!ShowsRanks)
+        {
+            <ApexChart TItem="ChartPoint" @key="@($"messages-{SelectedGrouping}")" Height="@ChartHeights.FullWidth" Options="MessagesOptions">
+                @foreach (var series in DisplayMessagesSeries)
+                {
+                    <ApexPointSeries TItem="ChartPoint" Name="@series.DisplayName" Items="series.Points" SeriesType="@SeriesTypeOf(DisplayMessagesSeries, series)"
+                                     XValue="@(point => point.X)" YValue="@(point => point.Y)" ShowDataLabels="false" />
+                }
+            </ApexChart>
+            <PartialPeriodNote Marks="@VolumePartialPeriods" />
+        }
+        else if (RanksUnavailableText is { } unavailable)
+        {
+            <Empty Description="@unavailable" />
+        }
+        else
+        {
+            <PeriodRanksChart Ranks="@PeriodRanks" />
+            <div class="stat-note">@RanksReading</div>
+        }
+    </ChildContent>
+</Card>
+
+<br />
+
+<Card Title="Characters per period">
+    @if (!HasTextMessages)
+    {
+        <div class="stat-note">@NoTextMessagesLine</div>
+    }
+    else
+    {
+        <ApexChart TItem="ChartPoint" @key="@($"chars-{SelectedGrouping}")" Height="@ChartHeights.FullWidth" Options="CharsOptions">
+            @foreach (var series in DisplayCharsSeries)
+            {
+                <ApexPointSeries TItem="ChartPoint" Name="@series.DisplayName" Items="series.Points" SeriesType="@SeriesTypeOf(DisplayCharsSeries, series)"
+                                 XValue="@(point => point.X)" YValue="@(point => point.Y)" ShowDataLabels="false" />
+            }
+        </ApexChart>
+        <PartialPeriodNote Marks="@VolumePartialPeriods" />
+    }
+</Card>
+
+<br />
+
+<Card Title="Cumulative messages">
+    <Extra>
+        @if (IsGroup)
+        {
+            <RadioGroup @bind-Value="CumulativeView" ButtonStyle="@RadioButtonStyle.Solid">
+                <Radio RadioButton Value="@CumulativeMessagesView.Lines">Lines</Radio>
+                <Radio RadioButton Value="@CumulativeMessagesView.Race">Race</Radio>
+            </RadioGroup>
+        }
+    </Extra>
+    <ChildContent>
+        @if (!ShowsRace)
+        {
+            <ApexChart TItem="ChartPoint" @key="@($"cumulative-{SelectedGrouping}")" Height="@ChartHeights.FullWidth" Options="CumulativeOptions">
+                @foreach (var series in DisplayCumulativeSeries)
+                {
+                    <ApexPointSeries TItem="ChartPoint" Name="@series.DisplayName" Items="series.Points" SeriesType="@SeriesTypeOf(DisplayCumulativeSeries, series)"
+                                     XValue="@(point => point.X)" YValue="@(point => point.Y)" ShowDataLabels="false" />
+                }
+            </ApexChart>
+        }
+        else if (!MemberRace.CanPlay)
+        {
+            <Empty Description="@NoRaceText" />
+        }
+        else
+        {
+            <MemberRaceChart @key="@($"race-{SelectedGrouping}")" Race="@MemberRace" />
+            <div class="stat-note">@RaceReading</div>
+        }
+    </ChildContent>
+</Card>

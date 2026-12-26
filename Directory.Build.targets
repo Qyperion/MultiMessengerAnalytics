@@ -1,0 +1,8 @@
+<Project>
+
+  <!-- A provider's sign-in picture is read from the host's output folder, by the file name its info class gives. -->
+  <ItemGroup Condition="$(MSBuildProjectName.StartsWith('ConversationProvider.'))">
+    <None Update="*.png" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+
+</Project>

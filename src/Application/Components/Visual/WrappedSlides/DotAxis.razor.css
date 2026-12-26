@@ -1,0 +1,13 @@
+.wrapped-dot-axis {
+    position: relative;
+    border-radius: 20px;
+    background: var(--wr-surface);
+}
+
+.wrapped-dot-axis__dot {
+    position: absolute;
+    width: var(--wr-dot);
+    height: var(--wr-dot);
+    margin-left: calc(var(--wr-dot) / -2);
+    border-radius: 50%;
+}

@@ -1,0 +1,21 @@
+.moved-chart {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 14px 24px;
+    background: #fff;
+    border-radius: var(--radius-card);
+    box-shadow: var(--shadow-card);
+    font-size: 14px;
+    color: var(--text-informative);
+}
+
+.moved-chart__arrow {
+    flex: none;
+    color: var(--mark-faint);
+}
+
+.moved-chart__title {
+    font-weight: 600;
+    color: var(--text-heading);
+}

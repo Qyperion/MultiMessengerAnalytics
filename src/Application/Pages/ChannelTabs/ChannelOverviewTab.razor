@@ -1,0 +1,72 @@
+@using MultiMessengerAnalytics.Application.Charting
+@using MultiMessengerAnalytics.Application.Utilities
+@inherits ChannelOverviewTabComponent
+
+<MissingDataNote Text="@PostCountersNote" />
+
+<KpiGrid TileWidth="@KpiTileWidth.Wide">
+    <KpiCard Title="Posts" Value="@PostCountValue" Icon="@Fas.Message" />
+    @if (HasPostCounters)
+    {
+        <KpiCard Title="Subscribers" Value="@SubscribersValue" Icon="@Fas.Users" />
+        <KpiCard Title="Engagement rate" Hint="@HintOf(MetricKey.EngagementRate)" HintSettingsHref="@SettingsHrefOf(MetricKey.EngagementRate)" Value="@EngagementRateValue" Icon="@Fas.Heart" Caption="(reactions + comments + forwards) ÷ views, per post" />
+        <KpiCard Title="Average views" Value="@MeanViewsValue" Icon="@Fas.Eye" Caption="@($"median {MedianViewsValue}")" />
+        <KpiCard Title="Reach rate (recent)" Hint="@HintOf(MetricKey.ReachRate)" HintSettingsHref="@SettingsHrefOf(MetricKey.ReachRate)" Value="@WindowedErrValue" Icon="@Fas.ChartLine" Caption="@($"average views of the last {NumberFormat.Quantity(ErrWindowPosts, "post")} ÷ subscribers")" />
+        <KpiCard Title="Reach rate (all-time)" Hint="@HintOf(MetricKey.AllTimeReachRate)" Value="@OverallErrValue" Icon="@Fas.ChartArea" Caption="average views of every post ÷ today's subscribers" />
+    }
+</KpiGrid>
+
+<br />
+
+<Card Title="@($"Posts per {PostVolumeGrouping.ToLowerInvariant()}")">
+    <ApexChart TItem="ChartPoint" Height="@ChartHeights.FullWidth" Options="@VolumeOptions">
+        <ApexPointSeries TItem="ChartPoint"
+                         Items="@PostVolumeSeries"
+                         Name="Posts"
+                         SeriesType="SeriesType.Bar"
+                         XValue="@(point => point.X)"
+                         YValue="@(point => point.Y)"
+                         ShowDataLabels="false" />
+    </ApexChart>
+    <PartialPeriodNote Marks="@VolumePartialPeriods" />
+</Card>
+
+@if (HasPostCounters)
+{
+    <br />
+
+    <Card Title="Views distribution">
+        @if (HasViewsDistribution)
+        {
+            <ApexChart TItem="ChartPoint" Height="@ChartHeights.FullWidth" Options="@ViewsDistributionOptions">
+                <ApexPointSeries TItem="ChartPoint"
+                                 Items="@ViewsDistributionSeries"
+                                 Name="Posts"
+                                 SeriesType="SeriesType.Bar"
+                                 XValue="@(point => point.X)"
+                                 YValue="@(point => point.Y)"
+                                 ShowDataLabels="true" />
+            </ApexChart>
+        }
+        else
+        {
+            <Empty Description="@("No posts report a view count.")" />
+        }
+    </Card>
+}
+
+<br />
+
+<Card Title="Text body">
+    <Descriptions Bordered Column="3" Size="@DescriptionsSize.Small">
+        <DescriptionsItem Title="Text posts">@TextPostsValue</DescriptionsItem>
+        <DescriptionsItem Title="Words">@WordsValue</DescriptionsItem>
+        <DescriptionsItem Title="Characters">@CharsValue</DescriptionsItem>
+        <DescriptionsItem Title="Distinct words">@VocabularyValue</DescriptionsItem>
+        <DescriptionsItem Title="Average post length (chars)">@MeanLengthValue</DescriptionsItem>
+        <DescriptionsItem>
+            <TitleTemplate>Long posts<HelpHint Text="@LongPostsHint" SettingsHref="@SettingsHrefOf(MetricKey.LongMessage)" /></TitleTemplate>
+            <ChildContent>@LongShareValue</ChildContent>
+        </DescriptionsItem>
+    </Descriptions>
+</Card>

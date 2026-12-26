@@ -1,0 +1,9 @@
+@inherits DayLineComponent
+
+<div class="wrapped-dayline">
+    <div class="wrapped-dayline__track">
+        <div class="wrapped-dayline__block wr-grow-x" style="@BlockStyle"></div>
+        <span class="wrapped-dayline__label wr-rise" style="@LabelStyle">@Label</span>
+    </div>
+    <HourTicks Start="@DayStart" Length="@TimeSpan.FromDays(1)" EveryHours="6" />
+</div>

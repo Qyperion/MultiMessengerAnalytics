@@ -1,0 +1,8 @@
+@inherits ScaleModeSwitchComponent
+
+<RadioGroup TValue="DistributionScaleMode" Value="@Value" ValueChanged="@ValueChanged" ButtonStyle="@RadioButtonStyle.Solid">
+    <Radio RadioButton Value="@DistributionScaleMode.Absolute">Count</Radio>
+    <Radio RadioButton Value="@DistributionScaleMode.Log">Log</Radio>
+    <Radio RadioButton Value="@DistributionScaleMode.Percent">Percent</Radio>
+</RadioGroup>
+<HelpHint Text="@Hint" />

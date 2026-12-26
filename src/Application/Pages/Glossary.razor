@@ -1,0 +1,58 @@
+@attribute [Route(AppRoutes.Glossary)]
+@inherits GlossaryComponent
+
+<PageHeading Title="Glossary" Trail="@([new("Glossary")])" Facts="@Facts" />
+
+<div class="glossary-toolbar">
+    <div class="glossary-toolbar__search">
+        <Search Placeholder="Find a metric…"
+                AllowClear
+                Value="@SearchText"
+                OnInput="@(e => SearchText = e.Value?.ToString())"
+                ValueChanged="@((string value) => SearchText = value)" />
+    </div>
+    <RadioGroup @bind-Value="Scope" TValue="GlossaryScope">
+        @foreach (var scope in Scopes)
+        {
+            <Radio RadioButton Value="@scope">@GlossaryView.ScopeLabel(scope)</Radio>
+        }
+    </RadioGroup>
+</div>
+
+@if (PlacesNote is { } placesNote)
+{
+    <div class="stat-note">@placesNote</div>
+}
+
+@if (Sections.Count == 0)
+{
+    <Card>
+        <Empty Description="@NothingFoundText" />
+    </Card>
+}
+
+@foreach (var section in Sections)
+{
+    <div class="glossary-section">
+        <Card Title="@section.Title">
+            <Table TItem="GlossaryRow" DataSource="@section.Rows" PageSize="@section.Rows.Count" HidePagination="true" Size="@TableSize.Small" TableLayout="fixed">
+                <PropertyColumn Title="Metric" Property="@(row => row.Entry.Name)" Width="18%">
+                    <div class="glossary__name">@context.Entry.Name</div>
+                    <div class="glossary__places">@context.Entry.Places</div>
+                </PropertyColumn>
+                <PropertyColumn Title="What it means" Property="@(row => row.Entry.Meaning)" Width="27%" />
+                <PropertyColumn Title="How it is computed" Property="@(row => row.Explanation)" />
+                <PropertyColumn Title="Threshold" Property="@(row => row.Threshold)" Width="230">
+                    @if (context is { Threshold: { } threshold, SettingsHref: { } href })
+                    {
+                        <span>@threshold<SettingsLink Before=" · " Text="Change" Href="@href" /></span>
+                    }
+                    else
+                    {
+                        <span>@Placeholder.Missing</span>
+                    }
+                </PropertyColumn>
+            </Table>
+        </Card>
+    </div>
+}

@@ -1,0 +1,55 @@
+.reactions-grid {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 16px;
+    justify-content: flex-start;
+}
+
+.reaction-item {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: 12px 16px;
+    background: var(--surface-muted);
+    border-radius: 8px;
+    min-width: 60px;
+}
+
+.reaction-emoji {
+    font-size: 28px;
+    margin-bottom: 4px;
+}
+
+.reaction-count {
+    font-weight: bold;
+    color: var(--text-count);
+}
+
+.given-split {
+    display: flex;
+    height: 34px;
+    margin: 8px 0 6px;
+    border-radius: 4px;
+    overflow: hidden;
+}
+
+/* One label color on both halves, with the shadow ApexCharts gives the labels of the Overview pies. */
+.given-split__part {
+    padding: 0 10px;
+    line-height: 34px;
+    color: #fff;
+    text-shadow: 1px 1px 1px rgba(0, 0, 0, 0.45);
+    overflow: hidden;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+}
+
+.given-split__part--end {
+    text-align: right;
+}
+
+.given-split__most {
+    display: flex;
+    justify-content: space-between;
+    gap: 24px;
+}

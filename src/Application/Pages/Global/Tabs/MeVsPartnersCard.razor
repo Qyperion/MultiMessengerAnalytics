@@ -1,0 +1,53 @@
+@using MultiMessengerAnalytics.Application.Models.Global
+@inherits MeVsPartnersCardComponent
+
+<div>
+    <Card Title="@View.Title">
+        <div class="me-vs-partners__caption">@View.Caption</div>
+        <Table TItem="MeVsPartnersRow" DataSource="@View.Rows" PageSize="@View.Rows.Count"
+               HidePagination="true" Size="@TableSize.Small" RowKey="row => row.Key">
+            <Column Title="" TData="string" DataIndex="Title" Width="@TitleColumnWidth">
+                @context.Title
+                <HelpHint Text="@context.Hint" />
+            </Column>
+            <Column TData="string" DataIndex="Me" Align="ColumnAlign.Right" Width="@ValueColumnWidth">
+                <TitleTemplate>
+                    <span style="color: @MeColor">Me</span>
+                </TitleTemplate>
+                <ChildContent>
+                    <span class="me-vs-partners__value">@context.Me</span>
+                </ChildContent>
+            </Column>
+            <Column TData="string" DataIndex="Others" Align="ColumnAlign.Right" Width="@ValueColumnWidth">
+                <TitleTemplate>
+                    <span style="color: @OthersColor">@View.OthersTitle</span>
+                </TitleTemplate>
+                <ChildContent>
+                    <span class="me-vs-partners__value">@context.Others</span>
+                </ChildContent>
+            </Column>
+            <Column TData="string" DataIndex="Ratio" Align="ColumnAlign.Right" Width="@ParticipantRatio.ColumnWidth">
+                <TitleTemplate>@ParticipantRatio.ColumnTitle<HelpHint Text="@View.RatioHint" /></TitleTemplate>
+                <ChildContent>
+                    <span class="stat-ratio">@context.Ratio</span>
+                </ChildContent>
+            </Column>
+            <Column TData="string" DataIndex="Across">
+                <TitleTemplate>@View.AcrossTitle<HelpHint Text="@View.AcrossHint" /></TitleTemplate>
+                <ChildContent>
+                    <span class="me-vs-partners__across">@context.Across</span>
+                </ChildContent>
+            </Column>
+        </Table>
+    </Card>
+    @if (Profile.Rows.Count > 0)
+    {
+        <div class="me-vs-partners__profile">
+            <Card Title="Who does more of what">
+                <div class="stat-note">@ProfileNote</div>
+                <AsymmetryProfileChart Profile="@Profile" FirstColor="@MeColor" SecondColor="@ProfileOthersColor"
+                                       MetricNamesWidthPx="@ProfileNamesWidthPx" />
+            </Card>
+        </div>
+    }
+</div>

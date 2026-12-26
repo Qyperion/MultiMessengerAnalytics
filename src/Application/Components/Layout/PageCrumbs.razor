@@ -1,0 +1,28 @@
+@using Microsoft.AspNetCore.Components.Sections
+@inherits PageCrumbsComponent
+
+<PageTitle>@ShownTabTitle</PageTitle>
+
+<SectionContent SectionName="@HeaderSection">
+    <Breadcrumb Class="page-crumbs">
+        @if (StartsAtHome)
+        {
+            <BreadcrumbItem>
+                <a href="@AppRoutes.Dashboard">Home</a>
+            </BreadcrumbItem>
+        }
+        @foreach (var crumb in Trail)
+        {
+            <BreadcrumbItem>
+                @if (crumb.Route is { } route)
+                {
+                    <a href="@route">@crumb.Title</a>
+                }
+                else
+                {
+                    @crumb.Title
+                }
+            </BreadcrumbItem>
+        }
+    </Breadcrumb>
+</SectionContent>

@@ -1,0 +1,30 @@
+.wrapped-avatars {
+    display: flex;
+    flex: none;
+}
+
+/* The first avatar lies over the next, so its two initials stay whole and the next one's initial clears it. */
+.wrapped-avatars__avatar {
+    position: relative;
+    z-index: 1;
+    width: 92px;
+    height: 92px;
+    display: grid;
+    place-items: center;
+    border-radius: 50%;
+    box-shadow: 0 0 0 6px var(--wr-ink);
+    font-size: 34px;
+    font-weight: 700;
+    letter-spacing: 0;
+    color: var(--wr-on-fill);
+}
+
+.wrapped-avatars__avatar ::deep .anticon {
+    font-size: 42px;
+}
+
+.wrapped-avatars__avatar + .wrapped-avatars__avatar {
+    z-index: 0;
+    margin-left: -22px;
+    box-shadow: none;
+}

@@ -1,0 +1,40 @@
+@typeparam TRow where TRow : class, IConversationListRow
+@using MultiMessengerAnalytics.Application.Models
+@using MultiMessengerAnalytics.Application.Utilities
+@inherits ConversationListTableComponent<TRow>
+
+<Table TItem="TRow" DataSource="@State.PageRows" PageSize="@State.PageSize" OnChange="State.OnSortChange"
+       OnRowClick="@(row => State.OnOpen.InvokeAsync(row.Data.ConversationId))" RowClassName="@(_ => RowClass)">
+    <ChildContent>
+        <Column Title="Photo" TData="string" DataIndex="@nameof(IConversationListRow.PhotoSrc)">
+            <ListPhotoCell PhotoSrc="@context.PhotoSrc" IsSavedMessages="@context.IsSavedMessages" IsLoading="@State.IsLoading" FallbackIcon="@State.FallbackIcon" />
+        </Column>
+        <Column Title="Name" TData="string" DataIndex="@nameof(IConversationListRow.Name)" DefaultSortOrder="@State.SortOf(nameof(IConversationListRow.Name))" Sortable />
+        @if (OwnColumns is { } ownColumns)
+        {
+            @ownColumns(context)
+        }
+        @* A header with a "?" keeps only that hint: the sorter's own tooltip would cover it. *@
+        <Column Title="@State.MessagesTitle" TData="int?" DataIndex="@nameof(IConversationListRow.MessagesCount)" DefaultSortOrder="@State.SortOf(nameof(IConversationListRow.MessagesCount))" SorterCompare="ColumnSort.NullsLast" Sortable ShowSorterTooltip="@(State.MessagesHint is null)" Align="ColumnAlign.Right">
+            <TitleTemplate>@State.MessagesTitle<HelpHint Text="@State.MessagesHint" /></TitleTemplate>
+            <ChildContent>
+                <ConversationCountCell Count="@context.MessagesCount" IsCached="@State.IsCached(context.ConversationId)" IsCounting="@State.IsLoading" />
+            </ChildContent>
+        </Column>
+        <Column Title="@State.LastMessageTitle" TData="DateTime?" DataIndex="@nameof(IConversationListRow.LastMessageDate)" DefaultSortOrder="@State.SortOf(nameof(IConversationListRow.LastMessageDate))" SorterCompare="@((a, b) => Nullable.Compare(a, b))" Sortable Align="ColumnAlign.Right">
+            <LastMessageCell Date="@context.LastMessageDate" />
+        </Column>
+        <Column Title="ID" TData="string" DataIndex="@nameof(IConversationListRow.ConversationId)" DefaultSortOrder="@State.SortOf(nameof(IConversationListRow.ConversationId))" SorterCompare="ColumnSort.Numerically" Sortable />
+        <ActionColumn Align="ColumnAlign.Right">
+            <OpenConversationButton OnClick="@(() => State.OnOpen.InvokeAsync(context.ConversationId))" />
+        </ActionColumn>
+    </ChildContent>
+
+    <EmptyTemplate>
+        <Empty Simple Description="@State.EmptyText" />
+    </EmptyTemplate>
+
+    <PaginationTemplate>
+        <TablePagination Total="@State.RowCount" PageSize="@State.PageSize" Current="@State.PageNumber" OnChange="State.OnPageChange" Unit="@State.Unit" />
+    </PaginationTemplate>
+</Table>

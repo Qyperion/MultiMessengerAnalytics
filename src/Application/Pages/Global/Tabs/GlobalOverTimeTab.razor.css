@@ -1,0 +1,36 @@
+/* The column's gap already spaces the granularity switch. */
+.global-over-time ::deep .trends-grouping-bar {
+    margin-bottom: 0;
+}
+
+.global-over-time__metric {
+    margin-bottom: 12px;
+}
+
+/* Fixed, so a partial year's longer label does not shift the other columns. */
+.got-year-table {
+    width: 100%;
+    table-layout: fixed;
+    border-collapse: collapse;
+    margin-top: 8px;
+}
+
+.got-year-table th,
+.got-year-table td {
+    padding: 6px 12px;
+    border-bottom: 1px solid rgba(0, 0, 0, 0.06);
+    text-align: right;
+    font-variant-numeric: tabular-nums;
+}
+
+/* As every AntDesign table's header row. */
+.got-year-table th {
+    color: var(--text-muted);
+    font-weight: 500;
+    border-bottom-color: var(--border-header);
+}
+
+.got-year-table .got-year-table__label {
+    text-align: left;
+    font-variant-numeric: normal;
+}

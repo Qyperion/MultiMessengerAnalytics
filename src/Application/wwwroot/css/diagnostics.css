@@ -1,0 +1,206 @@
+/* Tokens on the root: the head actions and the modal viewers render outside the page's own block. */
+:root {
+    --diag-radius-md: 10px;
+    --diag-radius-lg: 12px;
+    --diag-font-size-sm: 12px;
+    --diag-code-font: Consolas, "SFMono-Regular", monospace;
+    --diag-code-line-height: 1.6;
+    --diag-code-text: #f5f7ff;
+    --diag-code-background-start: rgba(8, 26, 48, 0.96);
+    --diag-code-background-end: rgba(16, 48, 82, 0.92);
+    --diag-border-subtle: rgba(255, 255, 255, 0.08);
+    --diag-meta-border: rgba(8, 26, 48, 0.1);
+    --diag-meta-background: rgba(8, 26, 48, 0.04);
+    --diag-preview-max-height: 180px;
+    --diag-auth-token-max-height: 220px;
+    --diag-viewer-height: calc(100vh - 180px);
+}
+
+.diag-page {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-md);
+}
+
+.diag-section-title {
+    margin: var(--space-xs) 0 0;
+}
+
+.diag-switch-label {
+    margin-right: var(--space-xs);
+}
+
+.diag-mono {
+    font-family: var(--diag-code-font);
+    font-size: var(--diag-font-size-sm);
+    overflow-wrap: anywhere;
+    word-break: break-word;
+}
+
+.diag-nowrap {
+    white-space: nowrap;
+}
+
+.diag-error {
+    color: var(--danger);
+}
+
+.diag-filters {
+    display: flex;
+    align-items: center;
+    gap: var(--space-sm);
+    flex-wrap: wrap;
+}
+
+.diag-detail {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    margin: 0;
+}
+
+.diag-detail > div {
+    display: grid;
+    grid-template-columns: 140px 1fr;
+    gap: var(--space-sm);
+}
+
+.diag-detail dt,
+.diag-cache-viewer-meta dt {
+    color: var(--text-muted);
+    font-size: var(--diag-font-size-sm);
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+}
+
+.diag-detail dd {
+    margin: 0;
+}
+
+.diag-cache-page {
+    gap: 20px;
+}
+
+.diag-cache-page .diag-section-title {
+    margin: 0;
+}
+
+.diag-subtitle {
+    margin: var(--space-xs) 0 0;
+    color: var(--text-muted);
+}
+
+.diag-auth-token,
+.diag-json-preview,
+.diag-cache-viewer-value {
+    margin: 0;
+    border-radius: var(--diag-radius-lg);
+    background: linear-gradient(135deg, var(--diag-code-background-start), var(--diag-code-background-end));
+    color: var(--diag-code-text);
+    font-family: var(--diag-code-font);
+    font-size: var(--diag-font-size-sm);
+    line-height: var(--diag-code-line-height);
+    box-shadow: inset 0 0 0 1px var(--diag-border-subtle);
+}
+
+.diag-auth-token,
+.diag-json-preview {
+    box-sizing: border-box;
+    max-width: 100%;
+    min-width: 0;
+    padding: var(--space-sm) 14px;
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+    word-break: break-word;
+}
+
+.diag-auth-token {
+    max-height: var(--diag-auth-token-max-height);
+    overflow: auto;
+}
+
+.diag-json-preview {
+    max-height: var(--diag-preview-max-height);
+    overflow: auto;
+}
+
+.diag-cell {
+    display: block;
+    max-width: 100%;
+    min-width: 0;
+    overflow-wrap: anywhere;
+    word-break: break-word;
+}
+
+.diag-cell-value {
+    width: 100%;
+}
+
+.diag-tab-label {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-xs);
+}
+
+.diag-tab-toolbar {
+    display: flex;
+    justify-content: flex-end;
+    margin-bottom: var(--space-sm);
+}
+
+.diag-table-shell {
+    max-width: 100%;
+    overflow-x: auto;
+    overflow-y: hidden;
+}
+
+/* The record viewer takes the whole window but a narrow margin. */
+.diag-cache-viewer-modal .ant-modal {
+    top: 24px;
+    max-width: calc(100vw - 48px);
+    padding-bottom: 24px;
+}
+
+.diag-cache-viewer {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+    height: var(--diag-viewer-height);
+    max-height: var(--diag-viewer-height);
+    min-height: 0;
+}
+
+.diag-cache-viewer-meta {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: var(--space-sm);
+    flex: 0 0 auto;
+    margin: 0;
+}
+
+.diag-cache-viewer-meta > div {
+    min-width: 0;
+    padding: var(--space-xs) var(--space-sm);
+    border: 1px solid var(--diag-meta-border);
+    border-radius: var(--diag-radius-md);
+    background: var(--diag-meta-background);
+}
+
+.diag-cache-viewer-meta dt {
+    margin-bottom: var(--space-2xs);
+}
+
+.diag-cache-viewer-meta dd {
+    margin: 0;
+    overflow-wrap: anywhere;
+    word-break: break-word;
+}
+
+.diag-cache-viewer-value {
+    flex: 1 1 auto;
+    min-height: 0;
+    padding: var(--space-md);
+    overflow: auto;
+    white-space: pre;
+    tab-size: 2;
+}

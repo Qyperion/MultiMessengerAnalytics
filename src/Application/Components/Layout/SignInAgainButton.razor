@@ -1,0 +1,10 @@
+@inherits SignInAgainButtonComponent
+
+@if (Small)
+{
+    <Button Size="@ButtonSize.Small" Icon="@IconType.Outline.Login" OnClick="SignInAgain">@Label</Button>
+}
+else
+{
+    <Button Type="@ButtonType.Primary" Icon="@IconType.Outline.Login" OnClick="SignInAgain">@Label</Button>
+}

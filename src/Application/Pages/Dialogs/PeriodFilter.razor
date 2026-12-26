@@ -1,0 +1,72 @@
+@using MultiMessengerAnalytics.Application.Charting
+@inherits PeriodFilterComponent
+
+<div class="period-filter">
+    <div class="period-filter__row">
+        <span class="period-filter__title">Period</span>
+        <div class="period-filter__presets">
+            @foreach (var preset in Availability.Presets)
+            {
+                @if (DisabledHint(preset) is { } hint)
+                {
+                    <Tooltip Title="@hint">
+                        <span class="period-filter__disabled">
+                            <Button Size="@ButtonSize.Small" Type="@ButtonType.Text" Disabled>@preset.Label</Button>
+                        </span>
+                    </Tooltip>
+                }
+                else
+                {
+                    <Button Size="@ButtonSize.Small"
+                            Type="@(IsPicked(preset) ? ButtonType.Primary : ButtonType.Text)"
+                            OnClick="@(() => Pick(preset))">@preset.Label</Button>
+                }
+            }
+        </div>
+        @if (PickedMonths is { } months)
+        {
+            <RangePicker TValue="DateTime?[]"
+                         Picker="@DatePickerType.Month"
+                         Size="@InputSize.Small"
+                         Value="@months"
+                         OnChange="@OnMonthsPicked"
+                         DisabledDate="@IsMonthOutsideHistory"
+                         AllowClear="false"
+                         Class="period-filter__months" />
+        }
+        else
+        {
+            @* A null Value breaks the picker, so the empty field is a separate instance without one. Picks arrive through
+               OnChange: the picker edits its value array in place, so ValueChanged never sees a change. *@
+            <RangePicker TValue="DateTime?[]"
+                         Picker="@DatePickerType.Month"
+                         Size="@InputSize.Small"
+                         OnChange="@OnMonthsPicked"
+                         DisabledDate="@IsMonthOutsideHistory"
+                         AllowClear="false"
+                         Placeholder="@(new[] { "From month", "To month" })"
+                         Class="period-filter__months" />
+        }
+        <span class="period-filter__summary">@Summary</span>
+        <Button Size="@ButtonSize.Small"
+                Type="@ButtonType.Link"
+                Icon="@(IsTimelineCollapsed ? IconType.Outline.Down : IconType.Outline.Up)"
+                OnClick="ToggleTimeline">
+            @(IsTimelineCollapsed ? "Show timeline" : "Hide timeline")
+        </Button>
+    </div>
+    @if (!IsTimelineCollapsed)
+    {
+        <div class="period-filter__timeline">
+            <SafeEChart Owner="@this"
+                        @ref="Timeline"
+                        Options="@TimelineOptions"
+                        UpdateOptions="@ChartUpdates.Replace"
+                        OnReady="@OnTimelineReady"
+                        Height="@TimelineHeight" />
+        </div>
+        <div class="period-filter__caption">
+            Messages per month over the whole history. Click a bar to pick its month, or drag across the bars to pick a range.
+        </div>
+    }
+</div>

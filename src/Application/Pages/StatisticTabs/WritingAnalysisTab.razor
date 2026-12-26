@@ -1,0 +1,157 @@
+@using MultiMessengerAnalytics.Application.Extensions
+@using MultiMessengerAnalytics.Application.Utilities
+@using MultiMessengerAnalytics.Application.Charting
+@inherits WritingAnalysisTabComponent
+
+<MissingDataNote Text="@LeftOutNote" />
+
+@if (!IsGroup)
+{
+    <Card Title="Detected languages">
+        <UserStatTable StatColumnTitle="Language" Stats="@LanguageStats" Users="@Statistics.UsersStatistics" />
+    </Card>
+
+    <br />
+
+    <UserStatTable Title="Sentences & capitalization" Stats="@TableStats" Users="@Statistics.UsersStatistics" />
+}
+else
+{
+    <Card Title="Writing by member">
+        <GroupBreakdownTable Breakdown="@WritingBreakdown" EmptyText="@($"No text messages {InChatOrPeriod}.")"
+                             BarValueAxisTitle="Sentences"
+                             BarSeriesName="Sentences" />
+    </Card>
+}
+
+<br />
+
+@if (TellsSeconds)
+{
+    <Card Title="Rapid-fire messaging">
+        <p class="stat-note">
+            The habit of splitting one thought into a chain of short messages fired off seconds apart instead of writing a single message.<HelpHint Text="@HintOf(MetricKey.RapidFire)" SettingsHref="@SettingsHrefOf(MetricKey.RapidFire)" />
+        </p>
+
+        @if (RapidFireRows.Count == 0)
+        {
+            <p class="stat-note">@NoRapidFireText</p>
+        }
+        else
+        {
+            <CappedRows TItem="RapidFireUserResult" Items="@RapidFireRows" InvolvesMember="@((row, memberId) => row.UserId == memberId)" Context="capped">
+                <Table TItem="RapidFireUserResult" DataSource="@capped.Rows" PageSize="@capped.Rows.Count" HidePagination="true" Bordered="true" Size="@TableSize.Small" RowClassName="@capped.RowClass">
+                    <Column Title="@ParticipantNoun" TData="string">
+                        <UserNameWithBullet Color="@ColorOfMember(context.UserId)" Name="@DisplayNameOf(context.Username)" MemberId="@context.UserId" />
+                    </Column>
+
+                    <Column Title="Rapid-fire messages %" TData="double" DataIndex="RapidFireMessagesPercentage" Align="ColumnAlign.Right">
+                        @NumberFormat.PercentValue(context.RapidFireMessagesPercentage)
+                    </Column>
+
+                    <Column Title="Bursts" TData="int" DataIndex="RapidFireBurstsCount" Align="ColumnAlign.Right">
+                        @NumberFormat.Integer(context.RapidFireBurstsCount)
+                    </Column>
+
+                    <Column Title="Average burst size" TData="double?" DataIndex="AverageBurstSize" Align="ColumnAlign.Right">
+                        @(context.AverageBurstSize is { } average ? NumberFormat.Average(average) : Placeholder.Missing)
+                    </Column>
+
+                    <Column Title="Longest burst" TData="int?" DataIndex="LongestBurstSize" Align="ColumnAlign.Right">
+                        @(context.LongestBurstSize is { } longest ? NumberFormat.Integer(longest) : Placeholder.Missing)
+                    </Column>
+                </Table>
+            </CappedRows>
+        }
+    </Card>
+
+    <br />
+}
+
+@if (!IsGroup && HasFingerprintData)
+{
+    <Card Title="Punctuation fingerprint">
+        <ApexChart TItem="PunctuationFingerprintViewModel" Height="@ChartHeights.FullWidth" Options="@FingerprintChartOptions">
+            @foreach (var seriesName in FingerprintUserNames)
+            {
+                var capturedSeriesName = seriesName;
+                <ApexPointSeries TItem="PunctuationFingerprintViewModel"
+                                 Items="@FingerprintViewModels"
+                                 SeriesType="SeriesType.Bar"
+                                 Name="@capturedSeriesName"
+                                 XValue="@(model => model.Mark)"
+                                 YValue="@(model => (decimal)(model.PercentageByUser.TryGetValue(capturedSeriesName, out var v) ? v : 0))"
+                                 ShowDataLabels="false" />
+            }
+        </ApexChart>
+    </Card>
+
+    <br />
+}
+
+@if (HasEndingChars)
+{
+    <Card Title="How messages end (last character)">
+        <ApexChart TItem="EndingCharViewModel" Height="@ChartHeights.FullWidth" Options="@EndingCharsChartOptions">
+            <ApexPointSeries TItem="EndingCharViewModel"
+                             Items="@EndingCharViewModels"
+                             Name="Messages"
+                             SeriesType="SeriesType.Bar"
+                             XValue="@(model => model.Label)"
+                             YValue="@(model => (decimal)model.Count)"
+                             ShowDataLabels="true" />
+        </ApexChart>
+    </Card>
+
+    <br />
+}
+
+@if (!IsGroup)
+{
+    <UserStatTable Stats="@MultiPunctuationStats" Users="@Statistics.UsersStatistics" Title="Multi-punctuation" />
+
+    <br />
+
+    <UserStatTable Stats="@EmphasisStats" Users="@Statistics.UsersStatistics" Title="Emphasis (shouting & stretching)" />
+}
+
+@if (HasFormatting)
+{
+    @if (!IsGroup)
+    {
+        <br />
+    }
+
+    <Card Title="Formatting">
+        <p class="stat-note">@FormattingNote</p>
+        @if (IsGroup)
+        {
+            <p class="stat-note">@FormattingWholeChatLine</p>
+        }
+        <div class="@FormattingLayoutClass">
+            @if (IsGroup)
+            {
+                <GroupBreakdownTable Breakdown="@FormattingBreakdown" EmptyText="No formatting." ShowBar="false" />
+            }
+            else
+            {
+                <UserStatTable Stats="@FormattingRows" Users="@Statistics.UsersStatistics" />
+            }
+
+            @if (HasFormattingYearChart)
+            {
+                <div>
+                    <ApexChart @key="@Statistics.Id" TItem="MemberSharePoint" Height="@ChartHeights.Half" Options="@FormattingYearOptions">
+                        @foreach (var series in FormattingYearChart.Series)
+                        {
+                            <ApexPointSeries TItem="MemberSharePoint" Items="@series.Points" SeriesType="SeriesType.Line"
+                                             Name="@series.Name" XValue="@(point => point.Month)" YValue="@(point => (decimal?)point.Share)" />
+                        }
+                    </ApexChart>
+                    <PartialPeriodNote Marks="@FormattingYearChart.PartialPeriods" />
+                    <div class="stat-note stat-note--below">@FormattingYearNote</div>
+                </div>
+            }
+        </div>
+    </Card>
+}

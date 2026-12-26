@@ -1,0 +1,7 @@
+.export-done__add ::deep .ant-btn {
+    margin-bottom: 12px;
+}
+
+.export-done__add ::deep .ant-btn i {
+    margin-right: 8px;
+}

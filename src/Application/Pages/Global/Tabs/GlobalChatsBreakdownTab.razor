@@ -1,0 +1,98 @@
+@using MultiMessengerAnalytics.Application.Models.Global
+@using MultiMessengerAnalytics.Application.Utilities
+@inherits GlobalChatsBreakdownTabComponent
+
+<div class="global-tab global-chats">
+    <Card Title="@("Ranked breakdown")">
+        <div class="global-chats__metric">
+            <span class="global-chats__metric-label">Rank chats by</span>
+            @* AntDesign's Select keeps showing a picked option that left its list: the key starts a new one per scope. *@
+            <Select @key="Scope" TItem="string" TItemValue="string" Value="@SelectedMetric.Key" ValueChanged="@(key => SelectedMetricKey = key)" Style="width: 220px">
+                <SelectOptions>
+                    @foreach (var metric in RankMetrics)
+                    {
+                        <SelectOption TItem="string" TItemValue="string" Value="@metric.Key" Label="@metric.Label" />
+                    }
+                </SelectOptions>
+            </Select>
+        </div>
+
+        <CascadingValue Name="@CascadeNames.HighlightedMemberId" Value="@HighlightedChatId">
+            <GroupBreakdownTable Breakdown="@MetricBreakdown" EmptyText="No chat in this scope has a value for this metric."
+                                 NameColumnTitle="Chat"
+                                 RowLink="@ChatLink"
+                                 BarValueAxisTitle="@SelectedMetric.BarValueAxisTitle"
+                                 BarSeriesName="@SelectedMetric.Label"
+                                 BarValueUnit="@SelectedMetric.BarValueUnit"
+                                 ShowBar="true"
+                                 ShowTable="@SelectedMetric.ShowsTable" />
+        </CascadingValue>
+    </Card>
+
+    <Card Title="@("Attention concentration")">
+        <KpiCard Variant="@KpiCardVariant.Plain" Title="Concentration (Gini)" Hint="@HintOf(MetricKey.AttentionConcentration)" Value="@GiniText" />
+
+        <br />
+
+        <ParetoChart Pareto="@AttentionPareto"
+                     ValueName="Messages"
+                     MajorityLabel="@MajorityLabel"
+                     Caption="@ParetoCaption"
+                     EmptyText="Not enough chats to compare their shares." />
+    </Card>
+
+    <ChatLifespansCard View="@View" DayBoundary="@Configuration.DayBoundary" />
+
+    @if (HasGroupPeople)
+    {
+        <Card Title="@("People across groups")">
+            <div class="stat-note">@GroupPeopleNote</div>
+            <Table TItem="SharedPersonRow" DataSource="@GroupPeople.People" PageSize="@PeoplePerPage" Bordered="true" Size="@TableSize.Small" Class="nowrap-headers">
+                <ChildContent>
+                    <Column Title="Person" TData="string">@context.Name</Column>
+                    <Column Title="Groups" TData="int" Align="ColumnAlign.Right">@NumberFormat.Integer(context.GroupsCount)</Column>
+                    <Column Title="Which groups" TData="string">@context.GroupNames</Column>
+                    <Column Title="Messages" TData="int" Align="ColumnAlign.Right">@NumberFormat.Integer(context.MessagesCount)</Column>
+                    <Column Title="Private chat" TData="string">
+                        @if (context.PrivateChatId is { } privateChatId)
+                        {
+                            <a href="@AppRoutes.DialogStatistics(privateChatId)">Open</a>
+                        }
+                        else
+                        {
+                            <span>@Placeholder.Missing</span>
+                        }
+                    </Column>
+                </ChildContent>
+                <PaginationTemplate Context="pager">
+                    <TablePagination Total="@pager.Total" PageSize="@pager.PageSize" Current="@pager.PageIndex" OnChange="@pager.HandlePageChange" Unit="person" UnitPlural="people" />
+                </PaginationTemplate>
+            </Table>
+        </Card>
+
+        <Card Title="@("People and groups")">
+            <div class="stat-note">@GroupGraphNote</div>
+            <SharedPeopleGraph View="@GroupPeople" />
+        </Card>
+    }
+
+    @if (HasGroupPairs)
+    {
+        <Card Title="@("Groups that share people")">
+            <div class="stat-note">@GroupPairsNote</div>
+            <Table TItem="SharedGroupPairRow" DataSource="@GroupPeople.Pairs" PageSize="@GroupPeople.Pairs.Count" HidePagination="true" Bordered="true" Size="@TableSize.Small">
+                <Column Title="Group" TData="string">
+                    <a href="@AppRoutes.DialogStatistics(GlobalPresentationContext.DialogIdOf(context.FirstChatKey))">@context.FirstName</a>
+                </Column>
+                <Column Title="And group" TData="string">
+                    <a href="@AppRoutes.DialogStatistics(GlobalPresentationContext.DialogIdOf(context.SecondChatKey))">@context.SecondName</a>
+                </Column>
+                <Column Title="Shared people" TData="int" Align="ColumnAlign.Right">@NumberFormat.Integer(context.SharedPeople)</Column>
+                <Column TData="double" Align="ColumnAlign.Right">
+                    <TitleTemplate>Overlap<HelpHint Text="@OverlapHint" /></TitleTemplate>
+                    <ChildContent>@NumberFormat.PercentValue(context.OverlapPercentage)</ChildContent>
+                </Column>
+            </Table>
+        </Card>
+    }
+</div>

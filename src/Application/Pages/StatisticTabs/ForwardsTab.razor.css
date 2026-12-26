@@ -1,0 +1,11 @@
+.forwards-side-column {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+}
+
+.forwards-note {
+    margin-top: 8px;
+    color: var(--text-informative);
+    font-size: 13px;
+}

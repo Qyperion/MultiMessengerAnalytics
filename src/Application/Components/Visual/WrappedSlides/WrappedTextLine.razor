@@ -1,0 +1,4 @@
+@inherits WrappedTextLineComponent
+
+@* One line: whitespace between the parts would split a quoted word from its quotes. *@
+<div>@foreach (var part in Text.Parts){<span class="@ToneClass(part.Tone)" style="@ColorStyle(part)">@part.Text</span>}</div>

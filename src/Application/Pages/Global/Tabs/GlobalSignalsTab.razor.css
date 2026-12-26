@@ -1,0 +1,30 @@
+.global-signals__head {
+    display: flex;
+    align-items: flex-start;
+    gap: 12px;
+    flex-wrap: wrap;
+}
+
+/* The height of a note row, whose small button sets it, so the caption lines up with the first note. */
+.global-signals__caption {
+    color: var(--text-informative);
+    line-height: 24px;
+}
+
+.global-signals__notes {
+    margin-left: auto;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+    gap: 8px;
+}
+
+.global-signals__rule {
+    color: var(--text-informative);
+    margin-bottom: 4px;
+}
+
+.global-signals ::deep .global-signals__section > .ant-card-body {
+    padding-top: 12px;
+    padding-bottom: 6px;
+}

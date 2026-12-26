@@ -1,0 +1,23 @@
+@inherits ViewModeChoiceComponent
+
+<div class="view-mode-choice" role="radiogroup" aria-label="@StatisticsViewScale.SettingName">
+    @foreach (var view in Views)
+    {
+        var isChosen = view.IsSimple == IsSimpleView;
+        <button type="button" role="radio" aria-checked="@(isChosen ? "true" : "false")"
+                class="choice-card view-mode-choice__card @(isChosen ? "view-mode-choice__card--chosen" : null)"
+                @onclick="@(() => IsSimpleViewChanged.InvokeAsync(view.IsSimple))">
+            <span class="view-mode-choice__head">
+                <span class="view-mode-choice__icon"><FaIcon Icon="@view.Icon" /></span>
+                <span class="view-mode-choice__name">@view.Name</span>
+                <span class="view-mode-choice__mark"><FaIcon Icon="@Fas.CircleCheck" /></span>
+            </span>
+            <span class="view-mode-choice__scale">@view.Scale</span>
+            <span class="view-mode-choice__text">@view.Text</span>
+        </button>
+    }
+</div>
+<div class="view-mode-choice__hint">
+    <FaIcon Icon="@Fas.ArrowsRotate" />
+    <span>Not a final choice: the <b>Simple | Full</b> switch in the top bar of every page changes the view at any moment, and nothing is computed again.</span>
+</div>

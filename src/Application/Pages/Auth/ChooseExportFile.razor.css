@@ -1,0 +1,52 @@
+.export-file__pick {
+    display: block;
+    margin-bottom: 16px;
+    cursor: pointer;
+}
+
+.export-file__pick--hidden {
+    display: none;
+}
+
+/* Off-screen rather than hidden, so the keyboard still reaches it. */
+.export-file__input {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    opacity: 0;
+    pointer-events: none;
+}
+
+.export-file__button {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    height: 48px;
+    font-size: 16px;
+    font-weight: 500;
+}
+
+.export-file__input:focus-visible + .export-file__button {
+    outline: 2px solid var(--primary);
+    outline-offset: 2px;
+}
+
+.export-file__reading {
+    margin-bottom: 8px;
+}
+
+.export-file__name {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin-bottom: 8px;
+    font-weight: 500;
+    color: var(--text-heading);
+    overflow-wrap: anywhere;
+}
+
+.export-file__state {
+    margin: 4px 0 16px;
+    overflow-wrap: anywhere;
+}

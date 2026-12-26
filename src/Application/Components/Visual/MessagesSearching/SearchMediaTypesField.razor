@@ -1,0 +1,22 @@
+@using MultiMessengerAnalytics.Application.Models.MessagesSearching
+@inherits SearchMediaTypesFieldComponent
+
+<FormItem Label="Contains media types">
+    <Select Mode="@SelectMode.Multiple"
+            Placeholder="@SearchPlaceholders.AnyMediaType"
+            @bind-Value="@FieldAnchor"
+            Values="@SelectedMediaTypes"
+            ValuesChanged="@SelectedMediaTypesChanged"
+            TItemValue="string"
+            TItem="string"
+            Style="width: 100%"
+            EnableSearch
+            AllowClear>
+        <SelectOptions>
+            @foreach (var media in MediaSearchOptions.MediaTypesOf(MediaTypes))
+            {
+                <SelectOption TItemValue="string" TItem="string" Value="@media" Label="@MediaSearchOptions.MediaTypeLabel(media)" />
+            }
+        </SelectOptions>
+    </Select>
+</FormItem>

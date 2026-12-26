@@ -1,0 +1,104 @@
+@inherits SessionSwitcherComponent
+
+@{
+    RenderFragment account =
+        @<text>
+            <span class="session-switcher__avatar">
+                <AccountAvatar PhotoSrc="@SignedInPhotoSrc" Name="@SignedInName" Pixels="@TriggerAvatarPixels" />
+                @if (SignedInSession is { } session)
+                {
+                    <span class="session-switcher__mark"><MessengerMark ImageSrc="@MessengerLogoOf(session)" /></span>
+                }
+            </span>
+            <span class="session-switcher__active">
+                <span class="session-switcher__title">@(SignedInLabel)</span>
+                @if (SignedInSession is { ProviderName.Length: > 0 } signedIn)
+                {
+                    <span class="session-switcher__subtitle">@ProviderLabel(signedIn)</span>
+                }
+            </span>
+        </text>;
+}
+
+@if (DemoMode.IsOn)
+{
+    <span class="session-switcher__trigger session-switcher__trigger--still">@account</span>
+    return;
+}
+
+<Dropdown Trigger="@([Trigger.Click])" Placement="@Placement.BottomRight">
+    <Overlay>
+        <Menu>
+            @if (OtherSessions.Count == 0)
+            {
+                <MenuItem Disabled>
+                    <span class="session-switcher__subtitle">No other accounts</span>
+                </MenuItem>
+            }
+            else
+            {
+                <MenuItemGroup Title="Switch account">
+                    @foreach (var session in OtherSessions)
+                    {
+                        <MenuItem OnClick="@(() => SwitchTo(session.SessionId))">
+                            <span class="session-switcher__row">
+                                <span class="session-switcher__avatar">
+                                    <AccountAvatar PhotoSrc="@session.PhotoSrc" Name="@DescribeSession(session)" Pixels="@RowAvatarPixels" />
+                                    <span class="session-switcher__mark"><MessengerMark ImageSrc="@MessengerLogoOf(session)" /></span>
+                                </span>
+                                <span class="session-switcher__details">
+                                    <span class="session-switcher__title">@DescribeSession(session)</span>
+                                    <span class="session-switcher__subtitle">@ProviderLabel(session)</span>
+                                </span>
+                                <span @onclick:stopPropagation="true">
+                                    <Tooltip Title="@AccountDeletionPrompt.ActionName">
+                                        <Button Type="@ButtonType.Text"
+                                                Size="@ButtonSize.Small"
+                                                Danger
+                                                OnClick="@(() => AskToDeleteAccount(session))">
+                                            <Icon Type="delete" Theme="@IconThemeType.Outline" />
+                                        </Button>
+                                    </Tooltip>
+                                </span>
+                            </span>
+                        </MenuItem>
+                    }
+                </MenuItemGroup>
+                <MenuDivider />
+            }
+
+            @if (SignedInImport is not null)
+            {
+                <MenuItem OnClick="@(() => IsUpdatingExport = true)">
+                    <span class="session-switcher__icon"><FaIcon Icon="@Fas.FileImport" /></span> Update from a new export
+                </MenuItem>
+            }
+            <MenuItem OnClick="SignInWithAnotherAccount">
+                <Icon Type="user-add" Theme="@IconThemeType.Outline" /> Sign in with another account
+            </MenuItem>
+            @if (SignedInSession is { } signedInSession)
+            {
+                <MenuItem OnClick="SignOut">
+                    <Icon Type="logout" Theme="@IconThemeType.Outline" /> Sign out
+                </MenuItem>
+                <MenuDivider />
+                <MenuItem Class="session-switcher__danger" OnClick="@(() => AskToDeleteAccount(signedInSession))">
+                    <Icon Type="delete" Theme="@IconThemeType.Outline" /> @(AccountDeletionPrompt.ActionName)…
+                </MenuItem>
+            }
+        </Menu>
+    </Overlay>
+    <ChildContent>
+        <span class="session-switcher__trigger action">
+            @account
+            <Icon Type="down" Theme="@IconThemeType.Outline" />
+        </span>
+    </ChildContent>
+</Dropdown>
+
+@if (SignedInImport is { } signedInImport)
+{
+    <ExportUpdateDialog Visible="@IsUpdatingExport" ProviderName="@signedInImport.ProviderName" OnClose="@(() => IsUpdatingExport = false)" />
+}
+
+<DeleteAccountDataDialog Prompt="@AccountDeletion" SignedInSessionId="@SignedInSession?.SessionId" OnDeleted="@ReloadSessions" />

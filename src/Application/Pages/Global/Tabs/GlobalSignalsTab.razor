@@ -1,0 +1,43 @@
+@using MultiMessengerAnalytics.Application.Models.Global
+@inherits GlobalSignalsTabComponent
+
+<div class="global-tab global-signals">
+    <div class="global-signals__head">
+        <span class="global-signals__caption">
+            Against each chat's own rhythm.
+            @if (SignalsView.AsOf is { } day)
+            {
+                @SignalWriter.LastActiveDay(day)
+                <HelpHint Text="@MetricHelp.Hint(MetricKey.Signals)" />
+            }
+        </span>
+        <div class="global-signals__notes">
+            @if (SignalsView.ChatListNote is { } listNote)
+            {
+                <ChatListRefreshNote Note="@listNote"
+                                     IsRefreshing="@IsRefreshingChatList"
+                                     IsBlocked="@IsChatListRefreshBlocked"
+                                     OnRefresh="RefreshChatList" />
+            }
+        </div>
+    </div>
+
+    @if (!SignalsView.HasSignals)
+    {
+        <Card Class="global-signals__section">
+            <Empty Description="@NoSignalsDescription" />
+        </Card>
+    }
+    else
+    {
+        @foreach (var section in SignalsView.Sections)
+        {
+            <Card Title="@SignalWriter.TitleOf(section.Kind)" Class="global-signals__section">
+                <div class="global-signals__rule">@SignalWriter.RuleOf(section.Kind)<HelpHint Text="@SignalWriter.RuleDetailsOf(section.Kind)" /></div>
+                <SignalRows Sentences="@section.Sentences" />
+            </Card>
+        }
+    }
+
+    <WhatChangedCard Result="@Result" NonHumanChatKeys="@NonHumanChatKeys" IsGroup="@IsGroup" />
+</div>

@@ -1,0 +1,23 @@
+.pair-analysis__pickers {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 16px;
+    margin-bottom: 16px;
+}
+
+/* The row keeps the gap under the two pickers, so they stay centered on the arrow between them. */
+.pair-analysis__pickers ::deep .member-picker {
+    margin-bottom: 0;
+}
+
+.pair-analysis__vs {
+    font-size: 18px;
+    color: var(--text-secondary);
+}
+
+.pair-analysis__computing {
+    display: flex;
+    justify-content: center;
+    padding: 48px 0;
+}

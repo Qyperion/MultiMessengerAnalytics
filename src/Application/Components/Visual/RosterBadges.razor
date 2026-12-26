@@ -1,0 +1,15 @@
+@using MultiMessengerAnalytics.Domain.Models
+@inherits RosterBadgesComponent
+
+@if (Rank == ChatMemberRank.Creator)
+{
+    <Tag Color="@TagColor.Gold">creator</Tag>
+}
+else if (Rank == ChatMemberRank.Admin)
+{
+    <Tag Color="@TagColor.Blue">admin</Tag>
+}
+@if (IsBot)
+{
+    <Tag Color="@TagColor.Purple">bot</Tag>
+}

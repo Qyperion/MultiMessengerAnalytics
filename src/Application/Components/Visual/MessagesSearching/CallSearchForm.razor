@@ -1,0 +1,81 @@
+@using MultiMessengerAnalytics.Application.Models.Messages
+@using MultiMessengerAnalytics.Application.Models.MessagesSearching
+@inherits CallSearchFormComponent
+
+<SearchFormShell SearchOptions="@SearchOptions"
+                 Authors="@Authors"
+                 Noun="@Noun"
+                 OnFinish="@OnFinish"
+                 OnReset="@OnReset">
+    @if (TellsCallDurations)
+    {
+        <Row Gutter="16">
+            <AntDesign.Col Span="12">
+                <FormItem Label="Min call duration, minutes">
+                    <AntDesign.InputNumber TValue="double?"
+                                           @bind-Value="@SearchOptions.MinCallDuration"
+                                           Min="0"
+                                           Step="0.5"
+                                           PlaceHolder="@SearchPlaceholders.NoLimit"
+                                           Style="width: 100%" />
+                </FormItem>
+            </AntDesign.Col>
+            <AntDesign.Col Span="12">
+                <FormItem Label="Max call duration, minutes">
+                    <AntDesign.InputNumber TValue="double?"
+                                           @bind-Value="@SearchOptions.MaxCallDuration"
+                                           Min="0"
+                                           Step="0.5"
+                                           PlaceHolder="@SearchPlaceholders.NoLimit"
+                                           Style="width: 100%" />
+                </FormItem>
+            </AntDesign.Col>
+        </Row>
+    }
+
+    <Row Gutter="16">
+        @if (OffersCallTypes)
+        {
+            <AntDesign.Col Span="12">
+                <FormItem Label="Contains call types">
+                    <Select Mode="@SelectMode.Multiple"
+                            Placeholder="@SearchPlaceholders.AnyCallType"
+                            @bind-Values="@SearchOptions.SelectedCallTypes"
+                            TItemValue="string"
+                            TItem="string"
+                            Style="width: 100%"
+                            EnableSearch
+                            AllowClear>
+                        <SelectOptions>
+                            @foreach (var callType in CallTypes)
+                            {
+                                <SelectOption TItemValue="string" TItem="string" Value="@callType.ToString()" Label="@ConversationLabels.CallName(callType)" />
+                            }
+                        </SelectOptions>
+                    </Select>
+                </FormItem>
+            </AntDesign.Col>
+        }
+        @if (OffersOutcomes)
+        {
+            <AntDesign.Col Span="12">
+                <FormItem Label="@OutcomeLabel">
+                    <Select Mode="@SelectMode.Multiple"
+                            Placeholder="@SearchPlaceholders.AnyOutcome"
+                            @bind-Values="@SearchOptions.SelectedOutcomes"
+                            TItemValue="string"
+                            TItem="string"
+                            Style="width: 100%"
+                            AllowClear>
+                        <SelectOptions>
+                            @foreach (var outcome in Outcomes)
+                            {
+                                <SelectOption TItemValue="string" TItem="string" Value="@outcome" Label=@outcome />
+                            }
+                        </SelectOptions>
+                    </Select>
+                </FormItem>
+            </AntDesign.Col>
+        }
+    </Row>
+</SearchFormShell>

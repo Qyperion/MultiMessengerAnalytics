@@ -1,0 +1,9 @@
+.wrapped-words-of-two__only {
+    margin-top: 46px;
+    font-size: 26px;
+    color: var(--wr-muted);
+}
+
+.wrapped-words-of-two__only b {
+    color: var(--wr-text);
+}

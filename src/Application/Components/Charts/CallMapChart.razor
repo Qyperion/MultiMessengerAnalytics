@@ -1,0 +1,7 @@
+@using BlazorECharts.Events
+@using MultiMessengerAnalytics.Application.Charting
+@inherits CallMapChartComponent
+
+<SafeEChart Owner="@this" Options="@Options" UpdateOptions="@ChartUpdates.Replace" Height="@ChartHeight">
+    <EChartEvent TEvent="ClickEvent" Event="@ChartEvents.Click" Handler="@ReportClickedCallAsync" />
+</SafeEChart>

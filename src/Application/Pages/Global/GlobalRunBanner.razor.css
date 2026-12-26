@@ -1,0 +1,12 @@
+.global-stats-run {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    margin-bottom: 16px;
+}
+
+.global-stats-run__actions {
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+}

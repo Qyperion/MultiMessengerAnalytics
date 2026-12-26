@@ -1,0 +1,89 @@
+@using MultiMessengerAnalytics.Application.Styling
+@inherits LoadingPageFrameComponent
+
+<PageCrumbs TabTitle="@(FailureReason is null ? BrowserTitle.Loading(Title) : BrowserTitle.Of(Title))" Trail="@Trail" />
+
+@if (FailureReason is { } failureReason)
+{
+    <div class="loading-section">
+        <Title Level="3">@FailureHeading</Title>
+        <p>@failureReason</p>
+        <Space Size="@("16")">
+            <SpaceItem>
+                @if (AppState.Services.SessionEnded)
+                {
+                    <SignInAgainButton />
+                }
+                else
+                {
+                    <Button Type="@ButtonType.Primary" Icon="@IconType.Outline.Reload" OnClick="OnRetry">Try again</Button>
+                }
+            </SpaceItem>
+            <SpaceItem>
+                <a href="@ListRoute">Open @ListTitle</a>
+            </SpaceItem>
+        </Space>
+    </div>
+}
+else if (NotInListHeading is { } notInListHeading)
+{
+    <div class="loading-section">
+        <Title Level="3">@notInListHeading</Title>
+        <p>It may have been deleted or left, or it belongs to another account.</p>
+        <Space Size="@("16")">
+            @foreach (var list in ListsToLookIn)
+            {
+                <SpaceItem>
+                    <a href="@list.Route">Open @list.Title</a>
+                </SpaceItem>
+            }
+        </Space>
+    </div>
+}
+else
+{
+    <div class="loading-section" style="@AvatarSizeStyle">
+        @if (IsSavedMessages)
+        {
+            <SavedMessagesAvatar Pixels="@AvatarPixels" />
+        }
+        else if (!string.IsNullOrEmpty(PhotoSrc))
+        {
+            <Avatar Src="@PhotoSrc" Id="user-avatar" />
+        }
+        else if (FallbackIcon is { } icon)
+        {
+            <Avatar Icon="@icon" Id="user-avatar" />
+        }
+        else
+        {
+            <SkeletonElement Type="@SkeletonElementType.Avatar" Active="true" Shape="@SkeletonElementShape.Circle" Class="full-width-skeleton-avatar" />
+        }
+
+        <Title Level="2">@Title</Title>
+
+        @if (IsCalculating)
+        {
+            <img class="loading-frame__gif" src="@LoadingAnimation.ProcessingGifUrl" alt="" />
+        }
+
+        <Title Level="3" Style="margin-top: 0;">@Stage</Title>
+        @if (!string.IsNullOrEmpty(Count))
+        {
+            <Title Level="4" Style="margin-top: 0;">@Count</Title>
+        }
+
+        <div class="loading-element">
+            <Progress StrokeColor="ProgressGradient" Percent="@Percent" Status="ProgressStatus.Active"></Progress>
+        </div>
+
+        @if (ShowsAnimation)
+        {
+            <div class="loading-frame__animation"></div>
+        }
+
+        <div class="loading-frame__sound">
+            <LoadingSoundSwitch />
+        </div>
+    </div>
+}

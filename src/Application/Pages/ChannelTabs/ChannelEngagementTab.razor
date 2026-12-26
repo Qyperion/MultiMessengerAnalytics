@@ -1,0 +1,100 @@
+@using MultiMessengerAnalytics.Application.Utilities
+@inherits ChannelEngagementTabComponent
+
+<MissingDataNote Text="@PostCountersNote" />
+
+<KpiGrid>
+    @if (HasPostCounters)
+    {
+        <KpiCard Title="Total views" Value="@TotalViewsValue" Icon="@Fas.Eye" />
+        <KpiCard Title="Total forwards" Value="@TotalForwardsValue" Icon="@Fas.Share" />
+    }
+    <KpiCard Title="Total reactions" Value="@TotalReactionsValue" Icon="@Fas.Heart" />
+    @if (HasComments)
+    {
+        <KpiCard Title="Total comments" Value="@TotalCommentsValue" Icon="@Fas.Comments" />
+    }
+    @if (HasPostCounters)
+    {
+        <KpiCard Title="Engagement rate" Hint="@HintOf(MetricKey.EngagementRate)" HintSettingsHref="@SettingsHrefOf(MetricKey.EngagementRate)" Value="@EngagementRateValue" Icon="@Fas.Heart" Caption="(reactions + comments + forwards) ÷ views, per post" />
+    }
+    @if (HasComments)
+    {
+        <KpiCard Title="Comment rate" Hint="@HintOf(MetricKey.CommentRate)" HintSettingsHref="@SettingsHrefOf(MetricKey.CommentRate)" Value="@CommentRateValue" Icon="@Fas.Comment" Caption="comments ÷ views, per post with comments on" />
+    }
+    @if (HasStarReactions)
+    {
+        <KpiCard Title="Star reactions" Hint="@HintOf(MetricKey.StarReactions)" Value="@StarReactionsValue" Icon="@Fas.Star" />
+    }
+    @if (HasCustomEmojiReactions)
+    {
+        <KpiCard Title="Custom emoji reactions" Value="@CustomEmojiValue" Icon="@Fas.Smile" />
+    }
+</KpiGrid>
+
+@if (HasPostCounters)
+{
+<br />
+
+<Card Title="Engagement rate breakdown">
+    <div class="stat-note">
+        Of the average post's viewers, the share who @BreakdownActions; together they make up the engagement rate.
+        Averaged over @PostsAboveViewFloor. <SettingsLink />
+    </div>
+    <Row Gutter="16">
+        <AntDesign.Col Span="8">
+            <KpiCard Variant="@KpiCardVariant.Plain" Title="Reacted" Value="@ReactedShare" />
+        </AntDesign.Col>
+        @if (HasComments)
+        {
+            <AntDesign.Col Span="8">
+                <KpiCard Variant="@KpiCardVariant.Plain" Title="Commented" Value="@CommentedShare" Caption="with comments on or off; Comment rate counts only posts with comments on" />
+            </AntDesign.Col>
+        }
+        <AntDesign.Col Span="8">
+            <KpiCard Variant="@KpiCardVariant.Plain" Title="Forwarded" Value="@ForwardedShare" />
+        </AntDesign.Col>
+    </Row>
+</Card>
+}
+
+<br />
+
+<Card Title="Reactions by emoji">
+    @if (HasReactions)
+    {
+        <ApexChart TItem="ChartPoint" Height="@ReactionsChartHeight" Options="@ReactionsOptions">
+            <ApexPointSeries TItem="ChartPoint"
+                             Items="@TopReactionsSeries"
+                             Name="Reactions"
+                             SeriesType="SeriesType.Bar"
+                             XValue="@(point => point.X)"
+                             YValue="@(point => point.Y)"
+                             ShowDataLabels="true" />
+        </ApexChart>
+
+        <div class="channel-reactions-table">
+            <Table TItem="EmojiReactionTotal" DataSource="@Reactions" PageSize="@StatisticsDisplayConstants.Tables.ChannelReactionsPageSize" Bordered="true" Size="@TableSize.Small"
+                   RowKey="row => row.Emoji">
+                <ChildContent>
+                    <Column Title="Emoji" TData="string">
+                        <span class="table-emoji">@ReactionLabel.Glyph(context.Emoji, context.IsCustomEmoji)</span>
+                        @if (context.IsCustomEmoji)
+                        {
+                            <Tag Color="@TagColor.Purple">custom</Tag>
+                        }
+                    </Column>
+                    <Column Title="Count" TData="int" Align="ColumnAlign.Right" Width="@StatisticsDisplayConstants.Tables.CountColumnWidth">@NumberFormat.Integer(context.Count)</Column>
+                    <Column Title="Share" TData="string" Align="ColumnAlign.Right" Width="@StatisticsDisplayConstants.Tables.CountColumnWidth">@ShareOf(context)</Column>
+                </ChildContent>
+                <PaginationTemplate Context="pager">
+                    <TablePagination Total="@pager.Total" PageSize="@pager.PageSize" Current="@pager.PageIndex" OnChange="@pager.HandlePageChange" Unit="emoji" UnitPlural="emoji" />
+                </PaginationTemplate>
+            </Table>
+        </div>
+    }
+    else
+    {
+        <Empty Description="@("No reactions on this channel's posts.")" />
+    }
+</Card>

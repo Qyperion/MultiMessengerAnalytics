@@ -1,0 +1,58 @@
+@inherits FirstRunSetupDialogComponent
+
+<Modal Title="@Title"
+       Visible="true"
+       Closable="false"
+       MaskClosable="false"
+       Keyboard="false"
+       Centered="true"
+       Width="780"
+       Footer="@null">
+    @if (AsksView)
+    {
+        <div class="first-run-setup">
+            <div class="first-run-setup__intro">
+                How much should a statistics page show when you open it? Both views are computed from the same data,
+                so nothing is lost with either.
+            </div>
+
+            <ViewModeChoice @bind-IsSimpleView="@IsSimpleView" />
+
+            <div class="first-run-setup__footer">
+                <span class="first-run-setup__back">
+                    <button type="button" class="link-button" disabled="@IsSaving" @onclick="@BackToSettings">← Back</button>
+                    <Text Type="@TextElementType.Secondary">Step 2 of 2</Text>
+                </span>
+                <Button Type="@ButtonType.Primary" Size="@ButtonSize.Large" Loading="@IsSaving" OnClick="@ContinueAsync">
+                    Done
+                </Button>
+            </div>
+        </div>
+        return;
+    }
+
+    <div class="first-run-setup">
+        <div class="first-run-setup__intro">
+            These settings decide how every message is dated and counted. The suggested values are already filled in —
+            press Continue to keep them, or change any first.
+        </div>
+        <Alert Type="@AlertType.Info"
+               Message="@("Worth choosing now: a later change recomputes every chat, Global statistics included.")" />
+
+        <TimeAndFormatRows Choices="@Choices" />
+
+        @if (Loading.Any)
+        {
+            <div class="first-run-setup__section">Loading</div>
+
+            <LoadingRows Options="@Loading" @bind-KeepDownloadedData="@KeepDownloadedData" @bind-FetchWhoReacted="@FetchWhoReacted" />
+        }
+
+        <div class="first-run-setup__footer">
+            <Text Type="@TextElementType.Secondary">Step 1 of 2 · Everything here stays in Settings.</Text>
+            <Button Type="@ButtonType.Primary" Size="@ButtonSize.Large" OnClick="@AskView">
+                Continue
+            </Button>
+        </div>
+    </div>
+</Modal>

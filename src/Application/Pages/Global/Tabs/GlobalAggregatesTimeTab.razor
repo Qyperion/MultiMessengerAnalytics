@@ -1,0 +1,34 @@
+@using MultiMessengerAnalytics.Application.Charting
+@inherits GlobalAggregatesTimeTabComponent
+
+<div class="global-tab">
+
+    <div class="stat-note">@ScopeIntro</div>
+
+    <QuietWindowCard QuietWindow="@Result.QuietWindow" DayBoundary="@Configuration.DayBoundary" />
+
+    <Card Title="@("Time profile")">
+        @if (!HasTimeProfile)
+        {
+            <Empty Description="@("No messages to profile in this scope.")" />
+        }
+        else
+        {
+            <div class="global-aggregates__charts">
+                <div>
+                    <div class="split-chart-title">Messages by hour</div>
+                    <ScopeSeriesChart Key="@ChartKey("hours")" Series="@HourSeries" Options="@HourHeatmapOptions" Height="@ChartHeights.Strip" />
+                </div>
+                <div>
+                    <div class="split-chart-title">Messages by weekday</div>
+                    <ScopeSeriesChart Key="@ChartKey("weekdays")" Series="@WeekdaySeries" Options="@WeekdayHeatmapOptions" Height="@ChartHeights.Strip" />
+                </div>
+                <div>
+                    <div class="split-chart-title">Messages by weekday × hour (all messages)</div>
+                    <ScopeSeriesChart Key="@ChartKey("weekday-hours")" Series="@HourWeekdaySeries" Options="@HourWeekdayHeatmapOptions" Height="@ChartHeights.FullWidth" />
+                </div>
+            </div>
+        }
+    </Card>
+
+</div>

@@ -1,0 +1,8 @@
+@inherits DotAxisComponent
+
+<div class="wrapped-dot-axis" style="@AxisStyle">
+    @foreach (var dot in Placed)
+    {
+        <i class="wrapped-dot-axis__dot" style="@DotStyle(dot)"></i>
+    }
+</div>

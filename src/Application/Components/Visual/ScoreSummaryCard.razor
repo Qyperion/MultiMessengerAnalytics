@@ -1,0 +1,24 @@
+@inherits ScoreSummaryCardComponent
+
+<Card>
+    <TitleTemplate>@Title<HelpHint Text="@TitleHint" /></TitleTemplate>
+    <ChildContent>
+        <div class="score-summary">
+            <div class="score-summary__scale">
+                <ScoreScale ValuePercent="@ValuePercent" Label="@ScaleLabel" />
+            </div>
+            <div class="score-summary__body">
+                <div class="stat-note">@Note</div>
+                @if (Figures.Count > 0)
+                {
+                    <KpiGrid>
+                        @foreach (var figure in Figures)
+                        {
+                            <KpiCard Title="@figure.Title" Hint="@figure.Hint" Value="@figure.Value" Caption="@figure.Caption" />
+                        }
+                    </KpiGrid>
+                }
+            </div>
+        </div>
+    </ChildContent>
+</Card>

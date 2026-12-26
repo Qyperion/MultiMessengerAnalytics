@@ -1,0 +1,32 @@
+@inherits PageTabMenuComponent
+
+@if (Tabs is { Count: > 0 } tabs)
+{
+    <div class="page-tab-menu" role="menu" aria-label="Tabs" hidden>
+        @foreach (var tab in tabs)
+        {
+            <div class="page-tab-menu__tab">
+                <a class="page-tab-menu__link" href="@tab.Url" role="menuitem" data-title="@tab.Title">
+                    <span class="page-tab-menu__icon"><FaIcon Icon="@tab.Icon" /></span>
+                    <span class="page-tab-menu__title">@tab.Title</span>
+                    @if (tab.SubTabs.Count > 0)
+                    {
+                        <span class="page-tab-menu__more"><FaIcon Icon="@Fas.ChevronRight" /></span>
+                    }
+                </a>
+                @if (tab.SubTabs.Count > 0)
+                {
+                    <div class="page-tab-menu__sub-tabs" role="menu" aria-label="@tab.Title">
+                        @foreach (var subTab in tab.SubTabs)
+                        {
+                            <a class="page-tab-menu__link" href="@subTab.Url" role="menuitem" data-title="@subTab.Title">
+                                <span class="page-tab-menu__icon"><FaIcon Icon="@subTab.Icon" /></span>
+                                <span class="page-tab-menu__title">@subTab.Title</span>
+                            </a>
+                        }
+                    </div>
+                }
+            </div>
+        }
+    </div>
+}

@@ -1,0 +1,104 @@
+.words-vocabulary {
+    margin: 12px 0 24px;
+    padding: 0 16px 8px;
+    border-radius: var(--radius-card);
+    background: #fff;
+    box-shadow: var(--shadow-card);
+}
+
+.words-vocabulary ::deep .ant-card {
+    border-color: var(--border-split);
+    box-shadow: none;
+}
+
+.words-vocabulary__head {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    padding: 12px 0;
+    border-bottom: 1px solid var(--border-split);
+}
+
+.words-vocabulary__title {
+    font-size: 18px;
+    font-weight: 600;
+    color: var(--text-heading);
+    white-space: nowrap;
+}
+
+.words-vocabulary__head ::deep .hide-common-words {
+    margin-left: auto;
+}
+
+.words-vocabulary__empty {
+    padding: 16px 0 8px;
+    color: var(--text-informative);
+}
+
+.words-row-2col {
+    align-items: start;
+    margin-top: 16px;
+}
+
+.words-emoji-column {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+    min-width: 0;
+}
+
+.word-bar-word {
+    font-weight: 500;
+    color: var(--text-heading);
+}
+
+.hashtag-chip-grid {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    align-content: flex-start;
+}
+
+.hashtag-chip {
+    display: inline-flex;
+    align-items: baseline;
+    gap: 6px;
+    padding: 4px 10px;
+    background: color-mix(in srgb, var(--primary) 10%, transparent);
+    border-radius: 12px;
+}
+
+.hashtag-chip-tag {
+    font-weight: 500;
+    color: var(--primary);
+}
+
+.char-bar-list {
+    column-count: 2;
+    column-gap: 28px;
+}
+
+.char-bar-row {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 6px;
+    break-inside: avoid;
+}
+
+.char-bar-glyph {
+    flex: 0 0 28px;
+    text-align: center;
+    font-weight: 600;
+    font-size: 16px;
+    color: var(--text-heading);
+    font-family: Consolas, "Courier New", monospace;
+}
+
+.smiley-chip-rows {
+    display: grid;
+    grid-auto-flow: column;
+    grid-auto-columns: 1fr;
+    gap: 16px;
+    margin-top: 16px;
+}

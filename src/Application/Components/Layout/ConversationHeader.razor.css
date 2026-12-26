@@ -1,0 +1,70 @@
+/* The conversation's header is a card; a period filter, when the page has one, is its lower part under a line. */
+.conversation-header {
+    margin-bottom: 16px;
+    background: #fff;
+    border-radius: var(--radius-card);
+    box-shadow: var(--shadow-card);
+}
+
+.conversation-header__bar {
+    margin-bottom: 0;
+    padding: 18px 24px 16px;
+}
+
+.conversation-header__below {
+    border-top: 1px solid var(--border-split);
+}
+
+.conversation-header__identity {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    min-width: 0;
+}
+
+.conversation-header__identity ::deep .ant-avatar {
+    flex-shrink: 0;
+}
+
+.conversation-header__pair {
+    display: flex;
+    flex-shrink: 0;
+}
+
+/* The first avatar lies over the second, a white ring between them. */
+.conversation-header__pair ::deep .ant-avatar:first-child {
+    position: relative;
+    z-index: 1;
+    box-shadow: 0 0 0 3px #fff;
+}
+
+.conversation-header__pair ::deep .ant-avatar + .ant-avatar {
+    margin-left: -3px;
+}
+
+.heading-bar__titles ::deep h2 {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.conversation-header__facts {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 6px 8px;
+}
+
+.conversation-header__fact {
+    padding: 2px 10px;
+    border-radius: var(--radius-tag);
+    background: var(--page-bg);
+    color: var(--text-informative);
+    font-size: 13px;
+    white-space: nowrap;
+}
+
+.conversation-header__facts ::deep .settings-link {
+    margin-left: 4px;
+    font-size: 13px;
+}

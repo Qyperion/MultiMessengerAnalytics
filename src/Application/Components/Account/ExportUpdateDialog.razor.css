@@ -1,0 +1,9 @@
+.export-update__rule {
+    margin-bottom: 16px;
+}
+
+.export-update__actions {
+    display: flex;
+    justify-content: flex-end;
+    gap: 8px;
+}

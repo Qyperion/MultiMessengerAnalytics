@@ -1,0 +1,103 @@
+name: .NET
+
+on:
+  push:
+    branches: [ main, develop ]
+  pull_request:
+    branches: [ main, develop ]
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+
+    runs-on: ubuntu-24.04
+
+    steps:
+    - uses: actions/checkout@v7
+      with:
+        persist-credentials: false
+    - name: Setup .NET
+      uses: actions/setup-dotnet@v6
+      with:
+        global-json-file: global.json
+    - name: Install dependencies
+      run: dotnet restore
+    - name: Check whitespace and line endings
+      run: dotnet format whitespace MultiMessengerAnalytics.slnx --verify-no-changes --no-restore
+    - name: Check code style
+      run: dotnet format style MultiMessengerAnalytics.slnx --verify-no-changes --no-restore --severity warn
+    - name: Check analyzer rules
+      run: dotnet format analyzers MultiMessengerAnalytics.slnx --verify-no-changes --no-restore --severity warn
+    - name: Build
+      run: dotnet build --configuration Release --no-restore
+    - name: Test
+      run: >
+        dotnet test --project tests/UnitTests/UnitTests.csproj --no-build --configuration Release --verbosity normal --
+        --coverage --coverage-settings tests/UnitTests/coverage.settings.xml
+        --coverage-output-format cobertura --coverage-output "$RUNNER_TEMP/coverage.xml"
+    # Only for the badge of the README: the tests have passed by now, so a failed upload does not fail the build.
+    - name: Send the coverage to Codacy
+      if: github.event_name == 'push'
+      continue-on-error: true
+      env:
+        CODACY_PROJECT_TOKEN: ${{ secrets.CODACY_PROJECT_TOKEN }}
+      run: |
+        if [ -z "$CODACY_PROJECT_TOKEN" ]; then echo "No CODACY_PROJECT_TOKEN in this repository: nothing is sent."; exit 0; fi
+        bash <(curl -fLsS https://coverage.codacy.com/get.sh) report -r "$RUNNER_TEMP/coverage.xml"
+
+  browser-tests:
+
+    runs-on: ubuntu-24.04
+    timeout-minutes: 120
+
+    env:
+      E2E_OUTPUT: tests/E2ETests/bin/Release/net11.0
+
+    steps:
+    - uses: actions/checkout@v7
+      with:
+        persist-credentials: false
+    - name: Setup .NET
+      uses: actions/setup-dotnet@v6
+      with:
+        global-json-file: global.json
+    - name: Install dependencies
+      run: dotnet restore
+    - name: Build the hosts and the tests
+      run: |
+        dotnet build src/Web/Web.csproj --configuration Release --no-restore
+        dotnet build tests/E2E.Host/E2E.Host.csproj --configuration Release --no-restore
+        dotnet build tests/E2ETests/E2ETests.csproj --configuration Release --no-restore
+    - name: Read the Playwright version
+      id: playwright
+      run: echo "version=$(grep -oP 'Include="Microsoft\.Playwright" Version="\K[^"]+' tests/E2ETests/E2ETests.csproj)" >> "$GITHUB_OUTPUT"
+    - name: Cache the browser
+      uses: actions/cache@v6
+      with:
+        path: ~/.cache/ms-playwright
+        key: playwright-${{ runner.os }}-${{ steps.playwright.outputs.version }}
+    - name: Install Chromium
+      run: pwsh ${{ env.E2E_OUTPUT }}/playwright.ps1 install --with-deps chromium
+    # Four classes at a time need about 8 GB with the browser and the hosts, more than a standard runner of a private
+    # repository has: as many classes run at once as the runner has cores. vmstat shows memory and swap beside the traces.
+    - name: Browser tests
+      timeout-minutes: 100
+      env:
+        E2E: 1
+        E2E_CONFIGURATION: Release
+        E2E_BROWSER_CHANNEL: chromium
+      run: |
+        mkdir -p "$E2E_OUTPUT/TestResults"
+        echo "cores: $(nproc)"; free -m
+        vmstat -t 30 > "$E2E_OUTPUT/TestResults/vmstat.log" &
+        dotnet test --project tests/E2ETests/E2ETests.csproj --no-build --configuration Release --verbosity normal -- --max-threads "$(nproc)"
+    - name: Keep the traces, pages and host output
+      if: failure() || cancelled()
+      uses: actions/upload-artifact@v7
+      with:
+        name: browser-test-results
+        path: ${{ env.E2E_OUTPUT }}/TestResults/
+        if-no-files-found: ignore
+        retention-days: 14

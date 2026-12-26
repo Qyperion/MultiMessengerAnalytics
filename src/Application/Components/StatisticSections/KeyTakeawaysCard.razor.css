@@ -1,0 +1,12 @@
+.key-takeaways {
+    margin-bottom: 16px;
+}
+
+.key-takeaways ::deep .ant-card-body {
+    padding-bottom: 6px;
+}
+
+.key-takeaways__link {
+    flex: none;
+    white-space: nowrap;
+}

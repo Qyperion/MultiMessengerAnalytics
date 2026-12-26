@@ -1,0 +1,24 @@
+.glossary-toolbar {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    margin-bottom: 16px;
+}
+
+.glossary-toolbar__search {
+    flex: 0 0 360px;
+}
+
+.glossary-section + .glossary-section {
+    margin-top: 16px;
+}
+
+.glossary__name {
+    font-weight: 500;
+}
+
+.glossary__places {
+    margin-top: 2px;
+    color: var(--text-secondary);
+    font-size: 12px;
+}

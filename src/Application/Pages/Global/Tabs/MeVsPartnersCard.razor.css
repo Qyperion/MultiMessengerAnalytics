@@ -1,0 +1,17 @@
+.me-vs-partners__caption {
+    margin-bottom: 12px;
+    color: var(--text-informative);
+}
+
+.me-vs-partners__value {
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+}
+
+.me-vs-partners__across {
+    color: var(--text-informative);
+}
+
+.me-vs-partners__profile {
+    margin-top: 16px;
+}

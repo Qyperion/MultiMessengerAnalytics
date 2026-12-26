@@ -1,0 +1,42 @@
+@using MultiMessengerAnalytics.Application.Utilities
+@inherits ImportedExportsCardComponent
+
+<Card Title="Imported exports" Bordered>
+    <ChildContent>
+        @if (Exports is null)
+        {
+            <Skeleton Active="true"></Skeleton>
+        }
+        else if (Exports.Count == 0)
+        {
+            <Empty>
+                <DescriptionTemplate>
+                    No imported exports.
+                </DescriptionTemplate>
+            </Empty>
+        }
+        else
+        {
+            <div class="diag-table-shell">
+                <Table TItem="ImportedExportViewModel" DataSource="@Exports" HidePagination="true" Bordered="true" TableLayout="fixed">
+                    <Column Title="Account" TData="string" Width="55%">
+                        <div class="diag-cell" title="@context.Label">
+                            @context.Label
+                        </div>
+                    </Column>
+                    <Column Title="Rows" TData="int" DataIndex="RowsCount" Width="20%" Align="ColumnAlign.Right">
+                        <div class="diag-cell">
+                            @NumberFormat.Integer(context.RowsCount)
+                        </div>
+                    </Column>
+                    <Column Title="Stored size" TData="string" Width="25%" Align="ColumnAlign.Right">
+                        <div class="diag-cell">
+                            @context.StoredSize.ToString()
+                        </div>
+                    </Column>
+                </Table>
+            </div>
+        }
+        <p class="diag-subtitle">An imported export is the only copy of its chats: no clearing on this page touches it; “@(AccountDeletionPrompt.ActionName)” in the account menu does.</p>
+    </ChildContent>
+</Card>

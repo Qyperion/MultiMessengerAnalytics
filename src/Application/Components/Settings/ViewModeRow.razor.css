@@ -1,0 +1,17 @@
+/* Both choices on one line, each with what it shows; the chosen name reads as the row's title does. */
+.view-mode-row ::deep .view-mode-row__choices {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px 24px;
+}
+
+.view-mode-row ::deep b {
+    color: var(--text-heading);
+    font-weight: 600;
+}
+
+.view-mode-row__hint {
+    margin-top: 4px;
+    color: var(--text-secondary);
+    font-size: 13px;
+}

@@ -1,0 +1,9 @@
+.chart-with-table__table {
+    margin-top: 16px;
+}
+
+.chart-with-table__title {
+    margin-bottom: 8px;
+    font-weight: 600;
+    color: var(--text-heading);
+}

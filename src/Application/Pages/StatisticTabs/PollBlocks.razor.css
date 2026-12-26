@@ -1,0 +1,28 @@
+.poll-blocks {
+    display: grid;
+    margin-top: var(--space-sm);
+    grid-template-columns: 1fr 1fr;
+    gap: var(--space-md);
+    align-items: start;
+}
+
+.poll-block {
+    min-width: 0;
+    padding: var(--space-sm) var(--space-md);
+    border: 1px solid var(--border-split);
+    border-radius: 6px;
+}
+
+.poll-block__question {
+    font-weight: 600;
+    overflow-wrap: anywhere;
+}
+
+.poll-block__meta {
+    display: flex;
+    justify-content: space-between;
+    gap: var(--space-sm);
+    margin: 2px 0 var(--space-xs);
+    color: var(--text-secondary);
+    font-size: 12px;
+}

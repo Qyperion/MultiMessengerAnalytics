@@ -1,0 +1,36 @@
+@inherits OwnApiIdFieldsComponent
+
+<div class="own-api-id">
+    <button type="button"
+            class="@(IsOpen ? "own-api-id__toggle own-api-id__toggle--open" : "own-api-id__toggle")"
+            aria-expanded="@(IsOpen ? "true" : "false")"
+            @onclick="Toggle">
+        <Icon Type="@IconType.Outline.Right" />
+        <span>@ToggleLabel</span>
+    </button>
+    @if (IsOpen)
+    {
+        <Form @ref="Form" Model="@Input" Layout="@FormLayout.Vertical" RequiredMark="@FormRequiredMark.None" Size="@FormSize.Large"
+              Class="own-api-id__form">
+            <FormItem>
+                <LabelTemplate>API ID <span class="own-api-id__optional">(optional)</span></LabelTemplate>
+                <ChildContent>
+                    <AntDesign.Input Size="@InputSize.Large" Placeholder="1234567" AdditionalAttributes="@SignInAutocomplete.ApiId"
+                                     @bind-Value="@context.ApiId" OnInput="@(_ => ClearApiIdError())" />
+                </ChildContent>
+            </FormItem>
+            <FormItem>
+                <LabelTemplate>API hash <span class="own-api-id__optional">(optional)</span></LabelTemplate>
+                <ChildContent>
+                    <AntDesign.Input Size="@InputSize.Large" Placeholder="32 letters and digits" AdditionalAttributes="@SignInAutocomplete.ApiHash"
+                                     @bind-Value="@context.ApiHash" OnInput="@(_ => ClearApiHashError())" />
+                </ChildContent>
+            </FormItem>
+        </Form>
+        <div class="stat-note own-api-id__help">
+            Create them at <ExternalLink Href="@ExternalSites.TelegramApiDevelopment">my.telegram.org</ExternalLink> → API
+            development tools. Leave empty to use the pair built into @(BrowserTitle.AppName). Kept on this computer with your
+            session. <a href="@AppRoutes.AboutAt(AboutAnchors.OwnApiId)">How to get an API ID</a>
+        </div>
+    }
+</div>

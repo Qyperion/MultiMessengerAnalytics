@@ -1,0 +1,35 @@
+@using MultiMessengerAnalytics.Application.Models.MessagesSearching
+@inherits SearchFormShellComponent
+
+<Card Class="search-form-card">
+    <Form Model="@SearchOptions"
+          OnFinish="OnSubmittedAsync"
+          OnFinishFailed="OnSubmittedAsync"
+          Layout="@FormLayout.Vertical">
+
+        <Row Gutter="16">
+            @if (ShowAuthors)
+            {
+                <AntDesign.Col Span="12">
+                    <SearchAuthorsField SearchOptions="@SearchOptions" Authors="@Authors" Noun="@Noun" />
+                </AntDesign.Col>
+            }
+            <Col Span="12">
+                <SearchDateRangeField @key="@DateRangeRevision" SearchOptions="@SearchOptions" />
+            </Col>
+        </Row>
+
+        @ChildContent
+
+        <div class="search-form-actions">
+            <Space>
+                <SpaceItem>
+                    <Button Type="@ButtonType.Default" OnClick="OnReset">Reset filters</Button>
+                </SpaceItem>
+                <SpaceItem>
+                    <Button Type="@ButtonType.Primary" HtmlType="submit">@Noun.SearchButton</Button>
+                </SpaceItem>
+            </Space>
+        </div>
+    </Form>
+</Card>

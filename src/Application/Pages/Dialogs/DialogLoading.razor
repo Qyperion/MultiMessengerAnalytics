@@ -1,0 +1,23 @@
+@page "/dialogs/{DialogId}/loading"
+@inherits DialogLoadingComponent
+
+@if (IsRedirecting)
+{
+    ForwardToStatistics();
+}
+
+<LoadingPageFrame ListTitle="@ParentList.Title"
+                  ListRoute="@ParentList.Route"
+                  Title="@Title"
+                  PhotoSrc="@PhotoSrc"
+                  IsSavedMessages="@IsSavedMessages"
+                  FallbackIcon="@FallbackIcon"
+                  Stage="@Stage"
+                  Count="@MessagesLoadingStatus"
+                  Percent="@GetProgressValue()"
+                  IsCalculating="@IsCalculatingStatistics"
+                  FailureHeading="@FailureHeading"
+                  FailureReason="@FailureReason"
+                  OnRetry="RetryAsync"
+                  NotInListHeading="@NotInListHeading"
+                  ListsToLookIn="@ListsToLookIn" />

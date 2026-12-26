@@ -1,0 +1,146 @@
+@using MultiMessengerAnalytics.Application.Components.Visual.MessagesSearching
+
+@inherits HighlightsTabComponent
+
+<MissingDataNote Text="@GroupRecordsNote" />
+
+<KpiGrid TileWidth="@KpiTileWidth.Wide">
+    <KpiCard Title="First message" Value="@FirstMessage.Value" Icon="@Fas.Flag" Caption="@FirstMessage.Caption" Action="@FirstMessageLink" />
+    <KpiCard Title="Biggest day" Value="@BiggestDay.Value" Icon="@Fas.CalendarDay" Caption="@BiggestDay.Caption" Action="@BiggestDayLink" />
+    <KpiCard Title="Busiest hour" Value="@BusiestHour.Value" Icon="@Fas.Clock" Caption="@BusiestHour.Caption" />
+    <KpiCard Title="Busiest weekday" Value="@BusiestWeekday.Value" Icon="@Fas.CalendarWeek" Caption="@BusiestWeekday.Caption" />
+    @if (TopWord is { } topWord)
+    {
+        <KpiCard Title="Top word" Value="@topWord.Value" Icon="@Fas.Comment" Caption="@topWord.Caption" />
+    }
+    <KpiCard Title="Longest message" Value="@LongestMessage.Value" Icon="@Fas.AlignLeft" Caption="@LongestMessage.Caption" Quote="@LongestMessage.Quote" Action="@LongestMessageLink" />
+    @if (TopEmoji is { } topEmoji)
+    {
+        @* The value is a glyph itself, so an icon beside it would read as a second emoji. *@
+        <KpiCard Title="Top emoji" Value="@topEmoji.Value" ValueIsGlyph="true" Caption="@topEmoji.Caption" />
+    }
+    <KpiCard Title="Longest session" Value="@LongestSession.Value" Icon="@Fas.Comments" Caption="@LongestSession.Caption" Action="@LongestSessionLink" />
+    @if (LongestMonologue is { } monologue)
+    {
+        <KpiCard Title="Longest monologue" Hint="@HintOf(MetricKey.Monologue)" HintSettingsHref="@SettingsHrefOf(MetricKey.Monologue)" Value="@monologue.Value" Icon="@Fas.User" Caption="@monologue.Caption" />
+    }
+    @if (MostFollowUps is { } followUps)
+    {
+        <KpiCard Title="Most follow-ups" Hint="@HintOf(MetricKey.MostFollowUpsInTurn)" Value="@followUps.Value" Icon="@Fas.CommentDots" Caption="@followUps.Caption" Action="@FollowUpRecordLink" />
+    }
+    @if (LongestCall is { } call)
+    {
+        <KpiCard Title="Longest call" Value="@call.Value" Icon="@Fas.Phone" Caption="@call.Caption" Action="@LongestCallLink" />
+    }
+    <KpiCard Title="Longest streak" Value="@LongestStreak.Value" Icon="@Fas.Fire" Caption="@LongestStreak.Caption" />
+    <KpiCard Title="Longest silence" Value="@LongestSilence.Value" Icon="@Fas.Moon" Caption="@LongestSilence.Caption" />
+    @if (MostReacted is { } reacted)
+    {
+        <KpiCard Title="Most reacted message" Value="@reacted.Value" Icon="@Fas.Heart" Caption="@reacted.Caption" Quote="@reacted.Quote" Action="@MostReactedLink" />
+    }
+    @if (IsGroup)
+    {
+        <KpiCard Title="Most active member" Value="@MostActiveMember.Value" Icon="@Fas.Trophy" Caption="@MostActiveMember.Caption" />
+        <KpiCard Title="Liveliest day" Value="@LiveliestDay.Value" Icon="@Fas.Users" Caption="@LiveliestDay.Caption" />
+    }
+    @if (LatestPin is { } pin)
+    {
+        <KpiCard Title="Pinned message" Value="@pin.Value" Icon="@Fas.Thumbtack" Caption="@pin.Caption" Quote="@pin.Quote" Action="@PinLink" />
+    }
+</KpiGrid>
+
+@if (IsGroup)
+{
+    <br />
+
+    <h2 class="stat-section-title">Group records</h2>
+    <GroupRecordsTab Statistics="@Statistics" OnShowContext="@ContextPanel.Show" />
+}
+
+@if (HasOnThisDay)
+{
+    <br />
+
+    <Card Title="On this day">
+        <Extra>
+            <div class="on-this-day__picker">
+                <Select TItem="int" TItemValue="int" @bind-Value="PickedMonth" Style="width: 140px;">
+                    <SelectOptions>
+                        @foreach (var month in Months)
+                        {
+                            <SelectOption TItem="int" TItemValue="int" Value="@month" Label="@MonthName(month)" />
+                        }
+                    </SelectOptions>
+                </Select>
+                <Select @key="@PickedMonth" TItem="int" TItemValue="int" @bind-Value="PickedDay" Style="width: 80px;">
+                    <SelectOptions>
+                        @foreach (var day in DaysOfPickedMonth)
+                        {
+                            <SelectOption TItem="int" TItemValue="int" Value="@day" Label="@Integer(day)" />
+                        }
+                    </SelectOptions>
+                </Select>
+            </div>
+        </Extra>
+        <ChildContent>
+            <p class="stat-note">@OnThisDayNote</p>
+            @if (OnThisDayRows.Count == 0)
+            {
+                <p>Nothing was written on this day before.</p>
+            }
+            else
+            {
+                <Table TItem="OnThisDayRow" DataSource="@OnThisDayRows" PageSize="@OnThisDayRows.Count" HidePagination="true" Bordered="true"
+                       Size="@TableSize.Small" RowKey="row => row.Year">
+                    <PropertyColumn Title="Day" Property="@(row => row.Day)" Align="ColumnAlign.Right" />
+                    <PropertyColumn Title="Messages" Property="@(row => row.Messages)" Align="ColumnAlign.Right" Width="@StatisticsDisplayConstants.Tables.CountColumnWidth">@Integer(context.Messages)</PropertyColumn>
+                    <Column Title="First by" TData="string">
+                        <UserNameWithBullet Color="@ColorOfMember(context.FirstUserId)" Name="@context.FirstName" MemberId="@context.FirstUserId" />
+                    </Column>
+                    <Column Title="First messages" TData="string">
+                        @foreach (var line in context.Lines)
+                        {
+                            <div class="on-this-day__line"><b>@line.Name</b> @line.Preview</div>
+                        }
+                    </Column>
+                    <ActionColumn Title="">
+                        @if (context.Target is { } target)
+                        {
+                            <MessageContextLink Text="Show conversation" OnClick="@(() => WholeHistoryPanel.Show(target))" />
+                        }
+                    </ActionColumn>
+                </Table>
+            }
+        </ChildContent>
+    </Card>
+}
+
+@if (ChatEventRows.Count > 0)
+{
+    <br />
+
+    <Card Title="Chat events">
+        <p class="stat-note">Service lines of the chat other than members joining or leaving, renames, calls and pins, by kind.</p>
+        <Table TItem="ChatEventRow" DataSource="@ChatEventRows" PageSize="@ChatEventRows.Count" HidePagination="true" Bordered="true"
+               Size="@TableSize.Small" RowKey="row => row.Event">
+            <PropertyColumn Title="Event" Property="@(row => row.Event)" />
+            <PropertyColumn Title="Times" Property="@(row => row.Count)" Align="ColumnAlign.Right" Width="@StatisticsDisplayConstants.Tables.CountColumnWidth">@Integer(context.Count)</PropertyColumn>
+            <PropertyColumn Title="First" Property="@(row => row.First)" Align="ColumnAlign.Right" />
+            <PropertyColumn Title="Last" Property="@(row => row.Last)" Align="ColumnAlign.Right" />
+            <Column Title="Most often by" TData="string">
+                @if (context.TopActorUserId is { } actorId)
+                {
+                    <UserNameWithBullet Color="@ColorOfMember(actorId)" Name="@context.TopActor" MemberId="@actorId" />
+                }
+                else
+                {
+                    @context.TopActor
+                }
+            </Column>
+            <PropertyColumn Title="Details" Property="@(row => row.Details)" />
+        </Table>
+    </Card>
+}
+
+<MessageContextDrawer Source="@ContextSource" Target="@ContextPanel.Target" OnClose="@ContextPanel.Close" />
+<MessageContextDrawer Source="@WholeHistorySource" Target="@WholeHistoryPanel.Target" OnClose="@WholeHistoryPanel.Close" />

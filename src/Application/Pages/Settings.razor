@@ -1,0 +1,147 @@
+@attribute [Route(AppRoutes.Settings)]
+@using MultiMessengerAnalytics.Infrastructure.Auth.Models
+@inherits SettingsComponent
+
+<PageHeading Title="Settings" Trail="@([new("Settings")])" />
+
+<div class="settings-page">
+    <PageContents />
+
+    <section id="day-start" class="settings-section">
+        <header>
+            <TextWithIcon Text="Time and format" Icon="@Fas.Clock" Level="3" />
+        </header>
+        <Card Bordered Class="settings-card">
+            <ChildContent>
+                <div class="settings-rows">
+                    <TimeAndFormatRows Choices="@TimeAndFormat"
+                                       TimeZoneChanged="@SaveTimeZone"
+                                       ZonePeriodsChanged="@SaveZonePeriods"
+                                       RegionalFormatChanged="@SaveRegionalFormat"
+                                       DayStartHourChanged="@SaveDayStartHour" />
+                </div>
+            </ChildContent>
+        </Card>
+    </section>
+
+    @if (Loading.Any)
+    {
+        <section class="settings-section">
+            <header>
+                <TextWithIcon Text="Loading" Icon="@Fas.CloudDownloadAlt" Level="3" />
+            </header>
+            <Card Bordered Class="settings-card">
+                <ChildContent>
+                    <div class="settings-rows">
+                        <LoadingRows Options="@Loading"
+                                     KeepDownloadedData="@Get(UserSettings.EnableCaching)"
+                                     KeepDownloadedDataChanged="@ToggleCaching"
+                                     FetchWhoReacted="@Get(UserSettings.FetchReactionIdentities)"
+                                     FetchWhoReactedChanged="@(x => Set(UserSettings.FetchReactionIdentities, x))">
+                            <KeptParts>
+                                <div class="kept-parts">
+                                    <Collapse Bordered="false">
+                                        <Panel Key="kept-parts" Header="Choose what is kept">
+                                            @foreach (var part in CacheParts)
+                                            {
+                                                <div class="kept-part">
+                                                    <PreferenceSwitch Size="@InputSize.Small"
+                                                                      Value="@Get(part.Flag)"
+                                                                      Disabled="@(!Get(UserSettings.EnableCaching))"
+                                                                      ValueChanged="@(x => Set(part.Flag, x))" />
+                                                    <div>
+                                                        <div class="kept-part__name">@part.Name</div>
+                                                        <div class="kept-part__text">@part.Description</div>
+                                                    </div>
+                                                </div>
+                                            }
+                                            <div class="kept-parts__note">Turning a part off deletes what is kept for it on this computer.</div>
+                                        </Panel>
+                                    </Collapse>
+                                </div>
+                            </KeptParts>
+                        </LoadingRows>
+                    </div>
+                </ChildContent>
+            </Card>
+        </section>
+    }
+
+    <section class="settings-section">
+        <header @onclick="@(() => EasterEggVideoActivated = true)">
+            <TextWithIcon Text="Appearance" Icon="@Fas.Palette" Level="3" />
+        </header>
+        <Card Bordered Class="settings-card">
+            <ChildContent>
+                <div class="settings-rows">
+                    <SettingRow Icon="@Fas.Egg" Title="@LoadingExtrasTitle" ControlAfterTitle>
+                        <Control>
+                            <PreferenceSwitch Value="@Get(UserSettings.ShowLoadingExtras)" ValueChanged="@(x => Set(UserSettings.ShowLoadingExtras, x))" />
+                        </Control>
+                        <Description>@LoadingExtrasDescription</Description>
+                    </SettingRow>
+                    <ViewModeRow IsSimpleView="@Get(UserSettings.SimpleView)" IsSimpleViewChanged="@(x => Set(UserSettings.SimpleView, x))" />
+                </div>
+            </ChildContent>
+        </Card>
+    </section>
+
+    <section id="statistics" class="settings-section">
+        <header>
+            <TextWithIcon Text="Statistics" Icon="@Fas.ChartLine" Level="3" />
+        </header>
+        <StatisticsSettingsCard Resetting="@ShowDefaultDayStart" CommonWordsChanged="@NotifySettingsSaved" />
+    </section>
+
+    <section class="settings-section">
+        <header>
+            <TextWithIcon Text="Storage & privacy" Icon="@Fas.ShieldHalved" Level="3" />
+        </header>
+        <StorageAndPrivacyCard />
+    </section>
+
+    <section class="settings-section">
+        <header>
+            <TextWithIcon Text="Advanced" Icon="@Fas.Bug" Level="3" />
+        </header>
+        <Card Bordered Class="settings-card">
+            <ChildContent>
+                <div class="settings-rows">
+                    <SettingRow Icon="@Fas.Bug" Title="@DebugTabTitle" ControlAfterTitle>
+                        <Control>
+                            <PreferenceSwitch Value="@Get(UserSettings.ShowDebugTab)" ValueChanged="@(x => Set(UserSettings.ShowDebugTab, x))" />
+                        </Control>
+                        <Description>@DebugTabDescription</Description>
+                    </SettingRow>
+                    <SettingRow Icon="@Fas.Stethoscope" Title="@DiagnosticsTitle" ControlAfterTitle>
+                        <Control>
+                            <PreferenceSwitch Value="@Get(UserSettings.ShowDiagnostics)" ValueChanged="@(x => Set(UserSettings.ShowDiagnostics, x))" />
+                        </Control>
+                        <Description>@DiagnosticsDescription</Description>
+                    </SettingRow>
+                </div>
+            </ChildContent>
+        </Card>
+    </section>
+
+    <div class="settings-reset">
+        <Popconfirm Title="@ResetDescription"
+                    OkText="Reset"
+                    CancelText="Cancel"
+                    OnConfirm="ResetLoadingAppearanceAndAdvanced">
+            <Button>
+                <TextWithIcon Text="@ResetLabel" Icon="@Fas.Undo" />
+            </Button>
+        </Popconfirm>
+        <Text Type="@TextElementType.Secondary">@ResetDescription</Text>
+    </div>
+</div>
+
+<Modal Title="@("The Answer to life, universe and everything")"
+       OnOk="@CloseVideo"
+       OnCancel="@CloseVideo"
+       Width="840"
+       Visible="@EasterEggVideoActivated">
+    <iframe height="500" src="https://www.youtube.com/embed/aboZctrHfK8"
+            allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe>
+</Modal>

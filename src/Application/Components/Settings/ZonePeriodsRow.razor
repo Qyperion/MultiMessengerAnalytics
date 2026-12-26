@@ -1,0 +1,55 @@
+@using MultiMessengerAnalytics.Application.Utilities
+@inherits ZonePeriodsRowComponent
+
+<SettingRow Icon="@Fas.PlaneDeparture" Title="Other zones by period" HeadOfControlHeight>
+    <Description>
+        For the years you lived elsewhere, or for a trip: messages sent from the first to the last day of a period are
+        shown in its zone. All other days keep your time zone.
+    </Description>
+    <Details>
+        <div class="zone-periods">
+            @foreach (var row in Choices.Rows)
+            {
+                <div class="zone-periods__row @(row.Problem is null ? null : "zone-periods__row--problem")" @key="row">
+                    @if (row.Days is { } days)
+                    {
+                        <RangePicker TValue="DateTime?[]"
+                                     Value="@days"
+                                     OnChange="@(change => OnDaysPicked(row, change))"
+                                     Format="@DatePickerFormat.ShortDate"
+                                     AllowClear="false" />
+                    }
+                    else
+                    {
+                        @* A null Value breaks the picker, so a row without days is a separate instance without one. *@
+                        <RangePicker TValue="DateTime?[]"
+                                     OnChange="@(change => OnDaysPicked(row, change))"
+                                     Format="@DatePickerFormat.ShortDate"
+                                     AllowClear="false"
+                                     Placeholder="@DaysPlaceholder" />
+                    }
+                    <Select TItem="UserTimeZone"
+                            TItemValue="string"
+                            DataSource="@TimeZones"
+                            Value="@row.TimeZoneId"
+                            ValueChanged="@(id => OnZonePicked(row, id))"
+                            LabelName="@nameof(UserTimeZone.DisplayName)"
+                            ValueName="@nameof(UserTimeZone.TimeZoneId)"
+                            Placeholder="Time zone"
+                            EnableSearch
+                            DropdownMatchSelectWidth="false" />
+                    <Tooltip Title="@("Remove this period")">
+                        <Button Type="@ButtonType.Text" Icon="@IconType.Outline.Close" OnClick="@(() => Remove(row))" />
+                    </Tooltip>
+                </div>
+                @if (row.Problem is { } problem)
+                {
+                    <div class="zone-periods__problem">@problem</div>
+                }
+            }
+            <div>
+                <Button Type="@ButtonType.Dashed" Icon="@IconType.Outline.Plus" OnClick="@Add">Add a period</Button>
+            </div>
+        </div>
+    </Details>
+</SettingRow>

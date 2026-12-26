@@ -1,0 +1,59 @@
+@using MultiMessengerAnalytics.Application.Utilities
+@inherits OverviewGroupSectionComponent
+
+@if (Owner is { } owner)
+{
+    <h2 class="stat-section-title">You in this group</h2>
+    <KpiGrid>
+        <KpiCard Title="My messages" Value="@NumberFormat.Integer(owner.Messages)" Caption="@owner.ShareCaption" Icon="@Fas.User" />
+        <KpiCard Title="My rank" Value="@owner.RankText" Caption="by messages" Icon="@Fas.RankingStar" />
+        @if (owner.RepliesSent is { } sent)
+        {
+            <KpiCard Title="Replies I sent" Value="@NumberFormat.Integer(sent)" Icon="@Fas.Reply" />
+        }
+        @if (owner.RepliesReceived is { } received)
+        {
+            <KpiCard Title="Replies I got" Value="@NumberFormat.Integer(received)" Icon="@Fas.Comments" />
+        }
+        <KpiCard Title="My median response" Value="@owner.MedianResponseText" Caption="@owner.TurnsCaption" Icon="@Fas.UserClock" />
+    </KpiGrid>
+
+    <br>
+}
+
+<Card Title="Top contributors" Bordered Class="overview-section-card">
+    <ChildContent>
+        <ApexChart TItem="LeaderboardRow" Height="@TopContributorsChartHeight" Options="@TopContributorsChartOptions">
+            <ApexPointSeries TItem="LeaderboardRow"
+                             Items="TopContributors"
+                             SeriesType="SeriesType.Bar"
+                             Name="Messages"
+                             XValue="@((LeaderboardRow r) => r.Name)"
+                             YValue="@((LeaderboardRow r) => r.Messages)"
+                             PointColor="@TopContributorColor"
+                             ShowDataLabels="true" />
+        </ApexChart>
+    </ChildContent>
+</Card>
+
+<Card Title="Member leaderboard" Bordered Class="overview-section-card">
+    <ChildContent>
+        <CappedRows TItem="LeaderboardRow" Items="@Leaderboard" Limit="@LeaderboardLimit" Noun="authors" InvolvesMember="@((row, memberId) => row.UserId == memberId)" Context="capped">
+            <Table TItem="LeaderboardRow" DataSource="@capped.Rows" PageSize="@capped.Rows.Count"
+                   HidePagination="true" Bordered="true" Size="@TableSize.Small" RowKey="r => r.Rank"
+                   RowClassName="@capped.RowClass">
+                <Column Title="#" TData="int" Align="ColumnAlign.Right">@context.Rank</Column>
+                <Column Title="Member" TData="string"><MemberLink MemberId="@context.UserId" Name="@context.Name" /></Column>
+                <Column Title="Messages" TData="int" Align="ColumnAlign.Right">@NumberFormat.Integer(context.Messages)</Column>
+                <Column Title="Share" TData="double" Align="ColumnAlign.Right">@NumberFormat.Percent(context.Share)</Column>
+                <Column Title="Words" TData="int" Align="ColumnAlign.Right">@NumberFormat.Integer(context.Words)</Column>
+                <Column Title="Characters" TData="long" Align="ColumnAlign.Right">@NumberFormat.Integer(context.Chars)</Column>
+                <Column TData="double?" Align="ColumnAlign.Right">
+                    <TitleTemplate>Avg length<HelpHint Text="@AverageLengthHint" /></TitleTemplate>
+                    <ChildContent>@LengthText(context)</ChildContent>
+                </Column>
+                <Column Title="Media" TData="int" Align="ColumnAlign.Right">@NumberFormat.Integer(context.MediaCount)</Column>
+            </Table>
+        </CappedRows>
+    </ChildContent>
+</Card>

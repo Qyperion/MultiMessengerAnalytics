@@ -1,0 +1,30 @@
+@inherits SettingRowComponent
+
+<div class="setting-row">
+    <div class="setting-row__head @(HeadOfControlHeight ? "setting-row__head--control-height" : null)">
+        <div class="setting-row__label @(Danger ? "setting-row__label--danger" : null) @(ControlAfterTitle ? "setting-row__label--before-control" : null)">
+            <FaIcon Icon="@Icon" />
+            <span>@Title</span>
+            @TitleTag
+        </div>
+        @Control
+    </div>
+    @if (Description is not null)
+    {
+        <div class="setting-row__text">@Description</div>
+    }
+    @if (Example is not null)
+    {
+        <div class="setting-row__example">
+            @if (ExampleCaption is not null)
+            {
+                <span class="setting-row__example-label">@ExampleCaption</span>
+            }
+            @Example
+        </div>
+    }
+    @if (Details is not null)
+    {
+        <div class="setting-row__details">@Details</div>
+    }
+</div>

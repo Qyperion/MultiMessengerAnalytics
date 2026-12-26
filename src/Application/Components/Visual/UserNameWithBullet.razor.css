@@ -1,0 +1,13 @@
+.user-name-with-bullet {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+}
+
+.user-color-bullet {
+    display: inline-block;
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    flex: 0 0 auto;
+}

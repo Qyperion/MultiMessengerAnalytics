@@ -1,0 +1,356 @@
+.global-run {
+    --global-ink: var(--text-heading);
+    --global-ink-secondary: var(--text-informative);
+
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-md);
+    margin-top: var(--space-md);
+}
+
+.global-run-head {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: var(--space-lg);
+}
+
+.global-run-head ::deep h2 {
+    margin: 0 0 4px;
+}
+
+.global-run-subtitle {
+    font-size: 15px;
+    color: var(--global-ink-secondary);
+}
+
+.global-run-kept {
+    display: flex;
+    align-items: center;
+    gap: var(--space-xs);
+    margin-top: 6px;
+    font-size: 15px;
+    color: var(--global-ink-secondary);
+}
+
+.global-run-kept ::deep i {
+    color: var(--global-run-done);
+}
+
+.global-run-head-actions {
+    display: flex;
+    align-items: center;
+    gap: var(--space-md);
+    padding-top: 6px;
+    white-space: nowrap;
+}
+
+.global-run-countdown-body {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-md);
+    font-size: 16px;
+}
+
+.global-run-progress {
+    display: flex;
+    align-items: center;
+    gap: 56px;
+}
+
+.global-run-animation {
+    flex: none;
+    width: 305px;
+    height: var(--global-run-ring-size);
+    background: url('/images/loading.gif') no-repeat center / contain;
+}
+
+.global-run-ring {
+    position: relative;
+    flex: none;
+    width: var(--global-run-ring-size);
+    height: var(--global-run-ring-size);
+}
+
+/* The circle prints its own percent even without ShowInfo; the ring's text sits in the overlay below. */
+.global-run-ring ::deep .ant-progress-text {
+    display: none;
+}
+
+.global-run-ring-text {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    pointer-events: none;
+}
+
+.global-run-ring-percent {
+    font-size: 44px;
+    font-weight: 600;
+    line-height: 1.1;
+    color: var(--global-ink);
+}
+
+.global-run-ring-caption {
+    font-size: 15px;
+    color: var(--global-ink-secondary);
+}
+
+.global-run-stats {
+    display: grid;
+    grid-auto-flow: column;
+    grid-auto-columns: minmax(0, 1fr);
+    gap: var(--space-lg);
+    flex: 1;
+}
+
+.global-run-stat {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+}
+
+.global-run-stat-value {
+    font-size: 30px;
+    font-weight: 600;
+    line-height: 1.2;
+    color: var(--global-ink);
+}
+
+.global-run-stat-value small {
+    font-size: 18px;
+    font-weight: 400;
+    color: var(--global-ink-secondary);
+}
+
+.global-run-stat-label {
+    margin-top: 2px;
+    font-size: 14px;
+    color: var(--global-ink-secondary);
+}
+
+.global-run-stat-summarized .global-run-stat-value {
+    color: var(--success);
+}
+
+.global-run-stat-failed .global-run-stat-value {
+    color: var(--danger);
+}
+
+.global-run-now {
+    display: flex;
+    align-items: center;
+    gap: 20px;
+}
+
+.global-run-now ::deep .ant-avatar {
+    flex: none;
+}
+
+.global-run-now-main {
+    flex: 1;
+    min-width: 0;
+}
+
+.global-run-now-top {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: var(--space-md);
+}
+
+.global-run-now-name {
+    overflow: hidden;
+    font-size: 18px;
+    font-weight: 600;
+    color: var(--global-ink);
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.global-run-now-name-pending {
+    font-weight: 400;
+    color: var(--global-ink-secondary);
+}
+
+.global-run-now-count {
+    font-size: 15px;
+    color: var(--global-ink-secondary);
+    white-space: nowrap;
+}
+
+.global-run-now-stage {
+    min-height: 22px;
+    font-size: 14px;
+    color: var(--global-ink-secondary);
+}
+
+.global-run-now-gif {
+    flex: none;
+    height: 84px;
+    border-radius: 6px;
+}
+
+/* Keeps its slot, so the chat's bar does not change width every time a chat starts or finishes summarizing. */
+.global-run-now-gif-idle {
+    visibility: hidden;
+}
+
+.global-run-tiles-title {
+    margin-right: var(--space-md);
+}
+
+.global-run-legend {
+    display: inline-flex;
+    flex-wrap: wrap;
+    gap: 18px;
+    font-size: 14px;
+    font-weight: 400;
+    color: var(--global-ink-secondary);
+}
+
+.global-run-legend-item {
+    display: inline-flex;
+    align-items: center;
+}
+
+.global-run-legend .global-run-tile {
+    width: 12px;
+    height: 12px;
+    margin-right: 6px;
+    border-radius: 3px;
+}
+
+.global-run-tiles {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+}
+
+.global-run-tile {
+    display: inline-block;
+    box-sizing: border-box;
+    width: 24px;
+    height: 24px;
+    border-radius: 5px;
+}
+
+.global-run-tile-summarized {
+    background: var(--global-run-done);
+}
+
+.global-run-tile-skipped {
+    background: var(--global-run-skipped);
+}
+
+.global-run-tile-current {
+    background: var(--primary);
+    box-shadow: 0 0 0 3px color-mix(in srgb, var(--primary) 25%, transparent);
+}
+
+.global-run-tile-queued {
+    background: var(--neutral-light);
+}
+
+.global-run-tile-empty {
+    border: 1px dashed var(--global-run-empty);
+    background: #fff;
+}
+
+.global-run-tile-removed {
+    background: var(--global-run-removed);
+}
+
+.global-run-tile-failed {
+    background: var(--global-run-failed);
+}
+
+.global-run-finished {
+    display: flex;
+    flex-direction: column;
+}
+
+.global-run-finished-row {
+    display: flex;
+    align-items: center;
+    gap: var(--space-sm);
+    padding: 6px 0;
+    border-bottom: 1px solid var(--border-split);
+    font-size: 15px;
+}
+
+.global-run-finished-row:last-child {
+    border-bottom: 0;
+}
+
+.global-run-finished-icon {
+    width: 16px;
+    font-weight: 700;
+    color: var(--global-ink-secondary);
+    text-align: center;
+}
+
+.global-run-finished-icon-ok {
+    color: var(--global-run-done);
+}
+
+.global-run-finished-icon-failed {
+    color: var(--danger);
+}
+
+.global-run-finished-name {
+    flex: none;
+    display: flex;
+    width: 260px;
+    font-weight: 600;
+}
+
+.global-run-finished-link {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    max-width: 100%;
+    color: var(--primary);
+}
+
+.global-run-finished-link-text {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.global-run-finished-link ::deep i {
+    flex: none;
+    font-size: 11px;
+}
+
+.global-run-finished-count {
+    min-width: 160px;
+    color: var(--global-ink-secondary);
+}
+
+.global-run-finished-result {
+    margin-left: auto;
+    color: var(--global-ink-secondary);
+}
+
+.global-run-failure-list {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-xs);
+    margin: 0;
+    padding-left: var(--space-md);
+}
+
+.global-run-failure-name {
+    margin-right: var(--space-xs);
+    font-weight: 600;
+}
+
+.global-run-failure-reason {
+    color: var(--global-ink-secondary);
+}

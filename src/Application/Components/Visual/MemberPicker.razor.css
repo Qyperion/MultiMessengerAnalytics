@@ -1,0 +1,11 @@
+.member-picker {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin-bottom: 16px;
+}
+
+.member-picker__label {
+    font-weight: 600;
+    white-space: nowrap;
+}

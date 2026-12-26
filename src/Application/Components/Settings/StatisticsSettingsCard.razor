@@ -1,0 +1,223 @@
+@using MultiMessengerAnalytics.ConversationProvider
+@inherits StatisticsSettingsCardComponent
+
+<Card Bordered Class="settings-card">
+    <ChildContent>
+        <Row Gutter="24">
+            <Col Span="8">
+                <Title Level="5">Conversations</Title>
+                <Space Direction="@SpaceDirection.Vertical" Style="width: 100%">
+                    <SpaceItem>
+                        <StatisticsSettingInput Label="Session pause that ends a conversation"
+                                                Unit="min"
+                                                Tooltip="A silence of at least this many minutes ends the current session; the next message starts a new one. Drives Conversations → Sessions and everything computed per session."
+                                                Max="@StatisticsSettings.MaxSessionPauseMinutes"
+                                                Value="@AppState.StatisticsSettings.SessionPauseMinutes"
+                                                ValueChanged="@(v => OnStatisticsSettingChanged(s => s with { SessionPauseMinutes = v }))" />
+                    </SpaceItem>
+                    <SpaceItem>
+                        <StatisticsSettingInput Label="Silence before re-initiating contact"
+                                                Unit="h"
+                                                Tooltip="After this much silence, whoever writes next counts as re-initiating the contact. Drives Conversations → Initiative."
+                                                Max="@StatisticsSettings.MaxInitiativeGapHours"
+                                                Value="@AppState.StatisticsSettings.InitiativeGapHours"
+                                                ValueChanged="@(v => OnStatisticsSettingChanged(s => s with { InitiativeGapHours = v }))" />
+                    </SpaceItem>
+                    <SpaceItem>
+                        <StatisticsSettingInput Label="Monologue min length"
+                                                Unit="messages"
+                                                Tooltip="Minimum consecutive messages from one author, with no reply in between, to count as a monologue (Conversations → Monologues)."
+                                                Max="@StatisticsSettings.MaxMonologueMinLength"
+                                                Value="@AppState.StatisticsSettings.MonologueMinLength"
+                                                ValueChanged="@(v => OnStatisticsSettingChanged(s => s with { MonologueMinLength = v }))" />
+                    </SpaceItem>
+                </Space>
+            </Col>
+            <Col Span="8">
+                <Title Level="5">Message length</Title>
+                <Space Direction="@SpaceDirection.Vertical" Style="width: 100%">
+                    <SpaceItem>
+                        <StatisticsSettingInput Label="Micro message: shorter than"
+                                                Unit="chars"
+                                                Tooltip="Messages shorter than this many characters count as micro messages in the Overview length stats."
+                                                Max="@StatisticsSettings.MaxMicroMessageMaxLength"
+                                                Value="@AppState.StatisticsSettings.MicroMessageMaxLength"
+                                                ValueChanged="@(v => OnStatisticsSettingChanged(s => s with { MicroMessageMaxLength = v }))" />
+                    </SpaceItem>
+                    <SpaceItem>
+                        <StatisticsSettingInput Label="Long message min length"
+                                                Unit="chars"
+                                                Tooltip="Messages of at least this many characters count as long messages in the Overview length stats."
+                                                Max="@StatisticsSettings.MaxLongMessageMinLength"
+                                                Value="@AppState.StatisticsSettings.LongMessageMinLength"
+                                                ValueChanged="@(v => OnStatisticsSettingChanged(s => s with { LongMessageMinLength = v }))" />
+                    </SpaceItem>
+                </Space>
+            </Col>
+            @if (ShowsRapidFireSettings)
+            {
+                <AntDesign.Col Span="8">
+                    <Title Level="5">Rapid-fire messaging</Title>
+                    <Space Direction="@SpaceDirection.Vertical" Style="width: 100%">
+                        <SpaceItem>
+                            <StatisticsSettingInput Label="Max gap inside a burst"
+                                                    Unit="sec"
+                                                    Tooltip="Consecutive messages from the same author with pauses up to this many seconds chain into one burst (Text → Writing analysis → Rapid-fire messaging)."
+                                                    Max="@StatisticsSettings.MaxRapidFireMaxGapSeconds"
+                                                    Value="@AppState.StatisticsSettings.RapidFireMaxGapSeconds"
+                                                    ValueChanged="@(v => OnStatisticsSettingChanged(s => s with { RapidFireMaxGapSeconds = v }))" />
+                        </SpaceItem>
+                        <SpaceItem>
+                            <StatisticsSettingInput Label="Min burst size"
+                                                    Unit="messages"
+                                                    Tooltip="A chain qualifies as rapid-fire only when it has at least this many messages."
+                                                    Min="@StatisticsConstants.RapidFire.MinBurstSize"
+                                                    Max="@StatisticsSettings.MaxRapidFireMinBurstSize"
+                                                    Value="@AppState.StatisticsSettings.RapidFireMinBurstSize"
+                                                    ValueChanged="@(v => OnStatisticsSettingChanged(s => s with { RapidFireMinBurstSize = v }))" />
+                        </SpaceItem>
+                        <SpaceItem>
+                            <StatisticsSettingInput Label="Max median words per message"
+                                                    Unit="words"
+                                                    Tooltip="A chain qualifies as rapid-fire only when its median message is at most this many words long — longer messages mean the author writes full thoughts, not fragments."
+                                                    Max="@StatisticsSettings.MaxRapidFireMaxMedianWords"
+                                                    Value="@AppState.StatisticsSettings.RapidFireMaxMedianWords"
+                                                    ValueChanged="@(v => OnStatisticsSettingChanged(s => s with { RapidFireMaxMedianWords = v }))" />
+                        </SpaceItem>
+                    </Space>
+                </AntDesign.Col>
+            }
+        </Row>
+        <br />
+        <Row Gutter="24">
+            <Col Span="8">
+                <Title Level="5">Group presentation</Title>
+                <Space Direction="@SpaceDirection.Vertical" Style="width: 100%">
+                    <SpaceItem>
+                        <StatisticsSettingInput Label="Top members shown individually"
+                                                Unit="members"
+                                                Tooltip="@($"Group charts and tables keep this many members distinct before folding the rest into “Others” {RangeHint(StatisticsSettings.MinGroupTopMembers, StatisticsSettings.MaxGroupTopMembers)}. Presentation only — changing it re-renders open statistics without recomputing them.")"
+                                                Min="@StatisticsSettings.MinGroupTopMembers"
+                                                Max="@StatisticsSettings.MaxGroupTopMembers"
+                                                Value="@AppState.StatisticsSettings.GroupTopMembers"
+                                                ValueChanged="@(v => SaveSettingWithoutRecompute(s => s with { GroupTopMembers = v }))" />
+                    </SpaceItem>
+                </Space>
+                <div class="settings-subgroup">
+                    <Title Level="5">Global statistics</Title>
+                    <Space Direction="@SpaceDirection.Vertical" Style="width: 100%">
+                        <SpaceItem>
+                            <StatisticsSettingInput Label="Top chats shown individually"
+                                                    Unit="chats"
+                                                    Tooltip="@($"Global charts and tables keep this many busiest chats distinct before folding the rest into “Others” {RangeHint(StatisticsSettings.MinGlobalTopChats, StatisticsSettings.MaxGlobalTopChats)}. Presentation only — changing it re-renders open Global statistics without recomputing them.")"
+                                                    Min="@StatisticsSettings.MinGlobalTopChats"
+                                                    Max="@StatisticsSettings.MaxGlobalTopChats"
+                                                    Value="@AppState.StatisticsSettings.GlobalTopChats"
+                                                    ValueChanged="@(v => SaveSettingWithoutRecompute(s => s with { GlobalTopChats = v }))" />
+                        </SpaceItem>
+                        <SpaceItem>
+                            <StatisticsSettingInput Label="Ranking floor"
+                                                    Unit="messages"
+                                                    Tooltip="@($"Chats with fewer messages are hidden from the chat table and left out of the rankings, chat of the year and signals, but still count in the “All” totals {RangeHint(StatisticsSettings.MinGlobalMinMessagesPerChat, StatisticsSettings.MaxGlobalMinMessagesPerChat)}. Re-ranks open Global statistics without recomputing them.")"
+                                                    Min="@StatisticsSettings.MinGlobalMinMessagesPerChat"
+                                                    Max="@StatisticsSettings.MaxGlobalMinMessagesPerChat"
+                                                    Value="@AppState.StatisticsSettings.GlobalMinMessagesPerChat"
+                                                    ValueChanged="@(v => SaveSettingWithoutRecompute(s => s with { GlobalMinMessagesPerChat = v }))" />
+                        </SpaceItem>
+                        <SpaceItem>
+                            <StatisticsSettingInput Label="League floor"
+                                                    Unit="messages"
+                                                    Tooltip="@($"Chats under this many messages are left out of the leagues on Relationships; every other section still shows them {RangeHint(StatisticsSettings.MinGlobalMinMessagesPerLeague, StatisticsSettings.MaxGlobalMinMessagesPerLeague)}. Re-ranks open Global statistics without recomputing them.")"
+                                                    Min="@StatisticsSettings.MinGlobalMinMessagesPerLeague"
+                                                    Max="@StatisticsSettings.MaxGlobalMinMessagesPerLeague"
+                                                    Value="@AppState.StatisticsSettings.GlobalMinMessagesPerLeague"
+                                                    ValueChanged="@(v => SaveSettingWithoutRecompute(s => s with { GlobalMinMessagesPerLeague = v }))" />
+                        </SpaceItem>
+                        @if (OffersBots)
+                        {
+                            <SpaceItem>
+                                <div class="settings-switch">
+                                    <SettingRow Icon="@Fas.Robot" Title="Exclude bots from Global statistics by default" ControlAfterTitle>
+                                        <TitleTag>
+                                            <HelpHint Text="When on, bot chats start unchecked in Global statistics — manage chats. Changing this re-defaults only the chats not picked by hand." />
+                                        </TitleTag>
+                                        <Control>
+                                            <PreferenceSwitch Value="@AppState.StatisticsSettings.GlobalExcludeBots"
+                                                              ValueChanged="@(v => SaveSettingWithoutRecompute(s => s with { GlobalExcludeBots = v }))" />
+                                        </Control>
+                                    </SettingRow>
+                                </div>
+                            </SpaceItem>
+                        }
+                    </Space>
+                </div>
+            </Col>
+            @if (OffersChannels)
+            {
+                <AntDesign.Col Span="8">
+                    <Title Level="5">Channels</Title>
+                    <Space Direction="@SpaceDirection.Vertical" Style="width: 100%">
+                        <SpaceItem>
+                            <StatisticsSettingInput Label="Top posts per ranking"
+                                                    Unit="posts"
+                                                    Tooltip="@TopPostsHint"
+                                                    Max="@StatisticsSettings.MaxTopPostsCount"
+                                                    Value="@AppState.StatisticsSettings.TopPostsCount"
+                                                    ValueChanged="@(v => OnStatisticsSettingChanged(s => s with { TopPostsCount = v }))" />
+                        </SpaceItem>
+                        @if (ShowsPostCounterSettings)
+                        {
+                            <SpaceItem>
+                                <StatisticsSettingInput Label="Recent-posts window for reach rate"
+                                                        Unit="posts"
+                                                        Tooltip="Reach rate (recent) is the average views of this many latest posts ÷ today's subscribers. Recent posts were shown to about today's audience, so it tells how far the channel reaches now."
+                                                        Max="@StatisticsSettings.MaxErrWindowPosts"
+                                                        Value="@AppState.StatisticsSettings.ErrWindowPosts"
+                                                        ValueChanged="@(v => OnStatisticsSettingChanged(s => s with { ErrWindowPosts = v }))" />
+                            </SpaceItem>
+                            <SpaceItem>
+                                <StatisticsSettingInput Label="Min views for rate metrics"
+                                                        Unit="views"
+                                                        Tooltip="A channel post needs at least this many views before it counts toward rate metrics (engagement rate and its breakdown, virality), so near-zero-view posts cannot produce noise."
+                                                        Max="@StatisticsSettings.MaxMinViewsForRateMetrics"
+                                                        Value="@AppState.StatisticsSettings.MinViewsForRateMetrics"
+                                                        ValueChanged="@(v => OnStatisticsSettingChanged(s => s with { MinViewsForRateMetrics = v }))" />
+                            </SpaceItem>
+                            <SpaceItem>
+                                <StatisticsSettingInput Label="Counter-refresh window"
+                                                        Unit="days"
+                                                        Tooltip="On every channel load, posts newer than this many days get their views, forwards and comments re-fetched; older posts keep the counts of their last refresh. Applies to the next load — open statistics are not recomputed."
+                                                        Max="@StatisticsSettings.MaxCounterRefreshWindowDays"
+                                                        Value="@AppState.StatisticsSettings.CounterRefreshWindowDays"
+                                                        ValueChanged="@(v => SaveSettingWithoutRecompute(s => s with { CounterRefreshWindowDays = v }))" />
+                            </SpaceItem>
+                            <SpaceItem>
+                                <StatisticsSettingInput Label="Max posts refreshed per load"
+                                                        Unit="posts"
+                                                        Tooltip="@($"Ceiling on how many recent posts (newest first, {ProviderLimits.MessageCountersBatchSize} per API call) have their counters re-fetched on each channel load {RangeHint(1, StatisticsSettings.MaxCounterRefreshPosts)}; the messenger refuses more within a minute. Applies to the next load — open statistics are not recomputed.")"
+                                                        Max="@StatisticsSettings.MaxCounterRefreshPosts"
+                                                        Value="@AppState.StatisticsSettings.EffectiveCounterRefreshMaxPosts"
+                                                        ValueChanged="@(v => SaveSettingWithoutRecompute(s => s with { CounterRefreshMaxPosts = v }))" />
+                            </SpaceItem>
+                        }
+                    </Space>
+                </AntDesign.Col>
+            }
+            <Col Span="8">
+                <Title Level="5">Words</Title>
+                <div class="settings-switch">
+                    <HideCommonWordsRow Changed="@CommonWordsChanged" />
+                </div>
+            </Col>
+        </Row>
+        <br />
+        <Popconfirm Title="@ResetConfirmation"
+                    OkText="Reset"
+                    CancelText="Cancel"
+                    OnConfirm="ResetStatisticsSettings">
+            <Button>
+                <TextWithIcon Text="Reset statistics settings" Icon="@Fas.Undo" />
+            </Button>
+        </Popconfirm>
+    </ChildContent>
+</Card>

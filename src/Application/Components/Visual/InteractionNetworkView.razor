@@ -1,0 +1,53 @@
+@inherits InteractionNetworkViewComponent
+
+<Card Title="@Title">
+    <Extra>
+        @if (Network is { } network)
+        {
+            <div class="card-controls">
+                @if (network.CanLimitMembers)
+                {
+                    <RadioGroup TValue="InteractionNetworkScope" Value="@Scope" ValueChanged="@ScopeChanged" ButtonStyle="@RadioButtonStyle.Solid">
+                        <Radio RadioButton Value="@InteractionNetworkScope.TopMembers">@TopMembersLabel</Radio>
+                        <Radio RadioButton Value="@InteractionNetworkScope.AllMembers">All members</Radio>
+                    </RadioGroup>
+                }
+                <RadioGroup @bind-Value="Look" ButtonStyle="@RadioButtonStyle.Solid">
+                    <Radio RadioButton Value="@InteractionNetworkLook.Chord">Chord</Radio>
+                    <Radio RadioButton Value="@InteractionNetworkLook.Graph">Graph</Radio>
+                </RadioGroup>
+            </div>
+        }
+    </Extra>
+    <ChildContent>
+        @if (Network is not { } network)
+        {
+            <Empty Description="@EmptyText" />
+        }
+        else if (Look == InteractionNetworkLook.Chord)
+        {
+            <InteractionChord @key="Scope"
+                              Network="@network"
+                              UserNames="@UserNames"
+                              UserColors="@UserColors"
+                              CountText="@CountText"
+                              Undirected="@Undirected"
+                              OutgoingVerb="@OutgoingVerb" />
+            @if (network.Edges.Count >= InteractionChordComponent.MinRibbons)
+            {
+                <div class="stat-note">@ChordReading(network.LeavesMembersOut)</div>
+            }
+        }
+        else
+        {
+            <InteractionGraph @key="Scope"
+                              Network="@network"
+                              NodeWeights="@NodeWeights"
+                              UserNames="@UserNames"
+                              UserColors="@UserColors"
+                              CountText="@CountText"
+                              Undirected="@Undirected" />
+            <div class="stat-note">@GraphReading</div>
+        }
+    </ChildContent>
+</Card>

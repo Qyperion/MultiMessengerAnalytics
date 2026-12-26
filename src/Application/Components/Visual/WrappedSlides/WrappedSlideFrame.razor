@@ -1,0 +1,61 @@
+@inherits WrappedSlideFrameComponent
+
+<div class="wrapped-frame wrapped-frame--@(Layout.ToString().ToLowerInvariant())">
+    <div class="wrapped-frame__text">
+        <div class="wrapped-frame__eyebrow wr-rise">@Slide.Eyebrow</div>
+        @if (Hero is not null)
+        {
+            <div class="wrapped-frame__hero wr-rise" style="@WrappedCss.Order(1)">@Hero</div>
+        }
+        <div class="wrapped-frame__headline wrapped-frame__headline--@(HeadlineSize.ToString().ToLowerInvariant()) wr-rise" style="@OrderStyle(1)">
+            @if (Badge is not null)
+            {
+                <div class="wrapped-frame__badge">@Badge</div>
+            }
+            @if (CountUpValue is { } countUp)
+            {
+                <div class="wrapped-hero" data-wr-count="@countUp">@Slide.Headline.ToString()</div>
+            }
+            else
+            {
+                <WrappedTextLine Text="@Slide.Headline" />
+            }
+        </div>
+        @if (Slide.Lead is { } lead)
+        {
+            <div class="wrapped-frame__lead wr-rise" style="@OrderStyle(2)"><WrappedTextLine Text="@lead" /></div>
+        }
+        @if (Slide.Chips.Count > 0)
+        {
+            <div class="wrapped-frame__chips wr-rise" style="@OrderStyle(3)">
+                @foreach (var chip in Slide.Chips)
+                {
+                    <div class="wrapped-frame__chip"><WrappedTextLine Text="@chip" /></div>
+                }
+            </div>
+        }
+        @if (Extra is not null)
+        {
+            <div class="wrapped-frame__extra wr-rise" style="@OrderStyle(3)">@Extra</div>
+        }
+    </div>
+
+    @if (ChildContent is not null)
+    {
+        <div class="wrapped-frame__visual @(FitsVisual ? "wrapped-frame__visual--fitted" : null) wr-rise" style="@OrderStyle(2)">@ChildContent</div>
+    }
+
+    @if (OnRead.HasDelegate || Details is not null)
+    {
+        <div class="wrapped-frame__links">
+            @if (OnRead.HasDelegate)
+            {
+                <button type="button" class="wrapped-frame__link" @onclick="OnRead">@ReadLabel →</button>
+            }
+            @if (Details is { } details)
+            {
+                <a class="wrapped-frame__link" href="@details.Href">Details → <u>@details.Label</u></a>
+            }
+        </div>
+    }
+</div>

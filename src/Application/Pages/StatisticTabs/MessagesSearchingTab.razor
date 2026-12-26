@@ -1,0 +1,61 @@
+@using MultiMessengerAnalytics.Application.Components.Visual.MessagesSearching;
+@using MultiMessengerAnalytics.Application.Extensions;
+@using MultiMessengerAnalytics.Application.Models.MessagesSearching;
+
+@inherits MessagesSearchingTabComponent
+
+<MessageSearchTabs @ref="SearchTabs"
+                   Search="@Search"
+                   Messages="@Statistics.Messages"
+                   Configuration="@Statistics.Configuration"
+                   ToView="@ToView"
+                   ContextSource="@ContextSource"
+                   Authors="@SearchAuthors">
+    <TextResultsHeader>
+        @if (Search.TextResults.Total > 0)
+        {
+            <SearchTrendCard Matches="@TrendMatchesOf(Search.TextResults.Hits)"
+                             Searched="@Search.TextResults.Days"
+                             Covered="@CoveredDays"
+                             Members="@TrendMembers"
+                             IsGroup="@IsGroup"
+                             TopK="@TopK"
+                             ColorMap="@GetUserColorMap()"
+                             OnMonthClicked="@OnTrendMonthClicked" />
+            <br />
+        }
+    </TextResultsHeader>
+    <MorePanes>
+        @if (ShowsCallSearch)
+        {
+            <TabPane Key="Calls">
+                <TabTemplate>
+                    <TextWithIcon Text="Calls" Icon="@Fas.Phone" />
+                </TabTemplate>
+                <ChildContent>
+                    <CallSearchForm SearchOptions="@CallSearchOptions"
+                                    Authors="@SearchAuthors"
+                                    OnFinish="@OnFinishCallMessagesSearch"
+                                    OnReset="@ResetCallSearch"
+                                    Noun="@SearchNoun.Call"
+                                    KnownData="@Statistics.Configuration.KnownData"
+                                    CallTypes="@Statistics.CallTypes" />
+
+                    <SearchOutcome Results="@CallResults" Noun="@SearchNoun.Call">
+                        <MessagesTable Kind="MessagesTableKind.Call"
+                                       KnownData="@Statistics.Configuration.KnownData"
+                                       Messages="@CallResults.Page"
+                                       Total="@CallResults.Total"
+                                       PageIndex="@CallResults.PageIndex"
+                                       PageSize="@MessagesPageSize"
+                                       ItemNoun="@SearchNoun.Call.Singular"
+                                       CallTypes="@Statistics.CallTypes"
+                                       OnQueryChange="@CallResults.Apply"
+                                       OnShowContext="@ShowCallContext"
+                                       ContextMessage="@Search.ContextPanel.MessageIn(CallResults)" />
+                    </SearchOutcome>
+                </ChildContent>
+            </TabPane>
+        }
+    </MorePanes>
+</MessageSearchTabs>

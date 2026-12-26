@@ -1,0 +1,103 @@
+@using MultiMessengerAnalytics.Application.Utilities
+@using MultiMessengerAnalytics.Application.Charting
+@inherits ChannelContentTabComponent
+
+<MissingDataNote Text="@PostCountersNote" />
+
+<MediaCompositionCard Media="@Media" Title="Media mix" DonutHeight="@ChartHeights.Pie" EmptyText="@("No media in this channel's posts.")" />
+
+<br />
+
+<Row Gutter="16">
+    <AntDesign.Col Span="8">
+        <Card>
+            <TitleTemplate>Top words (≥@StatisticsConstants.Words.DefaultMinWordLength letters)<HelpHint Text="@SignatureHint" /></TitleTemplate>
+            <ChildContent>
+                @if (TopWords.Count > 0)
+                {
+                    <Table TItem="WordElement" DataSource="@TopWords" PageSize="@TopWords.Count" HidePagination="true"
+                           Bordered="true" Size="@TableSize.Small" RowKey="row => row.Word">
+                        <PropertyColumn Title="Word" Property="@(row => row.Word)" />
+                        <Column Title="Count" TData="int" Align="ColumnAlign.Right" Width="@StatisticsDisplayConstants.Tables.CountColumnWidth">@NumberFormat.Integer(context.Count)</Column>
+                    </Table>
+                }
+                else
+                {
+                    <Empty Description="@("No words in this channel's posts.")" />
+                }
+            </ChildContent>
+        </Card>
+    </AntDesign.Col>
+    <AntDesign.Col Span="8">
+        <Card Title="Top emoji">
+            @if (TopEmojis.Count > 0)
+            {
+                <Table TItem="EmojiElement" DataSource="@TopEmojis" PageSize="@TopEmojis.Count" HidePagination="true"
+                       Bordered="true" Size="@TableSize.Small" RowKey="row => row.Emoji">
+                    <PropertyColumn Title="Emoji" Property="@(row => row.Emoji)"><span class="table-emoji">@context.Emoji</span></PropertyColumn>
+                    <Column Title="Count" TData="int" Align="ColumnAlign.Right" Width="@StatisticsDisplayConstants.Tables.CountColumnWidth">@NumberFormat.Integer(context.Count)</Column>
+                </Table>
+            }
+            else
+            {
+                <Empty Description="@("No emoji in this channel's posts.")" />
+            }
+        </Card>
+    </AntDesign.Col>
+    <AntDesign.Col Span="8">
+        <Card Title="Top hashtags">
+            @if (TopHashtags.Count > 0)
+            {
+                <Table TItem="HashtagElement" DataSource="@TopHashtags" PageSize="@TopHashtags.Count" HidePagination="true"
+                       Bordered="true" Size="@TableSize.Small" RowKey="row => row.Hashtag">
+                    <Column Title="Hashtag" TData="string">#@context.Hashtag</Column>
+                    <Column Title="Count" TData="int" Align="ColumnAlign.Right" Width="@StatisticsDisplayConstants.Tables.CountColumnWidth">@NumberFormat.Integer(context.Count)</Column>
+                </Table>
+            }
+            else
+            {
+                <Empty Description="@("No hashtags in this channel's posts.")" />
+            }
+        </Card>
+    </AntDesign.Col>
+</Row>
+
+<br />
+
+<Card Title="Content type vs performance">
+    <div class="stat-note">
+        How each kind of post performs. A post counts under the first type that fits, by a fixed priority:
+        @CompositionPriorityText.
+        @if (HasPostCounters)
+        {
+            <text>Average views is over posts of that type that report views; an em dash means none did.</text>
+        }
+    </div>
+    <Table TItem="CategoryPerformance" DataSource="@Categories" PageSize="@Categories.Count" HidePagination="true"
+           Bordered="true" Size="@TableSize.Small" RowKey="row => row.Category">
+        <Column Title="Type" TData="string"><Tag>@CompositionCategoryLabels.ForChannels[context.Category]</Tag></Column>
+        <Column Title="Posts" TData="int" Align="ColumnAlign.Right">@NumberFormat.Integer(context.PostCount)</Column>
+        @if (HasPostCounters)
+        {
+            <Column Title="Average views" TData="string" Align="ColumnAlign.Right">@CompactInColumn(context.MeanViews)</Column>
+        }
+        <Column TData="string" Align="ColumnAlign.Right">
+            <TitleTemplate>@AverageEngagementTitle<HelpHint Text="@AverageEngagementHint" /></TitleTemplate>
+            <ChildContent>@(context.MeanEngagement is { } engagement ? NumberFormat.Average(engagement) : Placeholder.Missing)</ChildContent>
+        </Column>
+    </Table>
+</Card>
+
+<br />
+
+<Card Title="Links by host">
+    @if (Links.Count > 0)
+    {
+        <TreemapChart Tiles="@HostTiles" />
+        <LinkHostsTable Hosts="@Links" />
+    }
+    else
+    {
+        <Empty Description="@NoLinksText" />
+    }
+</Card>

@@ -1,0 +1,48 @@
+.member-matrix-scroll {
+    overflow-x: auto;
+    scrollbar-width: thin;
+    scrollbar-color: var(--scrollbar-thumb) transparent;
+}
+
+.member-matrix {
+    border-collapse: collapse;
+    font-size: 13px;
+}
+
+.member-matrix th,
+.member-matrix td {
+    border: 1px solid var(--border-split);
+    padding: 4px 10px;
+    text-align: right;
+    white-space: nowrap;
+}
+
+.member-matrix thead th,
+.member-matrix tbody th {
+    background: var(--surface-subtle);
+    color: var(--text-heading);
+    font-size: 14px;
+    font-weight: 500;
+    text-align: left;
+}
+
+.member-matrix .row-total {
+    font-weight: 600;
+}
+
+/* An inset overlay tints on top of the inline heat shading instead of being overridden by its background. */
+.member-matrix tbody tr:hover td,
+.member-matrix tbody tr:hover th,
+.member-matrix td.col-hover,
+.member-matrix th.col-hover {
+    box-shadow: inset 0 0 0 9999px color-mix(in srgb, var(--primary) 10%, transparent);
+}
+
+/* The member-search highlight deliberately wins where it overlaps hover: higher alpha, later in the cascade. */
+.member-matrix tbody tr.member-highlight-row td,
+.member-matrix tbody tr.member-highlight-row th,
+.member-matrix td.member-highlight-col,
+.member-matrix th.member-highlight-col {
+    box-shadow: inset 0 0 0 9999px color-mix(in srgb, var(--primary) 20%, transparent);
+    font-weight: 600;
+}

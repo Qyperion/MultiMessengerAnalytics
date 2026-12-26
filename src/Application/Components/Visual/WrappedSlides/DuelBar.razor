@@ -1,0 +1,30 @@
+@inherits DuelBarComponent
+
+<div class="wrapped-duel">
+    @for (int index = 0; index < Rows.Count; index++)
+    {
+        var row = Rows[index];
+        <div class="wrapped-duel__row wr-rise" style="@WrappedCss.RowOrder(index)">
+            @if (row.Question.Length > 0)
+            {
+                <div class="wrapped-duel__question">@row.Question</div>
+            }
+            @if (Mode == WrappedDuelMode.Split)
+            {
+                <SplitBar Left="@row.Left" Right="@row.Right" Compact="true" />
+            }
+            else
+            {
+                var (leftWidth, rightWidth) = Widths(row.Left.Value, row.Right.Value);
+                <div class="wrapped-duel__lane">
+                    <span class="wrapped-duel__name" style="@NameStyle(row.Left)">@row.Left.Caption</span>
+                    <div class="wrapped-duel__bar wr-grow-x" style="@BarStyle(row.Left, leftWidth)">@row.Left.Text</div>
+                </div>
+                <div class="wrapped-duel__lane">
+                    <span class="wrapped-duel__name" style="@NameStyle(row.Right)">@row.Right.Caption</span>
+                    <div class="wrapped-duel__bar wr-grow-x" style="@BarStyle(row.Right, rightWidth)">@row.Right.Text</div>
+                </div>
+            }
+        </div>
+    }
+</div>

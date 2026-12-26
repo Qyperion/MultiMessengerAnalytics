@@ -1,0 +1,22 @@
+@inherits MessageContextDrawerComponent
+
+<Drawer Visible="@(Target is not null)"
+        Closable="true"
+        Mask="false"
+        Width="@Width"
+        WrapClassName="message-context-drawer"
+        Title="@(Target?.Title ?? string.Empty)"
+        OnClose="@OnClose">
+    @if (Target is { } target)
+    {
+        @if (HasNavigation)
+        {
+            <div class="ctx-navigation">
+                <span class="ctx-navigation__position">@MatchText</span>
+                <Button Size="@ButtonSize.Small" Disabled="@(MatchNumber <= 1)" OnClick="@OnPrevious">‹ Previous</Button>
+                <Button Size="@ButtonSize.Small" Disabled="@(MatchNumber >= MatchCount)" OnClick="@OnNext">Next ›</Button>
+            </div>
+        }
+        <MessageContext Source="@Source" Target="@target" />
+    }
+</Drawer>

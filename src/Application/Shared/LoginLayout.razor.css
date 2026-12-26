@@ -1,0 +1,195 @@
+/* Both columns hang from the line where the description would sit centered between the top and the footer, so
+   the card keeps its top edge from step to step. A card taller than the room below rises just enough to end above
+   the footer, and only one taller than the whole screen grows the page. */
+.login-landing {
+    --about-height: 394px;
+    --footer-height: 93px;
+    --landing-top: max(48px, calc((100vh - var(--footer-height) - var(--about-height)) / 2));
+    flex: 1 0 auto;
+    min-height: calc(100vh - var(--footer-height));
+    display: flex;
+    justify-content: center;
+    gap: 96px;
+    padding: 0 64px;
+}
+
+.login-landing__about {
+    flex: 0 1 640px;
+    align-self: flex-start;
+    margin: var(--landing-top) 0 48px;
+}
+
+/* Stretched to the landing's height: the space above the card takes what the card leaves, up to the landing top. */
+.login-landing__card-column {
+    flex: 0 0 560px;
+    display: flex;
+    flex-direction: column;
+}
+
+.login-landing__card-column::before {
+    content: "";
+    flex: 1 0 48px;
+    max-height: var(--landing-top);
+}
+
+/* Places have steps of different length. Where the card has to rise, it rises for all of them as for the tallest, so
+   the switch between them stays under the pointer. */
+.login-landing__card-column:has(.export-places)::before {
+    --tallest-card-height: 805px;
+    max-height: min(var(--landing-top), max(48px, calc(100vh - var(--footer-height) - 48px - var(--tallest-card-height))));
+}
+
+.login-landing__card-column::after {
+    content: "";
+    flex: none;
+    height: 48px;
+}
+
+.login-landing__brand {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+}
+
+.login-landing__logo {
+    height: 56px;
+}
+
+.login-landing__name {
+    margin: 0;
+    font-size: 34px;
+    font-weight: 600;
+}
+
+.login-landing__tagline {
+    margin: 18px 0 28px;
+    font-size: 20px;
+    line-height: 1.5;
+    color: var(--text-informative);
+}
+
+.login-landing__features {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 18px 28px;
+}
+
+.login-feature {
+    display: flex;
+    gap: 12px;
+}
+
+.login-feature__icon {
+    flex: none;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 36px;
+    height: 36px;
+    border-radius: 8px;
+    background: var(--primary-bg);
+    color: var(--primary);
+    font-size: 16px;
+}
+
+.login-feature__title {
+    margin-bottom: 2px;
+    font-size: 15px;
+    font-weight: 600;
+}
+
+.login-feature__text {
+    font-size: 13px;
+    line-height: 1.45;
+    color: var(--text-informative);
+}
+
+.login-landing__badges {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin-top: 30px;
+}
+
+.login-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 3px 12px;
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    background: #fff;
+    font-size: 13px;
+    color: var(--text-informative);
+}
+
+.login-landing ::deep .login-card.ant-card {
+    flex: none;
+    border-radius: var(--radius-card);
+    box-shadow: 0 6px 24px rgba(0, 0, 0, 0.08);
+}
+
+.login-landing ::deep .login-card.ant-card > .ant-card-body {
+    padding: 32px 40px 28px;
+}
+
+.login-card__logo {
+    display: block;
+    height: 48px;
+    margin: 0 auto 8px;
+}
+
+.login-landing ::deep .login-step-title {
+    margin: 0 0 24px;
+    text-align: center;
+    font-size: 22px;
+    font-weight: 500;
+}
+
+.login-landing ::deep .sign-in-steps {
+    margin-bottom: 24px;
+}
+
+/* Each step starts at its title's width and shares the spare room evenly, so the lines between steps are equal. */
+.login-landing ::deep .sign-in-steps .ant-steps-item:not(:last-child) {
+    flex: 1 1 auto;
+}
+
+.login-landing ::deep .ant-form-item-label > label {
+    font-weight: 500;
+}
+
+.login-landing ::deep .sign-in-step-intro {
+    margin-bottom: 16px;
+}
+
+.login-landing ::deep .sign-in-field-hint {
+    margin-top: 4px;
+}
+
+/* A field without a hint line keeps the room the hint leaves above the button on the other steps; the margin
+   collapses with the field's own 7 px. */
+.login-landing ::deep .ant-form-item:not(:has(.sign-in-field-hint)) + .sign-in-submit {
+    margin-top: 19px;
+}
+
+.login-landing ::deep .sign-in-links {
+    display: flex;
+    justify-content: space-between;
+    gap: 16px;
+    margin-top: 4px;
+}
+
+.login-landing ::deep .sign-in-links__end {
+    margin-left: auto;
+}
+
+.login-landing ::deep .sign-in-links__wait {
+    color: var(--text-secondary);
+}
+
+/* AntDesign pulls the next row 24 px up over a field's message, counting on a 24 px item margin the app-wide 7 px one
+   removes; the message, or its empty row once cleared, would cover the links and buttons below. */
+.login-landing ::deep .ant-form-item-margin-offset {
+    margin-bottom: 0 !important;
+}

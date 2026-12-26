@@ -1,0 +1,109 @@
+@using MultiMessengerAnalytics.Application.Utilities
+@inherits WordsComparisonPrivateSectionComponent
+
+<section class="stat-section">
+    <h2 class="stat-section-title">Comparison between @(Noun)s</h2>
+
+    @if (WordComparisonChartItems.Count > 0)
+    {
+        <Card Title="@($"Top {TopComparisonCount} words (≥{MinWordLength} letters) — by {Noun}")">
+            <Extra>
+                <HideCommonWordsSwitch />
+            </Extra>
+            <ChildContent>
+                @if (WordComparisonBars is { } wordBars)
+                {
+                    <MirroredBarChart Bars="@wordBars"
+                                      Colors="@WordsComparisonChartOptions.Colors"
+                                      CategoryAxisTitle="Word"
+                                      ValueAxisTitle="Count" />
+                }
+                else
+                {
+                    <ApexChart TItem="UserComparisonChartItem" Height="@ComparisonChartHeight" Options="WordsComparisonChartOptions">
+                        @foreach (var grouping in WordComparisonChartItems.GroupBy(x => x.UserName))
+                        {
+                            <ApexPointSeries TItem="UserComparisonChartItem"
+                                             Name="@grouping.Key"
+                                             Items="@grouping.ToList()"
+                                             SeriesType="SeriesType.Bar"
+                                             XValue="@((UserComparisonChartItem item) => item.Category)"
+                                             YValue="@((UserComparisonChartItem item) => item.Count)"
+                                             ShowDataLabels="false" />
+                        }
+                    </ApexChart>
+                }
+            </ChildContent>
+        </Card>
+
+        <br />
+    }
+
+    @if (EmojiComparisonChartItems.Count > 0)
+    {
+        <Card Title="@($"Top {TopComparisonCount} emoji — by {Noun}")">
+            @if (EmojiComparisonBars is { } emojiBars)
+            {
+                <MirroredBarChart Bars="@emojiBars"
+                                  Colors="@EmojisComparisonChartOptions.Colors"
+                                  CategoryAxisTitle="Emoji"
+                                  ValueAxisTitle="Count"
+                                  EmojiCategories="true" />
+            }
+            else
+            {
+                <ApexChart TItem="UserComparisonChartItem" Height="@EmojiComparisonChartHeight" Options="EmojisComparisonChartOptions">
+                    @foreach (var grouping in EmojiComparisonChartItems.GroupBy(x => x.UserName))
+                    {
+                        <ApexPointSeries TItem="UserComparisonChartItem"
+                                         Name="@grouping.Key"
+                                         Items="@grouping.ToList()"
+                                         SeriesType="SeriesType.Bar"
+                                         XValue="@((UserComparisonChartItem item) => item.Category)"
+                                         YValue="@((UserComparisonChartItem item) => item.Count)"
+                                         ShowDataLabels="false" />
+                    }
+                </ApexChart>
+            }
+        </Card>
+
+        <br />
+    }
+
+    @if (ExclusiveWordsRows.Count > 0)
+    {
+        <Card Title="@($"Exclusive words (≥{MinWordLength} letters, used ≥{ExclusiveWordsMinCount}× by one {Noun}, never by others)")">
+            <Extra>
+                @if (WordComparisonChartItems.Count == 0)
+                {
+                    <HideCommonWordsSwitch />
+                }
+            </Extra>
+            <ChildContent>
+                <Table TItem="ExclusiveWordsRow" DataSource="@ExclusiveWordsRows" PageSize="@PageSize" Bordered="true" Size="@TableSize.Small">
+                    <ChildContent>
+                        @foreach (var userStats in UsersStatistics)
+                        {
+                            var userName = GroupPresentationContext.ResolveMemberName(userStats);
+                            <Column Title="@userName" TData="string">
+                                @if (context.WordsByUser.TryGetValue(userName, out var wordElement))
+                                {
+                                    @wordElement.Word
+                                }
+                            </Column>
+                            <Column Title="Uses" TData="int" Align="ColumnAlign.Right" Width="@StatisticsDisplayConstants.Tables.CountColumnWidth">
+                                @if (context.WordsByUser.TryGetValue(userName, out var countedWord))
+                                {
+                                    @NumberFormat.Integer(countedWord.Count)
+                                }
+                            </Column>
+                        }
+                    </ChildContent>
+                    <PaginationTemplate Context="pager">
+                        <TablePagination Total="@pager.Total" PageSize="@pager.PageSize" Current="@pager.PageIndex" OnChange="@pager.HandlePageChange" />
+                    </PaginationTemplate>
+                </Table>
+            </ChildContent>
+        </Card>
+    }
+</section>

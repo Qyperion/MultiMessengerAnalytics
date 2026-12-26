@@ -1,0 +1,146 @@
+@using MultiMessengerAnalytics.Application.Models.Messages
+@inherits MessageContextComponent
+
+@if (Window.IsEmpty)
+{
+    <Empty Description="@NotLoadedText" />
+}
+else
+{
+    <div class="ctx">
+        @if (Window.HasEarlier)
+        {
+            <div class="ctx-more"><button type="button" class="link-button" @onclick="ShowEarlier">@EarlierText</button></div>
+        }
+        else
+        {
+            <div class="ctx-edge">@Window.StartCaption</div>
+        }
+
+        @foreach (var day in Window.Days)
+        {
+            <div class="ctx-day-run">
+                @foreach (var item in day)
+                {
+                    var message = item.Message;
+                    @if (item.NewDay is not null)
+                    {
+                        <div class="ctx-day"><span>@DayText(item)</span></div>
+                    }
+                    else if (item.Pause is { } pause)
+                    {
+                        <div class="ctx-pause">@pause</div>
+                    }
+
+                    @if (ServiceLineOf(message) is { } serviceLine)
+                    {
+                        <div class="ctx-service" id="@(item.IsTarget ? TargetElementId : null)">@serviceLine</div>
+                        continue;
+                    }
+
+                    var color = Source.ColorOf(message.FromId);
+                    var attachment = ConversationLabels.Attachment(message, Source.KnownData);
+                    <div class="@MessageClass(item)" id="@(item.IsTarget ? TargetElementId : null)" style="--member: @color">
+                        @if (ShowsAuthorMark(item))
+                        {
+                            <span class="ctx-author">
+                                @if (AuthorInitialOf(message.FromId) is { } initial)
+                                {
+                                    @initial
+                                }
+                                else
+                                {
+                                    <FaIcon Icon="@Fas.User" />
+                                }
+                            </span>
+                        }
+                        <div class="ctx-bubble">
+                            @if (ShowsSender(item))
+                            {
+                                <div class="ctx-sender" style="color: @color">@Source.NameOf(message.FromId)</div>
+                            }
+                            @if (message.IsForwarded)
+                            {
+                                <div class="ctx-forwarded">Forwarded message</div>
+                            }
+                            @if (Window.ReplyOf(message) is { } reply)
+                            {
+                                var replyColor = reply.AuthorId is { } author ? Source.ColorOf(author) : null;
+                                <div class="ctx-reply" style="@(replyColor is null ? null : $"border-color: {replyColor}")">
+                                    @if (reply.AuthorId is { } replyAuthor && NamesSenders)
+                                    {
+                                        <div class="ctx-reply__sender" style="color: @replyColor">@Source.NameOf(replyAuthor)</div>
+                                    }
+                                    <div class="ctx-reply__excerpt">@reply.Excerpt</div>
+                                </div>
+                            }
+                            @if (attachment is not null)
+                            {
+                                @if (StickerOf(message) is { } sticker)
+                                {
+                                    <StickerPicture StickerId="@sticker.Id" Place="@sticker.Place" Alt="@message.Media.StickerAltEmoji">
+                                        <div class="ctx-attachment"><FaIcon Icon="@AttachmentIcon(message)" /> @attachment</div>
+                                    </StickerPicture>
+                                }
+                                else if (PollOf(message) is { } poll)
+                                {
+                                    <div class="ctx-poll">
+                                        <div class="ctx-poll__question">@poll.Question</div>
+                                        <div class="ctx-attachment">@PollCaptionOf(poll)</div>
+                                        <PollOptions Poll="@poll" />
+                                        @if (PollVotersOf(poll) is { } voted)
+                                        {
+                                            <div class="ctx-attachment ctx-poll__voted">@voted</div>
+                                        }
+                                    </div>
+                                }
+                                else
+                                {
+                                    <div class="ctx-attachment"><FaIcon Icon="@AttachmentIcon(message)" /> @attachment</div>
+                                }
+                            }
+                            @if (!string.IsNullOrEmpty(message.Text))
+                            {
+                                <div class="ctx-text">@foreach (var segment in SegmentsOf(item))
+                                    {
+                                        @if (segment.IsHighlighted)
+                                        {
+                                            <mark>@segment.Text</mark>
+                                        }
+                                        else
+                                        {
+                                            @segment.Text
+                                        }
+                                    }</div>
+                            }
+                            <div class="ctx-footer">
+                                @foreach (var reaction in ReactionsOf(message))
+                                {
+                                    <span class="ctx-reaction">@reaction</span>
+                                }
+                                @if (SignatureOf(message) is { } signature)
+                                {
+                                    <span class="ctx-signature">@signature</span>
+                                }
+                                @if (ViewsOf(message) is { } views)
+                                {
+                                    <span class="ctx-views"><FaIcon Icon="@Fas.Eye" /> @views</span>
+                                }
+                                <span class="ctx-time">@TimeText(message)</span>
+                            </div>
+                        </div>
+                    </div>
+                }
+            </div>
+        }
+
+        @if (Window.HasLater)
+        {
+            <div class="ctx-more"><button type="button" class="link-button" @onclick="ShowLater">@LaterText</button></div>
+        }
+        else
+        {
+            <div class="ctx-edge">@Window.EndCaption</div>
+        }
+    </div>
+}

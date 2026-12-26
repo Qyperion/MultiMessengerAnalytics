@@ -1,0 +1,31 @@
+.wrapped-tiles {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 26px;
+}
+
+.wrapped-tile {
+    min-height: 230px;
+    padding: 34px 36px;
+    border: 1px solid var(--wr-line);
+    border-radius: 22px;
+    background: var(--wr-surface);
+}
+
+.wrapped-tile__label,
+.wrapped-tile__caption {
+    font-size: 22px;
+    color: var(--wr-muted);
+}
+
+.wrapped-tile__value {
+    margin-top: 8px;
+    font-size: 76px;
+    font-weight: 800;
+    line-height: 1;
+    overflow-wrap: anywhere;
+}
+
+.wrapped-tile__caption {
+    margin-top: 14px;
+}

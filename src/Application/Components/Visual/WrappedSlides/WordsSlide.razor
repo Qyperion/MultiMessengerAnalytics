@@ -1,0 +1,26 @@
+@using MultiMessengerAnalytics.Application.Models.Wrapped
+@inherits WordsSlideComponent
+
+<WrappedSlideFrame Slide="@Slide" HeadlineSize="WrappedHeadlineSize.Compact">
+    <div class="wrapped-two-columns">
+        <WordBars Title="@WrappedPerson.OwnerLabel" Items="@WrappedBarItem.Of(Slide.Data.Owner.TopWords)" Color="@WrappedColors.Owner" />
+        <WordBars Title="@Partner.Name" Items="@WrappedBarItem.Of(Partner.TopWords)" Color="@WrappedColors.Partner" />
+    </div>
+    @if (OwnExclusive.Length > 0 || TheirExclusive.Length > 0)
+    {
+        <div class="wrapped-two-columns wrapped-words-of-two__only wr-rise" style="@WrappedCss.Order(4)">
+            <div>
+                @if (OwnExclusive.Length > 0)
+                {
+                    <text>Only you said: <b>@OwnExclusive</b></text>
+                }
+            </div>
+            <div>
+                @if (TheirExclusive.Length > 0)
+                {
+                    <text>Only @Partner.Name said: <b>@TheirExclusive</b></text>
+                }
+            </div>
+        </div>
+    }
+</WrappedSlideFrame>

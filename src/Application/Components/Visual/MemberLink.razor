@@ -1,0 +1,23 @@
+@using MultiMessengerAnalytics.Application.Utilities
+@inherits MemberLinkComponent
+
+@{
+    RenderFragment name =
+        @<text>@if (NamelessId is { } id)
+        {
+            <AntDesign.Text Type="@TextElementType.Secondary">@MemberDisplayName.NoName</AntDesign.Text>@($" · {id}")
+        }
+        else
+        {
+            @Name
+        }</text>;
+}
+
+@if (ProfileUrl is { } profileUrl)
+{
+    <a href="@profileUrl">@name</a>
+}
+else
+{
+    @name
+}

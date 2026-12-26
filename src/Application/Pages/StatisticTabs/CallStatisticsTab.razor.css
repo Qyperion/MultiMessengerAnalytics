@@ -1,0 +1,21 @@
+.calls-summary {
+    display: flex;
+    flex: 1 1 auto;
+    flex-direction: column;
+    gap: 16px;
+}
+
+.calls-summary ::deep .ant-card:last-child {
+    flex: 1 1 auto;
+}
+
+.call-types-legend {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px 24px;
+    margin-top: 12px;
+}
+
+.call-types-legend__share {
+    color: var(--text-informative);
+}

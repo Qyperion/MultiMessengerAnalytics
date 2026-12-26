@@ -1,0 +1,17 @@
+@using MultiMessengerAnalytics.Application.Utilities
+@inherits WordBarsComponent
+
+<div class="wrapped-words">
+    @if (Title is not null)
+    {
+        <h3 class="wrapped-words__title">@Title</h3>
+    }
+    @for (int index = 0; index < Items.Count; index++)
+    {
+        var item = Items[index];
+        <div class="wrapped-words__row">
+            <div class="wrapped-words__bar wr-grow-x" style="@BarStyle(item, index)">@item.Label</div>
+            <span class="wrapped-words__count">@NumberFormat.Integer(item.Count)</span>
+        </div>
+    }
+</div>

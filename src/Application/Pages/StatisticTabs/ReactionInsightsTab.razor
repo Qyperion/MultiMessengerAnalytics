@@ -1,0 +1,75 @@
+@using MultiMessengerAnalytics.Application.Utilities
+@inherits ReactionInsightsTabComponent
+
+@if (!HasReactorData)
+{
+    <Empty Description="@NoDataMessage" />
+}
+else
+{
+    @if (IsPartialCoverage)
+    {
+        <Alert Type="@AlertType.Warning"
+               ShowIcon="true"
+               Message="@CoverageMessage"
+               Class="stat-alert" />
+    }
+    else
+    {
+        <p class="stat-note">@CoverageMessage</p>
+    }
+
+    <MemberMatrix Title="Reaction matrix — who reacts to whom"
+                  Model="@ReactionMatrix"
+                  CornerLabel="Reactor \ Author"
+                  RowTotalTitle="Given"
+                  Caption="@ReactionMatrixCaption" />
+
+    <br />
+
+    <InteractionNetworkView Title="Reaction network"
+                            Edges="@ReactionEdges"
+                            NodeWeights="@MessagesCountByMemberId"
+                            UserNames="@MemberNamesById"
+                            UserColors="@GetUserColorMap()"
+                            CountText="@ReactionsText"
+                            OutgoingVerb="given"
+                            ChordReading="@ReactionChordReading"
+                            GraphReading="@ReactionNetworkReading"
+                            EmptyText="No reaction with a known reactor runs between two members." />
+
+    <br />
+
+    <Card Title="Top fans">
+        <MemberPicker Label="Member"
+                      Options="@MemberOptions"
+                      @bind-Value="SelectedMemberId"
+                      Placeholder="Type a name to see their fans…" />
+
+        <Table TItem="FanRow"
+               DataSource="@TopFans"
+               PageSize="@TopFans.Count"
+               HidePagination="true"
+               Bordered="true"
+               Size="@TableSize.Small"
+               RowKey="r => r.UserId">
+            <Column Title="Fan" TData="string"><MemberLink MemberId="@context.UserId" Name="@context.Name" /></Column>
+            <Column Title="Reactions given" TData="int" Align="ColumnAlign.Right" Width="@StatisticsDisplayConstants.Tables.CountColumnWidth">@NumberFormat.Integer(context.Count)</Column>
+        </Table>
+    </Card>
+
+    <br />
+
+    <Card Title="Reaction reciprocity">
+        <ReciprocityPairsTable Pairs="@ReactionPairs" ReciprocityHint="@HintOf(MetricKey.Reciprocity)" />
+    </Card>
+
+    <br />
+
+    <Card Title="Reactions given by member">
+        <GroupBreakdownTable EmptyText="@($"No member has an attributed reaction {InPeriodOrYet}.")" Caption="Who powers the group's reactions — ranked by attributed reactions given. Only reactions with a known reactor are counted."
+                             Breakdown="@GiversBreakdown"
+                             BarValueAxisTitle="Reactions given"
+                             BarSeriesName="Given" />
+    </Card>
+}

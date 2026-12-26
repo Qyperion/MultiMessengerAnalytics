@@ -1,0 +1,47 @@
+@inherits ConversationHeaderComponent
+
+@{
+    RenderFragment conversationAvatar =
+        @<ConversationAvatar PhotoSrc="@PhotoSrc" IsSavedMessages="@IsSavedMessages" FallbackIcon="@FallbackIcon" Pixels="@AvatarPixels" />;
+    RenderFragment ownerAvatar = @<OwnAccountAvatar Pixels="@AvatarPixels" />;
+}
+
+<div class="conversation-header">
+    <div class="heading-bar conversation-header__bar">
+        <div class="conversation-header__identity">
+            @switch (OwnerAvatar)
+            {
+                case OwnerAvatarPlace.First:
+                    <div class="conversation-header__pair">@ownerAvatar @conversationAvatar</div>
+                    break;
+                case OwnerAvatarPlace.Second:
+                    <div class="conversation-header__pair">@conversationAvatar @ownerAvatar</div>
+                    break;
+                default:
+                    <text>@conversationAvatar</text>
+                    break;
+            }
+            <div class="heading-bar__titles">
+                <Title Level="2">@TitleContent</Title>
+                @if (Facts.Count > 0 || FactsTail is not null)
+                {
+                    <div class="conversation-header__facts">
+                        @foreach (var fact in Facts)
+                        {
+                            <span class="conversation-header__fact">@fact</span>
+                        }
+                        @FactsTail
+                    </div>
+                }
+            </div>
+        </div>
+        @if (Actions is not null)
+        {
+            <div class="heading-bar__actions">@Actions</div>
+        }
+    </div>
+    @if (Below is not null)
+    {
+        <div class="conversation-header__below">@Below</div>
+    }
+</div>

@@ -1,0 +1,26 @@
+.wrapped-cover {
+    height: 100%;
+}
+
+.wrapped-cover ::deep .wrapped-frame--split {
+    grid-template-columns: minmax(0, 900px) minmax(0, 1fr);
+}
+
+.wrapped-cover__year {
+    font-size: 300px;
+    font-weight: 800;
+    line-height: 0.82;
+    letter-spacing: -0.05em;
+    background: linear-gradient(100deg, var(--wr-me) 0%, #9a8cff 50%, var(--wr-them) 100%);
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+}
+
+.wrapped-page--group .wrapped-cover__year {
+    background-image: linear-gradient(100deg, var(--wr-group) 0%, var(--wr-peak) 100%);
+}
+
+.wrapped-cover__months {
+    width: 100%;
+}

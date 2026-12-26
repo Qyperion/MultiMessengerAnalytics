@@ -1,0 +1,12 @@
+@using MultiMessengerAnalytics.Application.Extensions
+@using MultiMessengerAnalytics.Application.Utilities
+@inherits LastMessageCellComponent
+
+@if (AppState.ListDay(Date) is { } day)
+{
+    @day
+}
+else
+{
+    <span class="calculating-text">@Placeholder.Missing</span>
+}

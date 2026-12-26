@@ -1,0 +1,16 @@
+@using MultiMessengerAnalytics.Application.Charting
+@inherits TreemapChartComponent
+
+@if (Draws)
+{
+    @* Keyed by its tiles: a drawn treemap keeps the layout of the tiles it was first given. *@
+    <ApexChart @key="@Tiles" TItem="TreemapTile" Height="@ChartHeights.Half" Options="@Options">
+        <ApexPointSeries TItem="TreemapTile"
+                         Items="@Tiles"
+                         SeriesType="SeriesType.Treemap"
+                         XValue="@(tile => tile.Name)"
+                         YValue="@(tile => (decimal)tile.Value)"
+                         PointColor="@TileColor"
+                         ShowDataLabels="true" />
+    </ApexChart>
+}

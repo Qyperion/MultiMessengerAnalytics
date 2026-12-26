@@ -1,0 +1,14 @@
+.what-changed__trend {
+    display: block;
+}
+
+.what-changed__start {
+    stroke: var(--border-strong);
+    stroke-dasharray: 2 2;
+}
+
+.what-changed__line {
+    fill: none;
+    stroke: var(--primary);
+    stroke-width: 1.5;
+}

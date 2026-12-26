@@ -1,0 +1,40 @@
+@using MultiMessengerAnalytics.Application.Models.Global
+@inherits GlobalFirstRunCardComponent
+
+<div class="global-first-run">
+    <div class="global-first-run__badge">
+        <FaIcon Icon="@Fas.ChartColumn" />
+    </div>
+    <div class="global-first-run__main">
+        <div class="global-first-run__eyebrow">@GlobalStartCard.Eyebrow</div>
+        <div class="global-first-run__title">@GlobalStartCard.Title</div>
+        <div class="global-first-run__text">@GlobalStartCard.WhatGlobalStatisticsGive</div>
+        <div class="global-first-run__facts">
+            @foreach (var fact in Facts)
+            {
+                <div class="global-first-run__fact">
+                    <div class="global-first-run__fact-icon">
+                        <FaIcon Icon="@fact.Icon" />
+                    </div>
+                    <div>
+                        <div class="global-first-run__fact-title">@fact.Title</div>
+                        <div class="global-first-run__fact-text">
+                            @fact.Text
+                            @if (fact.SettingsLink is { } settingsLink)
+                            {
+                                <SettingsLink Href="@settingsLink" />
+                            }
+                        </div>
+                    </div>
+                </div>
+            }
+        </div>
+    </div>
+    <div class="global-first-run__actions">
+        <Button Type="@ButtonType.Primary" Size="@ButtonSize.Large" OnClick="@OnChoose">Choose chats</Button>
+        @if (OnNotNow.HasDelegate)
+        {
+            <Button Type="@ButtonType.Text" OnClick="@OnNotNow">Not now</Button>
+        }
+    </div>
+</div>

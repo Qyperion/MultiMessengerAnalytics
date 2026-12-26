@@ -1,0 +1,226 @@
+.global-picker {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-lg);
+    margin-top: var(--space-md);
+}
+
+.global-picker-intro > * {
+    margin-bottom: var(--space-xs);
+}
+
+/* The title keeps its own bottom margin, so the intro below sits where it did without the button. */
+.global-picker-intro > .global-picker-head {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: var(--space-lg);
+    margin-bottom: 0;
+}
+
+.global-picker-later-runs {
+    color: var(--text-muted);
+}
+
+.global-picker-intro > .global-picker-steps {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    margin: var(--space-sm) 0 6px;
+    background: #fff;
+    border-radius: var(--radius-card);
+    box-shadow: var(--shadow-card);
+}
+
+.global-picker-step {
+    display: flex;
+    gap: 14px;
+    padding: 18px 22px;
+}
+
+.global-picker-step + .global-picker-step {
+    border-left: 1px solid var(--border-split);
+}
+
+.global-picker-step-icon {
+    flex: none;
+    width: 40px;
+    height: 40px;
+    border-radius: 50%;
+    background: var(--primary-bg);
+    color: var(--primary);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 17px;
+}
+
+.global-picker-step-kicker {
+    color: var(--primary);
+    font-size: 12px;
+    font-weight: 600;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+}
+
+.global-picker-step-title {
+    color: var(--text-heading);
+    font-size: 15px;
+    font-weight: 600;
+}
+
+.global-picker-step-text {
+    margin-top: 2px;
+    color: var(--text-muted);
+    font-size: 13px;
+    line-height: 19px;
+}
+
+.global-picker-steps-note {
+    color: var(--text-secondary);
+    font-size: 13px;
+}
+
+.global-picker-sections {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-lg);
+}
+
+/* The chat list is being replaced under the tables: no picking until the rows are the new ones. */
+.global-picker-sections-busy {
+    opacity: 0.55;
+    pointer-events: none;
+}
+
+.global-picker-footer {
+    position: sticky;
+    bottom: 0;
+    /* Above the AntDesign table layers (sorters 1, fixed cells 2, sticky header 3). */
+    z-index: 11;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-lg);
+    flex-wrap: wrap;
+    min-height: var(--global-picker-footer-height);
+    padding: var(--space-md) var(--space-lg);
+    border: 1px solid transparent;
+    border-radius: var(--radius-card);
+    background: #fff;
+    box-shadow: 0 -2px 12px rgba(0, 0, 0, 0.06);
+}
+
+.global-picker-footer-facts {
+    display: flex;
+    align-items: center;
+    gap: 36px;
+    flex-wrap: wrap;
+}
+
+.global-picker-footer-actions {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+    gap: var(--space-2xs);
+}
+
+.global-picker-footer-buttons {
+    display: flex;
+    align-items: center;
+    gap: var(--space-sm);
+    flex-wrap: wrap;
+}
+
+.global-picker-footer-note {
+    color: var(--text-secondary);
+    font-size: 12px;
+}
+
+.global-picker-fact {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+}
+
+.global-picker-fact-value {
+    color: var(--text-heading);
+    font-size: 20px;
+    line-height: 26px;
+}
+
+.global-picker-fact-label {
+    color: var(--text-secondary);
+    font-size: 12px;
+}
+
+.global-picker-time {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+}
+
+.global-picker-time-icon {
+    flex: none;
+    width: 44px;
+    height: 44px;
+    border-radius: 50%;
+    background: var(--primary-bg);
+    color: var(--primary);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 19px;
+}
+
+.global-picker-time-value {
+    color: var(--text-heading);
+    font-size: 26px;
+    font-weight: 600;
+    line-height: 30px;
+}
+
+.global-picker-cover {
+    width: 320px;
+}
+
+.global-picker-cover-bar {
+    display: flex;
+    height: 8px;
+    border-radius: 4px;
+    overflow: hidden;
+    background: var(--primary-border);
+}
+
+.global-picker-cover-bar-empty {
+    background: var(--neutral-light);
+}
+
+.global-picker-cover-fill {
+    width: var(--global-picker-covered-share);
+    background: var(--global-picker-covered);
+}
+
+.global-picker-cover-legend {
+    display: flex;
+    justify-content: space-between;
+    gap: var(--space-sm);
+    margin-top: 5px;
+    color: var(--text-secondary);
+    font-size: 12px;
+}
+
+.global-picker-cover-key {
+    display: inline-block;
+    width: 8px;
+    height: 8px;
+    margin-right: 5px;
+    border-radius: 2px;
+}
+
+.global-picker-cover-key-covered {
+    background: var(--global-picker-covered);
+}
+
+.global-picker-cover-key-to-get {
+    background: var(--primary-border);
+}

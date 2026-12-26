@@ -1,0 +1,16 @@
+@typeparam TGrouping where TGrouping : struct, Enum
+@inherits TrendGroupingBarComponent<TGrouping>
+
+<div class="trends-grouping-bar">
+    <Text Strong>Granularity</Text>
+    <RadioGroup TValue="TGrouping" Value="@Value" ValueChanged="@ValueChanged" ButtonStyle="@RadioButtonStyle.Solid">
+        @foreach (var grouping in Groupings)
+        {
+            <Radio RadioButton Value="@grouping" Disabled="@IsGroupingDisabled(grouping)">@grouping.ToString()</Radio>
+        }
+    </RadioGroup>
+    @if (AnyGroupingDisabled)
+    {
+        <HelpHint Text="@DisabledGroupingsHint" />
+    }
+</div>

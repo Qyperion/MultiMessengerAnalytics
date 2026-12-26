@@ -1,0 +1,24 @@
+@inherits ChannelAuthorsTabComponent
+
+<MissingDataNote Text="@PostCountersNote" />
+
+<KpiGrid>
+    <KpiCard Title="Signing authors" Value="@SigningAuthorsValue" Icon="@Fas.Signature" />
+    <KpiCard Title="Signed posts" Value="@SignedPostsValue" Icon="@Fas.PenNib" Caption="@($"{SignedPostsShare} of all posts")" />
+    <KpiCard Title="Most prolific" Value="@MostProlificName" Icon="@Fas.Trophy" Caption="@MostProlificPosts" />
+    @if (HasPostCounters)
+    {
+        <KpiCard Title="Best average views" Value="@BestMeanViewsName" Icon="@Fas.Eye" Caption="@BestMeanViewsValue" />
+    }
+</KpiGrid>
+
+<br />
+
+<Card Title="Posts by author">
+    <div class="stat-note">@IntroMessage<HelpHint Text="@IntroDetails" /></div>
+    <GroupBreakdownTable Breakdown="@AuthorsBreakdown" EmptyText="No signed posts in this channel."
+                         NameColumnTitle="Author"
+                         BarValueAxisTitle="Posts"
+                         BarSeriesName="Posts"
+                         ShowBar="@ShowsAuthorsChart" />
+</Card>

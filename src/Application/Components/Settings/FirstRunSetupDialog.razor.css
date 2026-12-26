@@ -1,0 +1,40 @@
+.first-run-setup__intro {
+    color: var(--text-informative);
+    line-height: 1.6;
+    margin-bottom: 16px;
+}
+
+.first-run-setup__back {
+    display: flex;
+    align-items: center;
+    gap: var(--space-md);
+}
+
+.first-run-setup ::deep .ant-alert + .setting-row,
+.first-run-setup ::deep .first-run-setup__section + .setting-row {
+    border-top: none;
+}
+
+.first-run-setup__section {
+    margin-top: 12px;
+    padding-top: 14px;
+    border-top: 1px solid var(--border-split);
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--text-secondary);
+}
+
+/* A live account's dialog is taller than a 1080 px screen: Continue stays in sight while the rows scroll. The footer takes
+   the body's bottom padding as its own, so a dialog that fits looks the same. */
+.first-run-setup__footer {
+    position: sticky;
+    bottom: 0;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-top: 8px;
+    margin-bottom: -24px;
+    padding: 16px 0 24px;
+    border-top: 1px solid var(--border-split);
+    background: #fff;
+}

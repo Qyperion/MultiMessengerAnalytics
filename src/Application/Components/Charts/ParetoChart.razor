@@ -1,0 +1,28 @@
+@inherits ParetoChartComponent
+
+@if (!Pareto.HasSpread)
+{
+    <Empty Description="@EmptyText" />
+}
+else
+{
+    @* Keyed by its bars: Blazor-ApexCharts draws a series once. *@
+    <ApexChart @key="@Pareto" TItem="ParetoBar" Options="@Options" Height="@ChartHeightPx">
+        <ApexPointSeries TItem="ParetoBar"
+                         Items="@Pareto.Bars"
+                         Name="@ValueName"
+                         SeriesType="SeriesType.Bar"
+                         XValue="@(bar => bar.Name)"
+                         YValue="@(bar => (decimal)bar.Value)"
+                         PointColor="@(bar => bar.Color)"
+                         ShowDataLabels="false" />
+        <ApexPointSeries TItem="ParetoBar"
+                         Items="@Pareto.Bars"
+                         Name="@CumulativeSeriesName"
+                         SeriesType="SeriesType.Line"
+                         XValue="@(bar => bar.Name)"
+                         YValue="@(bar => (decimal)Math.Round(bar.CumulativeShare, 2))"
+                         ShowDataLabels="false" />
+    </ApexChart>
+    <div class="stat-note">@Caption</div>
+}

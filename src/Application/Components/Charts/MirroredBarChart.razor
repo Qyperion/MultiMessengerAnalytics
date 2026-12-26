@@ -1,0 +1,19 @@
+@inherits MirroredBarChartComponent
+
+@* Keyed by its options: a drawn chart would keep the axis range of the bars it was first given. *@
+<ApexChart @key="@Options" TItem="MirroredBarPoint" Height="@Height" Options="@Options">
+    <ApexPointSeries TItem="MirroredBarPoint"
+                     Name="@Bars.Left.Name"
+                     Items="@Bars.Left.Points"
+                     SeriesType="SeriesType.Bar"
+                     XValue="@(point => point.Category)"
+                     YValue="@(point => -point.Value)"
+                     ShowDataLabels="true" />
+    <ApexPointSeries TItem="MirroredBarPoint"
+                     Name="@Bars.Right.Name"
+                     Items="@Bars.Right.Points"
+                     SeriesType="SeriesType.Bar"
+                     XValue="@(point => point.Category)"
+                     YValue="@(point => point.Value)"
+                     ShowDataLabels="true" />
+</ApexChart>

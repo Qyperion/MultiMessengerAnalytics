@@ -1,0 +1,59 @@
+@using System.Globalization
+
+<!DOCTYPE html>
+<html lang="en" data-regional-format="@CultureInfo.CurrentCulture.Name">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
+    <meta name="description" content="@BrowserTitle.Tagline">
+    <meta name="keywords" content="chat analytics, messenger statistics, message analysis">
+    <meta property="og:title" content="@BrowserTitle.AppName">
+    <meta property="og:description" content="@BrowserTitle.Tagline">
+
+    <title>@BrowserTitle.AppName</title>
+
+    <base href="/" />
+
+    <link rel="stylesheet" href="css/fonts.css">
+    <link rel="stylesheet" href="css/app.css">
+    <link rel="stylesheet" href="css/diagnostics.css">
+    <link rel="stylesheet" href="MultiMessengerAnalytics.Application.styles.css">
+
+    <link rel="stylesheet" href="_content/AntDesign/css/ant-design-blazor.css" />
+    <link rel="stylesheet" href="_content/AntDesign.ProLayout/css/ant-design-pro-layout-blazor.css" />
+    <script src="_content/AntDesign/js/ant-design-blazor.js"></script>
+    <script src="js/scroll-lock.js"></script>
+
+    <script src="js/apex-globals.js"></script>
+    <script src="js/flag-font.js"></script>
+    @* Reads the culture stamped on <html> *@
+    <script src="js/regional-format.js"></script>
+    <script src="js/apex-number-format.js"></script>
+    <script src="js/apex-tooltip.js"></script>
+    <script src="js/partial-periods.js"></script>
+    <script src="js/treemap-labels.js"></script>
+    <script src="js/bar-labels.js"></script>
+    <script src="js/chart-cursor-groups.js"></script>
+    <script src="js/element-watch.js"></script>
+    <script src="js/page-contents.js"></script>
+    <script src="js/member-legend.js"></script>
+    <script src="js/wrapped-deck.js"></script>
+    <script src="js/escape-key.js"></script>
+    <script src="js/chat-finder.js"></script>
+    <script src="js/file-upload.js"></script>
+    <script src="js/blazor-extensions.js"></script>
+    <script src="js/desktop-window.js"></script>
+
+    <link rel="stylesheet" href="lib/fontawesome/css/all.min.css">
+    @* After the libraries' sheets, so the deck's rules win their ties. *@
+    <link rel="stylesheet" href="css/wrapped.css">
+
+    <HeadOutlet @rendermode="@RenderMode.InteractiveServer" />
+</head>
+
+<body>
+    <Routes @rendermode="@RenderMode.InteractiveServer" />
+
+    <script src="_framework/blazor.web.js"></script>
+</body>
+</html>

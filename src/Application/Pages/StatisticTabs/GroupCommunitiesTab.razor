@@ -1,0 +1,76 @@
+@using MultiMessengerAnalytics.Application.Utilities
+@inherits GroupCommunitiesTabComponent
+
+<p class="stat-note">@IntroMessage</p>
+
+@if (!HasReplyEdges)
+{
+    <Empty Description="@($"No explicit replies between members {InPeriodOrYet} — communities need reply-to links.")" />
+}
+else
+{
+    <div class="group-communities__communities">
+        @foreach (var community in Communities)
+        {
+            <Card>
+                <TitleTemplate>Community @community.Index<HelpHint Text="@HintOf(MetricKey.Community)" /></TitleTemplate>
+                <ChildContent>
+                    <div class="group-communities__chips">
+                        @foreach (var member in community.Members)
+                        {
+                            <span class="group-communities__chip">
+                                <span class="member-dot" style="background-color: @member.Color"></span>
+                                <span>@member.Name</span>
+                            </span>
+                        }
+                    </div>
+                    <div class="group-communities__meta">@NumberFormat.Quantity(community.InternalReplyCount, "internal reply", "internal replies") · @NumberFormat.Integer(community.OutsideReplyCount) with other members</div>
+                </ChildContent>
+            </Card>
+        }
+        @if (HasUnconnected)
+        {
+            <Card Class="group-communities__unconnected">
+                <TitleTemplate>Unconnected (@NumberFormat.Integer(UnconnectedMembers.Count))<HelpHint Text="@HintOf(MetricKey.UnconnectedMembers)" /></TitleTemplate>
+                <ChildContent>
+                    <div class="group-communities__chips">
+                        @foreach (var member in UnconnectedMembers)
+                        {
+                            <span class="group-communities__chip group-communities__chip--muted">@member.Name</span>
+                        }
+                    </div>
+                </ChildContent>
+            </Card>
+        }
+    </div>
+}
+
+<br />
+
+<Card Title="Reply pairs">
+    @if (MutualPairs.Count == 0)
+    {
+        <Empty Description="@($"No reply relationships between members {InPeriodOrYet}.")" />
+    }
+    else
+    {
+        @if (ShownPairsNote is { } shown)
+        {
+            <div class="stat-note">@shown</div>
+        }
+        <ReciprocityPairsTable Pairs="@MutualPairs" ReciprocityHint="@HintOf(MetricKey.Reciprocity)" />
+    }
+</Card>
+
+<br />
+
+<Card>
+    <TitleTemplate>Bridges by betweenness<HelpHint Text="@HintOf(MetricKey.Betweenness)" /></TitleTemplate>
+    <ChildContent>
+        <GroupBreakdownTable EmptyText="No member bridges two parts of the reply graph." Caption="@BridgesCaption"
+                             Breakdown="@BridgesBreakdown"
+                             BarValueAxisTitle="Betweenness"
+                             BarSeriesName="Betweenness"
+                             FixedBarValueDecimals="true" />
+    </ChildContent>
+</Card>

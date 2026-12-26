@@ -1,0 +1,7 @@
+@using MultiMessengerAnalytics.Application.Charting
+@inherits PeriodRanksChartComponent
+
+@if (Options is not null)
+{
+    <SafeEChart Owner="@this" Options="@Options" UpdateOptions="@ChartUpdates.Replace" OnReady="@OnChartReady" Height="@ChartHeight" />
+}

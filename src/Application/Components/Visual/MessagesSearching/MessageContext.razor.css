@@ -1,0 +1,183 @@
+.ctx {
+    font-size: 14px;
+    line-height: 1.45;
+}
+
+.ctx-more, .ctx-edge {
+    text-align: center;
+    padding: 6px 0 10px;
+    font-size: 13px;
+}
+
+.ctx-edge {
+    color: rgba(0, 0, 0, 0.35);
+}
+
+/* A day's label stays at the top of the panel while its messages scroll under it, then leaves with the day; it rises
+   into the drawer body's 24px top padding to keep 8px from the header. */
+.ctx-day {
+    position: sticky;
+    top: -16px;
+    z-index: 1;
+    display: flex;
+    justify-content: center;
+    margin: 12px 0 8px;
+    pointer-events: none;
+}
+
+.ctx-day span {
+    padding: 1px 10px;
+    border-radius: 10px;
+    background: var(--page-bg);
+    color: var(--text-informative);
+    font-size: 12px;
+    font-weight: 500;
+}
+
+.ctx-pause, .ctx-service {
+    text-align: center;
+    color: var(--text-secondary);
+    font-size: 12px;
+    margin: 8px 0;
+}
+
+.ctx-msg {
+    display: flex;
+    margin-top: 2px;
+}
+
+.ctx-msg, .ctx-service {
+    scroll-margin-top: 64px;
+}
+
+.ctx-msg--first {
+    margin-top: 8px;
+}
+
+.ctx-msg--own {
+    justify-content: flex-end;
+}
+
+.ctx-bubble {
+    max-width: 78%;
+    padding: 7px 12px 5px;
+    border-radius: 14px;
+    background: var(--surface-muted);
+    overflow-wrap: anywhere;
+}
+
+.ctx-msg--own .ctx-bubble {
+    background: var(--primary-bg);
+}
+
+/* Within a run of one author the corner on the author's side draws in, so the run reads as one. */
+.ctx-msg:not(.ctx-msg--own):not(.ctx-msg--first) .ctx-bubble {
+    border-top-left-radius: 5px;
+}
+
+.ctx-msg--own:not(.ctx-msg--first) .ctx-bubble {
+    border-top-right-radius: 5px;
+}
+
+/* In a group the first message of a run carries its author's circle; the rest of the run keeps its room. */
+.ctx-author {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex: 0 0 28px;
+    align-self: flex-start;
+    width: 28px;
+    height: 28px;
+    margin-right: 8px;
+    border-radius: 50%;
+    background: var(--member);
+    color: #fff;
+    font-size: 12px;
+    font-weight: 600;
+}
+
+.ctx-msg--marked:not(.ctx-msg--first) {
+    padding-left: 36px;
+}
+
+.ctx-msg--target .ctx-bubble {
+    background: var(--highlight-bg);
+    box-shadow: 0 0 0 2px #faad14;
+}
+
+.ctx-sender {
+    font-weight: 600;
+    font-size: 13px;
+}
+
+.ctx-forwarded {
+    font-size: 12px;
+    font-style: italic;
+    color: var(--text-secondary);
+}
+
+.ctx-reply {
+    border-left: 2px solid var(--border-strong);
+    padding: 1px 0 1px 8px;
+    margin: 2px 0 4px;
+    font-size: 12px;
+    color: var(--text-muted);
+}
+
+.ctx-reply__sender {
+    font-weight: 600;
+}
+
+.ctx-attachment {
+    font-size: 13px;
+    color: var(--text-muted);
+}
+
+.ctx-text {
+    white-space: pre-wrap;
+}
+
+.ctx-text mark {
+    background: #ffe58f;
+    padding: 0 1px;
+}
+
+.ctx-footer {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: flex-end;
+    align-items: center;
+    gap: 4px;
+    margin-top: 2px;
+}
+
+.ctx-time, .ctx-views, .ctx-signature {
+    font-size: 11px;
+    color: rgba(0, 0, 0, 0.4);
+    margin-left: 6px;
+}
+
+.ctx-signature {
+    font-style: italic;
+}
+
+.ctx-reaction {
+    font-size: 12px;
+    padding: 0 6px;
+    border-radius: 10px;
+    background: #fff;
+    border: 1px solid var(--border-split);
+}
+
+.ctx-poll {
+    min-width: 300px;
+}
+
+.ctx-poll__question {
+    font-weight: 600;
+    overflow-wrap: anywhere;
+}
+
+.ctx-poll__voted {
+    margin-top: 6px;
+}

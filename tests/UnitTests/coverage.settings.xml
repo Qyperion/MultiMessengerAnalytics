@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Configuration>
+  <CodeCoverage>
+    <ModulePaths>
+      <Include>
+        <ModulePath>.*[\\/]MultiMessengerAnalytics\.[^\\/]+\.dll$</ModulePath>
+      </Include>
+      <!-- The projects of tests/, which the unit tests load beside those of src/. -->
+      <Exclude>
+        <ModulePath>.*\.(UnitTests|TestData|DemoExport|ConversationProvider\.Synthetic)\.dll$</ModulePath>
+      </Exclude>
+    </ModulePaths>
+  </CodeCoverage>
+</Configuration>

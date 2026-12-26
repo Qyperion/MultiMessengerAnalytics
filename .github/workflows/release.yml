@@ -1,0 +1,105 @@
+name: Release
+
+# A tag like v1.0.0 builds the app for every system and puts the packages into a GitHub release of that name. Started by
+# hand it builds and checks them and publishes nothing.
+on:
+  push:
+    tags: [ 'v*.*.*' ]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+# Not VERSION: MSBuild would take the variable for the version of every project, and with the "v" none restores.
+env:
+  RELEASE_TAG: ${{ github.ref_type == 'tag' && github.ref_name || 'v0.0.0' }}
+
+jobs:
+  windows:
+
+    runs-on: windows-2025
+    timeout-minutes: 30
+
+    steps:
+    - uses: actions/checkout@v7
+      with:
+        persist-credentials: false
+    - name: Setup .NET
+      uses: actions/setup-dotnet@v6
+      with:
+        global-json-file: global.json
+    # The names carry no version: the README links to the newest release's files by them.
+    - name: Build and pack the app
+      shell: bash
+      run: scripts/package.sh "${RELEASE_TAG#v}"
+    - name: Start the package over made-up chats
+      shell: bash
+      run: scripts/check-package.sh MultiMessengerAnalytics-win-x64.zip
+    - name: Keep the package
+      uses: actions/upload-artifact@v7
+      with:
+        name: windows
+        path: MultiMessengerAnalytics-win-x64.zip
+        if-no-files-found: error
+
+  # Each on a machine of its own kind: macOS refuses a program that was not signed on one, and only there can it be started.
+  macos-and-linux:
+
+    strategy:
+      fail-fast: false
+      matrix:
+        runner: [ macos-26, macos-26-intel, ubuntu-24.04, ubuntu-24.04-arm ]
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 30
+
+    steps:
+    - uses: actions/checkout@v7
+      with:
+        persist-credentials: false
+    - name: Setup .NET
+      uses: actions/setup-dotnet@v6
+      with:
+        global-json-file: global.json
+    - name: Build and pack the app
+      run: scripts/package.sh "${RELEASE_TAG#v}"
+    - name: Install what the window needs
+      if: runner.os == 'Linux'
+      run: sudo apt-get update && sudo apt-get install --yes --no-install-recommends libwebkit2gtk-4.1-0 libnotify4 xvfb xauth
+    - name: Start the package over made-up chats
+      run: scripts/check-package.sh MultiMessengerAnalytics-*.tar.gz
+    - name: Keep the package
+      uses: actions/upload-artifact@v7
+      with:
+        name: ${{ matrix.runner }}
+        path: MultiMessengerAnalytics-*.tar.gz
+        if-no-files-found: error
+
+  publish:
+
+    if: github.ref_type == 'tag'
+    needs: [ windows, macos-and-linux ]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    permissions:
+      contents: write
+
+    steps:
+    - uses: actions/checkout@v7
+      with:
+        persist-credentials: false
+    - uses: actions/download-artifact@v8
+      with:
+        merge-multiple: true
+    # The release page shows a file under what follows its "#".
+    - name: Open the release
+      env:
+        GH_TOKEN: ${{ github.token }}
+        GH_REPO: ${{ github.repository }}
+      run: >
+        gh release create "$RELEASE_TAG" --verify-tag
+        --title "MultiMessenger Analytics ${RELEASE_TAG#v}" --notes-file .github/release-notes.md --generate-notes
+        "MultiMessengerAnalytics-win-x64.zip#Windows 10 and 11"
+        "MultiMessengerAnalytics-Darwin-arm64.tar.gz#macOS, Apple chip"
+        "MultiMessengerAnalytics-Darwin-x86_64.tar.gz#macOS, Intel chip"
+        "MultiMessengerAnalytics-Linux-x86_64.tar.gz#Linux, x64"
+        "MultiMessengerAnalytics-Linux-aarch64.tar.gz#Linux, ARM64"

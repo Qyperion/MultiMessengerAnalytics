@@ -1,0 +1,138 @@
+@using MultiMessengerAnalytics.Application.Utilities
+@using MultiMessengerAnalytics.Application.Charting
+@inherits RhythmTrendsTabComponent
+
+<MissingDataNote Text="@ReplyLinksNote" />
+
+<TrendGroupingBar @bind-Value="SelectedGrouping" />
+
+@if (!HasData)
+{
+    <Empty Description="@("Not enough sessions to chart rhythm over time.")" />
+}
+else
+{
+    @if (HasSessions)
+    {
+        <Card Title="Conversation-session dynamics">
+            <div class="stat-note">
+                A session ends after a pause of
+                <Text Strong>@FormatThreshold(Statistics.SessionStatistics.PauseThreshold)</Text>
+                and is attributed to the period it starts in.
+            </div>
+
+            @if (!HasSeveralStarters)
+            {
+                <div class="trends-subtitle"><Text Strong>Sessions per period</Text></div>
+                <ApexChart TItem="TrendChartPoint" @key="@($"sessions-{SelectedGrouping}")" Height="@ChartHeights.Strip" Options="SessionCountOptions">
+                    <ApexPointSeries TItem="TrendChartPoint" Name="Sessions" Items="SessionCountPoints" SeriesType="SeriesType.Bar"
+                                     XValue="@(point => point.Period)" YValue="@(point => point.Value)" ShowDataLabels="false" />
+                </ApexChart>
+                <PartialPeriodNote Marks="@SessionsNoteMarks" />
+            }
+
+            <div class="trends-card-header trends-subtitle">
+                <Text Strong>Session shape</Text>
+                <RadioGroup @bind-Value="SelectedSessionMetric" ButtonStyle="@RadioButtonStyle.Solid">
+                    @foreach (var metric in Enum.GetValues<SessionTrendMetric>())
+                    {
+                        <Radio RadioButton Value="@metric">@TrendViz.SessionMetricLabel(metric)</Radio>
+                    }
+                </RadioGroup>
+            </div>
+            <div class="stat-note">
+                @TrendViz.SessionMetricDescription(SelectedSessionMetric)
+                @SparsePeriodsNote
+                @SessionAxisNote
+            </div>
+            @if (HasSessionShape)
+            {
+                <ApexChart TItem="TrendChartPoint" @key="@($"sessionmetric-{SelectedGrouping}-{SelectedSessionMetric}")" Height="@ChartHeights.Strip" Options="SessionMetricOptions">
+                    <ApexPointSeries TItem="TrendChartPoint" Name="@TrendViz.SessionMetricLabel(SelectedSessionMetric)" Items="SessionMetricPoints" SeriesType="SeriesType.Line"
+                                     XValue="@(point => point.Period)" YValue="@(point => point.Value)" ShowDataLabels="false" />
+                </ApexChart>
+                <PeriodVolumeStrip Periods="@SessionPeriods" Granularity="@ChartGrouping" PartialPeriods="@SessionPartialPeriods" CursorGroup="@LineCursorGroup" />
+            }
+            else
+            {
+                <div class="stat-note rhythm-no-shape">@NoSessionShapeText</div>
+            }
+
+            @if (HasSeveralStarters)
+            {
+                <div class="trends-subtitle"><Text Strong>Who opens sessions</Text></div>
+                <ApexChart TItem="TrendChartPoint" @key="@($"starters-{SelectedGrouping}")" Height="@ChartHeights.Strip" Options="SessionStarterOptions">
+                    @foreach (var series in SessionStarterSeries)
+                    {
+                        <ApexPointSeries TItem="TrendChartPoint" Name="@series.Name" Items="series.Points" SeriesType="SeriesType.Bar"
+                                         XValue="@(point => point.Period)" YValue="@(point => point.Value)" ShowDataLabels="false" />
+                    }
+                </ApexChart>
+                <PartialPeriodNote Marks="@SessionsNoteMarks" />
+            }
+        </Card>
+
+        <br />
+    }
+
+    @if (HasReplies)
+    {
+        <Card Title="Reply responsiveness">
+            <div class="stat-note">
+                Median minutes to reply per period (from messages that reference an earlier one).
+                @ReplyAxisNote
+                @if (!HasReplyMedians)
+                {
+                    @NoReplyMediansText
+                }
+            </div>
+            @if (HasReplyMedians)
+            {
+                <ApexChart TItem="TrendChartPoint" @key="@($"reply-{SelectedGrouping}")" Height="@ChartHeights.Strip" Options="ReplyMedianOptions">
+                    <ApexPointSeries TItem="TrendChartPoint" Name="Median response (min)" Items="ReplyMedianPoints" SeriesType="SeriesType.Line"
+                                     XValue="@(point => point.Period)" YValue="@(point => point.Value)" ShowDataLabels="false" />
+                </ApexChart>
+                <PartialPeriodNote Marks="@ReplyPartialPeriods" />
+            }
+        </Card>
+
+        <br />
+    }
+
+    @if (HasHourly)
+    {
+        <Card Title="Time of day & weekday across years">
+            <div class="stat-note">
+                Reading: each row is a year, and a cell is that hour's or weekday's <Text Strong>share of the year's
+                messages</Text>, darker for a larger share. Every row sums to 100%, so years of very different volume
+                compare directly.
+                @if (HasLowVolumeYears)
+                {
+                    <span>
+                        <Text Strong>Gray rows</Text> are years with fewer than
+                        @StatisticsDisplayConstants.Trends.LowVolumeMessagesThreshold messages: a handful of messages swings
+                        their shares, so they stay out of the color scale.
+                    </span>
+                }
+            </div>
+
+            <div class="trends-subtitle"><Text Strong>By hour of day (00–23)</Text></div>
+            <ApexChart TItem="HeatmapCell" Height="@HeatmapHeight" Options="HourHeatmapOptions">
+                @foreach (var year in HourHeatmap)
+                {
+                    <ApexPointSeries TItem="HeatmapCell" Name="@year.Row" Items="year.Cells" SeriesType="SeriesType.Heatmap"
+                                     XValue="@(cell => cell.Column)" YValue="@(cell => (decimal?)cell.Value)" ShowDataLabels="false" />
+                }
+            </ApexChart>
+
+            <div class="trends-subtitle"><Text Strong>By day of week</Text></div>
+            <ApexChart TItem="HeatmapCell" Height="@HeatmapHeight" Options="WeekdayHeatmapOptions">
+                @foreach (var year in WeekdayHeatmap)
+                {
+                    <ApexPointSeries TItem="HeatmapCell" Name="@year.Row" Items="year.Cells" SeriesType="SeriesType.Heatmap"
+                                     XValue="@(cell => cell.Column)" YValue="@(cell => (decimal?)cell.Value)" ShowDataLabels="true" />
+                }
+            </ApexChart>
+        </Card>
+    }
+}

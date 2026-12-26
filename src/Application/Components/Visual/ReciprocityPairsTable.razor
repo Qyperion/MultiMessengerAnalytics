@@ -1,0 +1,25 @@
+@using MultiMessengerAnalytics.Application.Utilities
+@inherits ReciprocityPairsTableComponent
+
+<Table TItem="ReciprocityPairRow"
+       DataSource="@Pairs"
+       PageSize="@Pairs.Count"
+       HidePagination="true"
+       Bordered="true"
+       Size="@TableSize.Small">
+    <Column Title="Members" TData="string">
+        <MemberLink MemberId="@context.UserAId" Name="@context.NameA" /> ⇄ <MemberLink MemberId="@context.UserBId" Name="@context.NameB" />
+    </Column>
+    <Column Title="A→B" TData="int" Align="ColumnAlign.Right">@NumberFormat.Integer(context.AtoB)</Column>
+    <Column Title="B→A" TData="int" Align="ColumnAlign.Right">@NumberFormat.Integer(context.BtoA)</Column>
+    <Column Title="Total" TData="int" Align="ColumnAlign.Right">@NumberFormat.Integer(context.Total)</Column>
+    <Column TData="double" Align="ColumnAlign.Right">
+        <TitleTemplate>@StatisticsDisplayConstants.Interactions.ReciprocityTitle<HelpHint Text="@ReciprocityHint" /></TitleTemplate>
+        <ChildContent>
+            <span class="reciprocity-pairs__reciprocity">
+                <span>@NumberFormat.Decimal2(context.Reciprocity)</span>
+                <Tag Color="@(context.IsMutual ? TagColor.Green : TagColor.Orange)">@(context.IsMutual ? "mutual" : "one-sided")</Tag>
+            </span>
+        </ChildContent>
+    </Column>
+</Table>

@@ -1,0 +1,57 @@
+@using MultiMessengerAnalytics.Application.Models.MessagesSearching
+@inherits TextSearchFormComponent
+
+<SearchFormShell SearchOptions="@SearchOptions"
+                 Authors="@Authors"
+                 Noun="@Noun"
+                 OnFinish="@OnFinish"
+                 OnReset="@OnReset"
+                 DateRangeRevision="@DateRangeRevision">
+    <ChildContent>
+        <Row Gutter="16">
+            <Col Span="12">
+                <FormItem Label="@Noun.MinLengthLabel">
+                    <AntDesign.InputNumber @bind-Value="@SearchOptions.MinMessageLength"
+                                           Min="0"
+                                           PlaceHolder="@SearchPlaceholders.NoLimit"
+                                           Style="width: 100%" />
+                </FormItem>
+            </Col>
+            <Col Span="12">
+                <FormItem Label="@Noun.MaxLengthLabel">
+                    <AntDesign.InputNumber @bind-Value="@SearchOptions.MaxMessageLength"
+                                           Min="0"
+                                           PlaceHolder="@SearchPlaceholders.NoLimit"
+                                           Style="width: 100%" />
+                </FormItem>
+            </Col>
+        </Row>
+
+        <Row Gutter="16">
+            <Col Span="12">
+                <SearchMediaTypesField SelectedMediaTypes="@SelectedMediaTypes" SelectedMediaTypesChanged="@SelectedMediaTypesChanged" MediaTypes="@MediaTypes" />
+            </Col>
+            <Col Span="12">
+                <FormItem Label="Text">
+                    <Input @bind-Value="SearchOptions.Text" Placeholder="@SearchPlaceholders.AnyText" AllowClear />
+                </FormItem>
+                <div class="search-text-options">
+                    <Space Size="@("16")">
+                        <SpaceItem>
+                            <Checkbox Checked="@SearchOptions.UseRegularExpressions"
+                                      CheckedChanged="@((bool value) => SearchOptions.UseRegularExpressions = value)">Use regular expression</Checkbox>
+                        </SpaceItem>
+                        <SpaceItem>
+                            <Checkbox Checked="@SearchOptions.IgnoreCase"
+                                      CheckedChanged="@((bool value) => SearchOptions.IgnoreCase = value)">Ignore case</Checkbox>
+                        </SpaceItem>
+                        <SpaceItem>
+                            <Checkbox Checked="@SearchOptions.WholeWords"
+                                      CheckedChanged="@((bool value) => SearchOptions.WholeWords = value)">Whole words</Checkbox>
+                        </SpaceItem>
+                    </Space>
+                </div>
+            </Col>
+        </Row>
+    </ChildContent>
+</SearchFormShell>

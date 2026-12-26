@@ -1,0 +1,26 @@
+﻿<Project Sdk="Microsoft.NET.Sdk.Web" TreatAsLocalProperty="EnableHotReloadInRuntimeConfigDevFile">
+
+  <PropertyGroup>
+    <OutputType>Library</OutputType>
+    <!-- The runnable hosts provide Hot Reload browser assets for this shared library. -->
+    <EnableHotReloadInRuntimeConfigDevFile>false</EnableHotReloadInRuntimeConfigDevFile>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <!-- AntDesign 1.6.2 calls Blazor APIs removed in .NET 11. -->
+    <PackageReference Include="AntDesign" Version="1.6.3-dotnet11.rc3" />
+    <PackageReference Include="AntDesign.ProLayout" Version="1.6.2" />
+
+    <PackageReference Include="Blazor-ApexCharts" Version="8.0.0" />
+    <PackageReference Include="Qyperion.BlazorECharts" Version="3.1.0" />
+    <PackageReference Include="Qyperion.BlazorECharts.WordCloud" Version="3.1.0" />
+
+    <PackageReference Include="Rocket.Surgery.Blazor.FontAwesome6.Free" Version="2.1.9" />
+    <PackageReference Include="WorkflowCore" Version="3.23.0" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\Infrastructure.DAL\Infrastructure.DAL.csproj" />
+  </ItemGroup>
+
+</Project>

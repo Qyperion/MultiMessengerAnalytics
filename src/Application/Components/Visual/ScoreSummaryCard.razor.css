@@ -1,0 +1,18 @@
+.score-summary {
+    display: flex;
+    align-items: center;
+    gap: 24px;
+}
+
+.score-summary__scale {
+    flex: 0 0 280px;
+}
+
+.score-summary__body {
+    flex: 1 1 auto;
+    min-width: 0;
+}
+
+.score-summary__body > .stat-note:last-child {
+    margin-bottom: 0;
+}

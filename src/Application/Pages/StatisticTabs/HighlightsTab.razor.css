@@ -1,0 +1,8 @@
+.on-this-day__picker {
+    display: flex;
+    gap: 8px;
+}
+
+.on-this-day__line + .on-this-day__line {
+    margin-top: 4px;
+}

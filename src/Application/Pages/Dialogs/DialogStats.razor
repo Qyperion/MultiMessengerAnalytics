@@ -1,0 +1,137 @@
+@page "/dialogs/{DialogId}/statistics"
+@using MultiMessengerAnalytics.Application.Styling
+@using MultiMessengerAnalytics.Application.Utilities
+@inherits DialogStatsComponent
+
+@{
+    var users = FullStatistics?.Users;
+    var primaryUser = users is { Count: > 0 } ? users[0] : null;
+    var secondaryUser = users is { Count: > 1 } ? users[1] : null;
+    var conversation = Conversation;
+    RenderFragment? periodFilter = null;
+    if (FullStatistics is { } wholeHistory)
+    {
+        periodFilter = @<PeriodFilter History="@wholeHistory"
+                                      Period="@Period"
+                                      PeriodChanged="@OnPeriodChanged"
+                                      Today="@Today"
+                                      IsTimelineCollapsed="@IsPeriodTimelineCollapsed"
+                                      IsTimelineCollapsedChanged="@OnPeriodTimelineCollapsedChanged" />;
+    }
+}
+
+<PageCrumbs PageName="@FallbackTitle" Trail="@([PageCrumb.Of(ParentList)])" />
+
+<ConversationHeader PhotoSrc="@conversation?.Photo?.PhotoSrc"
+                    IsSavedMessages="@IsSavedMessages"
+                    FallbackIcon="@((IsGroup ? ConversationLists.Groups : ConversationLists.PrivateChats).AvatarIcon)"
+                    OwnerAvatar="@OwnerAvatar"
+                    Facts="@HeaderFactLabels"
+                    Below="@periodFilter">
+    <TitleContent>
+        @if (!IsGroup && primaryUser is not null && secondaryUser is not null)
+        {
+            <span style="color: @UserColorsPalette.Primary;">@MemberDisplayName.Of(primaryUser)</span>
+            <span class="dialog-title__sep"> ⇄ </span>
+            <span style="color: @UserColorsPalette.Secondary;">@MemberDisplayName.Of(secondaryUser)</span>
+        }
+        else
+        {
+            @FallbackTitle
+        }
+    </TitleContent>
+    <FactsTail>
+        @if (FullStatistics is not null)
+        {
+            <SettingsLink Text="Change" Href="@AppRoutes.DayStartSetting" />
+        }
+    </FactsTail>
+    <Actions>
+        <GlossaryLink Scope="@(IsGroup ? GlossaryScope.Groups : GlossaryScope.PrivateChats)" />
+        @if (OffersWrapped)
+        {
+            <Button Type="@ButtonType.Default"
+                    Icon="@IconType.Outline.Star"
+                    OnClick="OpenWrapped">
+                View Year Wrapped
+            </Button>
+        }
+        @if (ExportedHistory is { } exported)
+        {
+            <ExportMessagesButton DialogId="@DialogId" DialogName="@ExportDialogName" History="@exported" />
+        }
+    </Actions>
+</ConversationHeader>
+
+@if (FullStatistics is { } history)
+{
+    @if (ShownStatistics is { } statistics)
+    {
+        var statParameters = new Dictionary<string, object> { ["Statistics"] = statistics };
+        var memberColors = MemberColorsFor(statistics);
+
+        @if (IsGroup)
+        {
+            <MemberColorLegend Statistics="@statistics" ColorMap="@memberColors.ColorMap">
+                <Extra>
+                    <MemberSearch Options="@MemberPickerOptions" @bind-MemberId="HighlightedMemberId" Summary="@MemberSearchSummaryFor(statistics)" />
+                </Extra>
+            </MemberColorLegend>
+        }
+
+        <CascadingValue Name="@CascadeNames.HighlightedMemberId" Value="@HighlightedMemberId">
+        <CascadingValue Name="@CascadeNames.MemberColors" Value="@memberColors">
+        <CascadingValue Name="@CascadeNames.MemberProfileLinks" Value="@MemberProfileLinksFor(statistics)">
+        <CascadingValue Name="@CascadeNames.ProfileMemberId" Value="@ProfileMemberId">
+        <CascadingValue Name="@CascadeNames.StatTabLinks" Value="@TabLinksFor(statistics)">
+        <CascadingValue Name="@CascadeNames.PageTabs" Value="@PageTabsFor(statistics)">
+        <CascadingValue Name="@CascadeNames.ShownPeriod" Value="@ShownPeriod">
+        <CascadingValue Name="@CascadeNames.WholeHistory" Value="@history">
+        <CascadingValue Name="@CascadeNames.StatTabFlips" Value="@TabFlips" IsFixed="true">
+        <CascadingValue Name="@CascadeNames.CardViews" Value="@CardViews" IsFixed="true">
+            @* Keyed by the chat and the period: new data must rebuild every chart, which otherwise keeps the old series. *@
+            @if (IsSimpleView)
+            {
+                <StatTabRowStrip @key="TabsKey" Items="@RowTabs" ActiveKey="@ActiveRowTabKey" ActiveKeyChanged="RowTabChanged" TabParametersOf="@(_ => statParameters)" />
+            }
+            else
+            {
+                <StatTabTreeStrip @key="TabsKey" Items="@VisibleStatTabs" ActiveKey="@ActiveTabKey" ActiveKeyChanged="TabChanged" TabParametersOf="@(_ => statParameters)"
+                                  ActiveSubTabKeyOf="@ActiveSubTabKey" SubTabChangedOf="@SubTabChanged" />
+            }
+        </CascadingValue>
+        </CascadingValue>
+        </CascadingValue>
+        </CascadingValue>
+        </CascadingValue>
+        </CascadingValue>
+        </CascadingValue>
+        </CascadingValue>
+        </CascadingValue>
+        </CascadingValue>
+    }
+    else if (IsPeriodEmpty)
+    {
+        <div class="period-empty">
+            <Empty Description="@EmptyPeriodText">
+                <Button Type="@ButtonType.Primary" OnClick="ShowAllTime">Show all time</Button>
+            </Empty>
+        </div>
+    }
+    else
+    {
+        <div class="period-counting">
+            <Spin Size="@SpinSize.Large" Tip="@($"Counting {Period.Label}…")" />
+        </div>
+    }
+}
+else if (IsEmptyConversation)
+{
+    <div class="conversation-empty">
+        <Empty Description="@EmptyConversationText" />
+    </div>
+}
+else
+{
+    <Skeleton Active />
+}

@@ -1,0 +1,32 @@
+@inherits MemberSearchComponent
+
+<div class="member-search">
+    <span class="member-search__label">Find member<HelpHint Text="@Hint" /></span>
+    <Select @key="SearchKey"
+            TItem="string"
+            TItemValue="string"
+            Value="@SelectedMemberId"
+            ValueChanged="@OnPicked"
+            EnableSearch
+            AllowClear
+            OnClearSelected="ResetSearch"
+            Placeholder="@("Type a name…")"
+            Style="width: 240px;">
+        <SelectOptions>
+            @foreach (var option in Options)
+            {
+                <SelectOption TItem="string" TItemValue="string" Value="@option.Id" Label="@option.Label" />
+            }
+        </SelectOptions>
+    </Select>
+    @if (Summary is { } found)
+    {
+        <span class="member-search__summary">
+            @found.Facts
+            @if (found.ProfileUrl is { } profileUrl)
+            {
+                <text> · </text><a href="@profileUrl">Profile →</a>
+            }
+        </span>
+    }
+</div>

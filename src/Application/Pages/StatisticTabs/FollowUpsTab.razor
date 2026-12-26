@@ -1,0 +1,128 @@
+@using MultiMessengerAnalytics.Application.Components.Visual.MessagesSearching
+@using MultiMessengerAnalytics.Application.Utilities
+@using MultiMessengerAnalytics.Application.Charting
+@inherits FollowUpsTabComponent
+
+@if (!HasResults)
+{
+    <Empty Description="@NoResultsText" />
+}
+else
+{
+    <div class="stat-note">
+        A <strong>follow-up</strong> is a message someone sends @MinGap or more after their own last one on the same day, with
+        nobody writing in between. When @SilenceDays or more pass without a message, it counts as <strong>wrote again after a
+        silence</strong> instead.
+    </div>
+
+    <KpiGrid>
+        <KpiCard Title="Follow-ups" Hint="@FollowUpHint" HintSettingsHref="@FollowUpSettingsHref" Value="@NumberFormat.Integer(TotalFollowUps)" />
+        <KpiCard Title="Most follow-ups in one turn" Hint="@MostInTurnHint" Value="@MostInTurnValue" Unit="@MostInTurnUnit" Caption="@MostInTurnCaption" />
+        <KpiCard Title="@RewritesTitle" Hint="@RewritesHint" Value="@NumberFormat.Integer(TotalRewrites)" />
+    </KpiGrid>
+
+    <br />
+
+    <Card Title="@($"Follow-ups by {ParticipantNoun.ToLowerInvariant()}")">
+        <CappedRows TItem="FollowUpUserResult" Items="@RankedUsers" InvolvesMember="@((row, memberId) => row.UserId == memberId)" Context="capped">
+            <Table TItem="FollowUpUserResult" DataSource="@capped.Rows" PageSize="@capped.Rows.Count" HidePagination="true" Bordered="true" Size="@TableSize.Small" RowClassName="@capped.RowClass">
+                <Column Title="@ParticipantNoun" TData="string">
+                    <UserNameWithBullet Color="@ColorOfMember(context.UserId)" Name="@NameOf(context)" MemberId="@context.UserId" />
+                </Column>
+                <Column TData="int" DataIndex="FollowUpsCount" Align="ColumnAlign.Right">
+                    <TitleTemplate>Follow-ups<HelpHint Text="@FollowUpHint" SettingsHref="@FollowUpSettingsHref" /></TitleTemplate>
+                    <ChildContent>@NumberFormat.Integer(context.FollowUpsCount)</ChildContent>
+                </Column>
+                <Column TData="double" DataIndex="FollowUpTurnsPercentage" Align="ColumnAlign.Right">
+                    <TitleTemplate>Turns with a follow-up %<HelpHint Text="@TurnShareHint" /></TitleTemplate>
+                    <ChildContent>@NumberFormat.PercentValue(context.FollowUpTurnsPercentage)</ChildContent>
+                </Column>
+                <Column TData="string" Align="ColumnAlign.Right">
+                    <TitleTemplate>Typical wait<HelpHint Text="@TypicalWaitHint" /></TitleTemplate>
+                    <ChildContent>@TypicalWaitOf(context)</ChildContent>
+                </Column>
+                <Column TData="int" DataIndex="MostFollowUpsInTurn" Align="ColumnAlign.Right">
+                    <TitleTemplate>Most in one turn<HelpHint Text="@MostInTurnHint" /></TitleTemplate>
+                    <ChildContent>@NumberFormat.Integer(context.MostFollowUpsInTurn)</ChildContent>
+                </Column>
+                <Column TData="int" DataIndex="RewritesAfterSilenceCount" Align="ColumnAlign.Right">
+                    <TitleTemplate>@RewritesTitle<HelpHint Text="@RewritesHint" /></TitleTemplate>
+                    <ChildContent>@NumberFormat.Integer(context.RewritesAfterSilenceCount)</ChildContent>
+                </Column>
+                <Column TData="int" DataIndex="LongestSilenceDays" Align="ColumnAlign.Right">
+                    <TitleTemplate>@LongestWaitTitle<HelpHint Text="@LongestWaitHint" /></TitleTemplate>
+                    <ChildContent>@NumberFormat.Integer(context.LongestSilenceDays)</ChildContent>
+                </Column>
+            </Table>
+        </CappedRows>
+    </Card>
+
+    @if (HasYearShareChart)
+    {
+        <br />
+
+        <Card Title="Follow-up share by year">
+            <ApexChart @key="@Statistics.Id" TItem="MemberSharePoint" Height="@ChartHeights.FullWidth" Options="@YearShareOptions">
+                @foreach (var series in YearShareChart.Series)
+                {
+                    <ApexPointSeries TItem="MemberSharePoint"
+                                     Items="@series.Points"
+                                     SeriesType="SeriesType.Bar"
+                                     Name="@series.Name"
+                                     XValue="@(point => point.Month)"
+                                     YValue="@(point => (decimal?)point.Share)"
+                                     ShowDataLabels="true" />
+                }
+            </ApexChart>
+            <PartialPeriodNote Marks="@YearSharePartialPeriods" />
+            <div class="stat-note stat-note--below">@YearShareNote</div>
+        </Card>
+    }
+
+    @if (RunRows.Count > 0)
+    {
+        <br />
+
+        <Card Title="Most follow-ups in one turn">
+            <Table TItem="FollowUpRunRow" DataSource="@RunRows" PageSize="@RunRows.Count" HidePagination="true" Bordered="true" Size="@TableSize.Small" RowKey="row => row.Rank">
+                <PropertyColumn Title="#" Property="@(row => row.Rank)" Align="ColumnAlign.Right" />
+                <Column Title="@ParticipantNoun" TData="string">
+                    <UserNameWithBullet Color="@ColorOfMember(context.UserId)" Name="@context.Name" MemberId="@context.UserId" />
+                </Column>
+                <PropertyColumn Title="Day" Property="@(row => row.Day)" Align="ColumnAlign.Right" />
+                <PropertyColumn Title="Follow-ups" Property="@(row => row.FollowUps)" Align="ColumnAlign.Right">@Integer(context.FollowUps)</PropertyColumn>
+                <ActionColumn Title="">
+                    @if (context.Target is { } target)
+                    {
+                        <MessageContextLink Text="@MessageContextLinkComponent.ShowInChatText" OnClick="@(() => ContextPanel.Show(target))" />
+                    }
+                </ActionColumn>
+            </Table>
+        </Card>
+    }
+
+    @if (RewriteRows.Count > 0)
+    {
+        <br />
+
+        <Card Title="Wrote again after a silence">
+            <Table TItem="RewriteRow" DataSource="@RewriteRows" PageSize="@RewriteRows.Count" HidePagination="true" Bordered="true" Size="@TableSize.Small" RowKey="row => row.Rank">
+                <PropertyColumn Title="#" Property="@(row => row.Rank)" Align="ColumnAlign.Right" />
+                <Column Title="@ParticipantNoun" TData="string">
+                    <UserNameWithBullet Color="@ColorOfMember(context.UserId)" Name="@context.Name" MemberId="@context.UserId" />
+                </Column>
+                <PropertyColumn Title="Silent since" Property="@(row => row.SilentSince)" Align="ColumnAlign.Right" />
+                <PropertyColumn Title="Wrote again" Property="@(row => row.WroteAgain)" Align="ColumnAlign.Right" />
+                <PropertyColumn Title="Days" Property="@(row => row.Days)" Align="ColumnAlign.Right">@Integer(context.Days)</PropertyColumn>
+                <ActionColumn Title="">
+                    @if (context.Target is { } target)
+                    {
+                        <MessageContextLink Text="@MessageContextLinkComponent.ShowInChatText" OnClick="@(() => ContextPanel.Show(target))" />
+                    }
+                </ActionColumn>
+            </Table>
+        </Card>
+    }
+}
+
+<MessageContextDrawer Source="@ContextSource" Target="@ContextPanel.Target" OnClose="@ContextPanel.Close" />

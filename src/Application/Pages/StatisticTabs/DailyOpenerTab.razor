@@ -1,0 +1,105 @@
+@using MultiMessengerAnalytics.Application.Utilities
+@using MultiMessengerAnalytics.Application.Charting
+@inherits DailyOpenerTabComponent
+
+@if (TotalDays == 0)
+{
+    <Empty Description="@($"No active days {InChatOrPeriod}.")" />
+}
+
+@if (TotalDays > 0)
+{
+    <p class="stat-note">
+        <span>
+            @if (IsCalendarDay)
+            {
+                <text>A day here is a calendar day, midnight to midnight.</text>
+            }
+            else
+            {
+                <text>A day here runs from <strong>@DayStartText</strong> to @DayEndText @DayEndsWhen, so a conversation that goes past midnight counts toward the evening it started.</text>
+            }
+        </span> <SettingsLink Href="@AppRoutes.DayStartSetting" />
+    </p>
+
+    <KpiGrid>
+        <KpiCard Title="Days analyzed" Value="@NumberFormat.Integer(TotalDays)" />
+        <KpiCard Title="Top opener" Value="@TopOpenerName" />
+        <KpiCard Title="Top closer" Value="@TopCloserName" />
+    </KpiGrid>
+
+    <br/>
+
+    @if (IsGroup)
+    {
+        <Card Title="Day starters / enders by member">
+            <GroupBreakdownTable Breakdown="@OpenerBreakdown" EmptyText="@($"No active days {InChatOrPeriod}.")"
+                                 BarValueAxisTitle="Days opened"
+                                 BarSeriesName="Days opened" />
+        </Card>
+    }
+    else
+    {
+        RenderFragment breakdownTable =
+            @<Table TItem="OpenCloseViewModel"
+                    DataSource="@OpenCloseViewModels"
+                    PageSize="@OpenCloseViewModels.Count"
+                    HidePagination="true"
+                    Bordered="true" Size="@TableSize.Small"
+                    RowKey="row => row.UserId">
+                <PropertyColumn Title="@ParticipantNoun" Property="@(row => row.Username)"><UserNameWithBullet Color="@ColorOfMember(context.UserId)" Name="@context.Username" MemberId="@context.UserId" /></PropertyColumn>
+                <Column TData="int" DataIndex="DaysOpened" Align="ColumnAlign.Right">
+                    <TitleTemplate>Days opened<HelpHint Text="@DaysOpenedClosedHint" SettingsHref="@DaysOpenedClosedSettingsHref" /></TitleTemplate>
+                    <ChildContent>@Integer(context.DaysOpened)</ChildContent>
+                </Column>
+                <PropertyColumn Title="Open %" Property="@(row => row.OpenerPercentageText)" Align="ColumnAlign.Right" />
+                <PropertyColumn Title="Avg first time" Property="@(row => row.AverageFirstMessageTimeText)" Align="ColumnAlign.Right" />
+                <Column TData="int" DataIndex="DaysClosed" Align="ColumnAlign.Right">
+                    <TitleTemplate>Days closed<HelpHint Text="@DaysOpenedClosedHint" SettingsHref="@DaysOpenedClosedSettingsHref" /></TitleTemplate>
+                    <ChildContent>@Integer(context.DaysClosed)</ChildContent>
+                </Column>
+                <PropertyColumn Title="Close %" Property="@(row => row.CloserPercentageText)" Align="ColumnAlign.Right" />
+                <PropertyColumn Title="Avg last time" Property="@(row => row.AverageLastMessageTimeText)" Align="ColumnAlign.Right" />
+            </Table>;
+
+        <ChartWithTableCard Title="Who opens / closes the day" TableTitle="@($"Per-{ParticipantNoun.ToLowerInvariant()} breakdown")" Table="@breakdownTable">
+            <ApexChart TItem="OpenCloseViewModel" Height="@ChartHeights.Strip" Options="@OpenCloseChartOptions">
+                <ApexPointSeries TItem="OpenCloseViewModel"
+                                 Items="@OpenCloseViewModels"
+                                 SeriesType="SeriesType.Bar"
+                                 Name="Opened"
+                                 XValue="@(model => model.Username)"
+                                 YValue="@(model => model.DaysOpened)"
+                                 ShowDataLabels="true" />
+                <ApexPointSeries TItem="OpenCloseViewModel"
+                                 Items="@OpenCloseViewModels"
+                                 SeriesType="SeriesType.Bar"
+                                 Name="Closed"
+                                 XValue="@(model => model.Username)"
+                                 YValue="@(model => model.DaysClosed)"
+                                 ShowDataLabels="true" />
+            </ApexChart>
+        </ChartWithTableCard>
+    }
+
+    <br/>
+
+    <Row Gutter="16" Class="equal-height-row">
+        @foreach (var (message, hours, options) in new[] { ("First message", FirstHourViewModels, FirstHourChartOptions), ("Last message", LastHourViewModels, LastHourChartOptions) })
+        {
+            <AntDesign.Col Span="12">
+                <Card Title="@($"{message} of the day — hour distribution")">
+                    <ApexChart TItem="HourBucketViewModel" Height="@ChartHeights.Half" Options="@options">
+                        <ApexPointSeries TItem="HourBucketViewModel"
+                                         Items="@hours"
+                                         SeriesType="SeriesType.Bar"
+                                         Name="@message"
+                                         XValue="@(model => model.HourLabel)"
+                                         YValue="@(model => model.Count)"
+                                         ShowDataLabels="false" />
+                    </ApexChart>
+                </Card>
+            </AntDesign.Col>
+        }
+    </Row>
+}

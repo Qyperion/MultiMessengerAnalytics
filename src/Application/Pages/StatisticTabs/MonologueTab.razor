@@ -1,0 +1,86 @@
+@using MultiMessengerAnalytics.Application.Utilities
+@inherits MonologueTabComponent
+@using static MultiMessengerAnalytics.Application.Charting.ApexChartOptionsFactory
+@using MultiMessengerAnalytics.Application.Charting
+
+@if (!HasResults)
+{
+    <Empty Description="@NoMonologuesText" />
+}
+
+@if (HasResults)
+{
+    <div class="stat-note">
+        A <strong>monologue</strong> is a run of consecutive messages from the same person before anyone else writes. Only runs of at least the minimum length are counted.
+    </div>
+
+    <KpiGrid>
+        <KpiCard Title="Min length" Value="@NumberFormat.Integer(MinMonologueLength)" Unit="@NumberFormat.Noun(MinMonologueLength, "message")" />
+        <KpiCard Title="Total monologues" Value="@NumberFormat.Integer(TotalMonologues)" />
+        <KpiCard Title="Longest run" Value="@NumberFormat.Integer(OverallLongest)" Unit="@NumberFormat.Noun(OverallLongest, "message")" />
+        <KpiCard Title="Top monologuist" Value="@TopMonologuistName" />
+    </KpiGrid>
+
+    <br/>
+
+    @if (IsGroup)
+    {
+        <Card Title="Monologues by member">
+            <GroupBreakdownTable Breakdown="@MonologueBreakdown" EmptyText="@NoMonologuesText"
+                                 BarValueAxisTitle="Monologues"
+                                 BarSeriesName="Monologues" />
+        </Card>
+    }
+    else
+    {
+        RenderFragment breakdownTable =
+            @<Table TItem="MonologueUserViewModel"
+                    DataSource="@UserViewModels"
+                    PageSize="@UserViewModels.Count"
+                    HidePagination="true"
+                    Bordered="true" Size="@TableSize.Small"
+                    RowKey="row => row.UserId">
+                <PropertyColumn Title="@ParticipantNoun" Property="@(row => row.Username)"><UserNameWithBullet Color="@ColorOfMember(context.UserId)" Name="@context.Username" MemberId="@context.UserId" /></PropertyColumn>
+                <PropertyColumn Title="Monologues" Property="@(row => row.MonologuesCount)" Align="ColumnAlign.Right">@Integer(context.MonologuesCount)</PropertyColumn>
+                <PropertyColumn Title="Longest" Property="@(row => row.LongestMonologueLength)" Align="ColumnAlign.Right">@Integer(context.LongestMonologueLength)</PropertyColumn>
+                <PropertyColumn Title="Average" Property="@(row => row.AverageMonologueLengthText)" Align="ColumnAlign.Right" />
+                <PropertyColumn Title="In monologues %" Property="@(row => row.MonologueMessagesPercentageText)" Align="ColumnAlign.Right" />
+            </Table>;
+
+        <ChartWithTableCard Title="@($"Monologues by {ParticipantNoun.ToLowerInvariant()}")" TableTitle="@($"Per-{ParticipantNoun.ToLowerInvariant()} breakdown")" Table="@breakdownTable">
+            <ApexChart TItem="MonologueUserViewModel" Height="@ChartHeights.Half" Options="@MonologuesPerUserChartOptions">
+                <ApexPointSeries TItem="MonologueUserViewModel"
+                                 Items="@UserViewModels"
+                                 SeriesType="SeriesType.Bar"
+                                 Name="Monologues"
+                                 XValue="@(model => model.Username)"
+                                 YValue="@(model => model.MonologuesCount)"
+                                 PointColor="@UserColor"
+                                 ShowDataLabels="true" />
+            </ApexChart>
+        </ChartWithTableCard>
+    }
+
+    <br/>
+
+    <Card Title="Monologue length distribution">
+        <Extra>
+            <ScaleModeSwitch @bind-Value="BucketScaleMode" @bind-Value:after="ApplyBucketScale" />
+        </Extra>
+        <ChildContent>
+            <ApexChart @key="@BucketScaleMode" TItem="LengthBucketViewModel" Height="@ChartHeights.FullWidth" Options="@BucketChartOptions">
+                @foreach (var seriesName in BucketUserNames)
+                {
+                    var capturedSeriesName = seriesName;
+                    <ApexPointSeries TItem="LengthBucketViewModel"
+                                     Items="@BucketViewModels"
+                                     SeriesType="SeriesType.Bar"
+                                     Name="@capturedSeriesName"
+                                     XValue="@(model => model.BucketLabel)"
+                                     YValue="@(model => ScaleY(model.CountsByUser.TryGetValue(capturedSeriesName, out var v) ? v : 0, BucketTotal, BucketScaleMode))"
+                                     ShowDataLabels="@BucketBarsLabeled" />
+                }
+            </ApexChart>
+        </ChildContent>
+    </Card>
+}

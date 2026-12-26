@@ -1,0 +1,51 @@
+/* The lower part of the conversation's header card, which draws the surface. */
+.period-filter {
+    padding: 10px 24px 12px;
+}
+
+.period-filter__row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px 16px;
+}
+
+.period-filter__title {
+    font-weight: 600;
+}
+
+.period-filter__presets {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 2px;
+}
+
+/* A disabled button swallows pointer events, so the tooltip listens on this wrapper instead. */
+.period-filter__disabled {
+    display: inline-block;
+    cursor: not-allowed;
+}
+
+.period-filter__disabled ::deep .ant-btn {
+    pointer-events: none;
+}
+
+.period-filter__row ::deep .period-filter__months {
+    width: 240px;
+}
+
+.period-filter__summary {
+    margin-left: auto;
+    color: var(--text-informative);
+    white-space: nowrap;
+}
+
+.period-filter__timeline {
+    margin-top: 8px;
+}
+
+.period-filter__caption {
+    color: var(--text-informative);
+    font-size: 12px;
+}

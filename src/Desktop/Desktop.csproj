@@ -1,0 +1,25 @@
+﻿<Project Sdk="Microsoft.NET.Sdk.Web">
+
+  <Import Project="..\Hosts.props" />
+
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+
+    <!-- The file the user starts carries the app's name, not this project's. -->
+    <AssemblyName>MultiMessengerAnalytics</AssemblyName>
+    <AssemblyTitle>MultiMessenger Analytics</AssemblyTitle>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="PhotinoX" Version="5.9.0" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <Content Include="..\Web\appsettings.json" Link="appsettings.json" CopyToOutputDirectory="PreserveNewest" />
+    <Content Include="..\Web\appsettings.Development.json" Link="appsettings.Development.json" CopyToOutputDirectory="PreserveNewest" Condition="Exists('..\Web\appsettings.Development.json')" />
+
+    <!-- The window reads every size of the icon from the file; the exe's own icon gives only one. -->
+    <Content Include="..\app.ico" Link="app.ico" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+
+</Project>

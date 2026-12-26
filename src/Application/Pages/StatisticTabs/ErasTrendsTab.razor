@@ -1,0 +1,77 @@
+@using MultiMessengerAnalytics.Application.Components.Charts
+@using MultiMessengerAnalytics.Application.Models
+@using MultiMessengerAnalytics.Application.Utilities
+@using MultiMessengerAnalytics.Domain.DataAnalysis.Modules.Trends.Eras
+@inherits ErasTrendsTabComponent
+
+<div class="eras-toolbar">
+    <Text Strong>Sensitivity</Text>
+    <RadioGroup @bind-Value="Sensitivity" ButtonStyle="@RadioButtonStyle.Solid">
+        <Radio RadioButton Value="@EraSensitivity.Fewer">Fewer eras</Radio>
+        <Radio RadioButton Value="@EraSensitivity.Balanced">Balanced</Radio>
+        <Radio RadioButton Value="@EraSensitivity.More">More eras</Radio>
+    </RadioGroup>
+</div>
+
+<br />
+
+@if (!Analysis.HasEras)
+{
+    <Empty Description="@NoErasText" />
+}
+else
+{
+    <Card>
+        <TitleTemplate>Eras<HelpHint Text="@ErasHint" /></TitleTemplate>
+        <Extra>
+            @if (ChartDimensions.Count > 1)
+            {
+                <RadioGroup @bind-Value="SelectedDimension" ButtonStyle="@RadioButtonStyle.Solid">
+                    @foreach (var dimension in ChartDimensions)
+                    {
+                        <Radio RadioButton Value="@dimension">@EraWriter.TitleOf(dimension)</Radio>
+                    }
+                </RadioGroup>
+            }
+        </Extra>
+        <ChildContent>
+            <div class="stat-note">@Reading</div>
+            @if (EndsChartAtTheLastMessage)
+            {
+                <div class="stat-note"><strong>@NoMessagesSinceText</strong> @ChartEndNote</div>
+            }
+            <ErasChart @key="@($"eras-{Sensitivity}-{SelectedDimension}")" Model="@Chart" />
+            <div class="stat-note">@CurrentEraText</div>
+        </ChildContent>
+    </Card>
+
+    <br />
+
+    <Card>
+        <TitleTemplate>What changed between eras<HelpHint Text="@WhatChangedHint" /></TitleTemplate>
+        <ChildContent>
+            <div class="eras-table">
+                <Table TItem="EraRow" DataSource="@EraRows" PageSize="@EraRows.Count" HidePagination="true" Bordered="true" Size="@TableSize.Small">
+                    <Column Title="Era" TData="int" Align="ColumnAlign.Right">@NumberFormat.Integer(context.Number)</Column>
+                    <Column Title="Period" TData="string" Align="ColumnAlign.Right" Class="eras-table__one-line">@context.Period</Column>
+                    <Column Title="Length" TData="string" Align="ColumnAlign.Right" Class="eras-table__one-line">@context.Length</Column>
+                    @foreach (var dimension in Dimensions)
+                    {
+                        if (ColumnHintOf(dimension) is { } hint)
+                        {
+                            <Column TData="string" Align="ColumnAlign.Right">
+                                <TitleTemplate>@Writer.ColumnTitleOf(dimension)<HelpHint Text="@hint" /></TitleTemplate>
+                                <ChildContent>@context.Levels[dimension]</ChildContent>
+                            </Column>
+                        }
+                        else
+                        {
+                            <Column Title="@Writer.ColumnTitleOf(dimension)" TData="string" Align="ColumnAlign.Right">@context.Levels[dimension]</Column>
+                        }
+                    }
+                    <Column Title="What changed" TData="string">@context.WhatChanged</Column>
+                </Table>
+            </div>
+        </ChildContent>
+    </Card>
+}

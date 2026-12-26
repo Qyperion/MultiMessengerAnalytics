@@ -1,0 +1,37 @@
+@attribute [Route(AppRoutes.Groups)]
+@using MultiMessengerAnalytics.Application.Extensions
+@using MultiMessengerAnalytics.Application.Utilities
+@inherits GroupsDashboardComponent
+
+@{
+    var progress = GetScoutingProgress();
+}
+
+<PageHeading Title="@List.Title" Trail="@([PageCrumb.Of(List)])" Facts="@HeaderFacts(progress)" />
+
+@if (!AppState.IsConversationListLoaded)
+{
+    <ConversationListLoading><Skeleton Active="true" /></ConversationListLoading>
+}
+else
+{
+    @* An empty list has nothing to scout, so its toolbar is the first thing under the heading. *@
+    if (progress.Total > 0)
+    {
+        <ScoutingProgressPanel Progress="@progress" CountsLabel="Message counts" PhotosLabel="@PhotosLabel" ShowsPhotos="@ShowsPhotos" />
+    }
+
+    <ConversationListToolbar OffersRefresh="@OffersRefresh" IsRefreshBlocked="@IsRefreshBlocked" IsRefreshing="@AppState.IsRefreshingConversations"
+                             OnRefresh="RefreshList" SearchText="@SearchText" OnSearch="OnChangeSearch" />
+
+    <ConversationListTable State="@TableOf([.. FilteredRows])">
+        <OwnColumns>
+            @if (ShowsMembers)
+            {
+                <Column Title="Members" TData="int" DataIndex="MembersCount" DefaultSortOrder="@RememberedSortOf("MembersCount")" Sortable Align="ColumnAlign.Right">
+                    <MembersCountCell Count="@context.ReportedMembersCount" />
+                </Column>
+            }
+        </OwnColumns>
+    </ConversationListTable>
+}

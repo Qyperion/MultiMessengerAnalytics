@@ -1,0 +1,39 @@
+@using MultiMessengerAnalytics.Application.Models.Global
+@inherits GlobalStatusCardComponent
+
+@if (!CountsNoOneAsOwner)
+{
+    <GlobalRunBanner HasSummaries="false" RunStateChanged="OnRunStateChangedAsync" />
+
+    @switch (ShownStage)
+    {
+        case GlobalStartStage.NotSummarized:
+            <GlobalFirstRunCard Facts="@FirstRunFacts" OnChoose="ChooseChats" OnNotNow="PutOffAsync" />
+            break;
+        case GlobalStartStage.Summarized:
+            <div class="global-status">
+                <div class="global-status__badge">
+                    <FaIcon Icon="@Fas.ChartColumn" />
+                </div>
+                <div class="global-status__main">
+                    <div class="global-status__title">
+                        Global statistics
+                        <Tag Color="@(IsUpToDate ? TagColor.Green : TagColor.Gold)">@StatusLabel</Tag>
+                    </div>
+                    <div class="global-status__text">@CoverageLine</div>
+                </div>
+                <div class="global-status__actions">
+                    @if (!DemoMode.IsOn)
+                    {
+                        <Button OnClick="ChooseChats">Manage chats</Button>
+                    }
+                    <Button Type="@(OffersUpdate ? ButtonType.Default : ButtonType.Primary)" OnClick="OpenStatistics">Open statistics</Button>
+                    @if (OffersUpdate)
+                    {
+                        <Button Type="@ButtonType.Primary" Icon="@UpdateIcon" OnClick="UpdateAsync">Update</Button>
+                    }
+                </div>
+            </div>
+            break;
+    }
+}

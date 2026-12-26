@@ -1,0 +1,3 @@
+﻿namespace MultiMessengerAnalytics.ConversationProvider.Signal;
+
+public class SignalConversationProvider : ConversationProviderBase<SignalConversationProviderInfo, SignalProviderFactory>;

@@ -1,0 +1,7 @@
+@inherits HelpHintComponent
+
+@if (!string.IsNullOrEmpty(Text))
+{
+    @* A click on a sortable column's "?" must not re-sort. The word joiner keeps the "?" on the label's last line. *@
+    <span class="help-hint-anchor" @onclick:stopPropagation="true">&#x2060;<Tooltip OverlayClassName="@OverlayClass"><TitleTemplate>@Text@if (SettingsHref is { } href) { <SettingsLink Before=" " Href="@href" /> }</TitleTemplate><ChildContent><Icon Type="@IconType.Outline.QuestionCircle" Class="help-hint" /></ChildContent></Tooltip></span>
+}

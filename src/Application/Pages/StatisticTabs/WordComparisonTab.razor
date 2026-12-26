@@ -1,0 +1,138 @@
+@using MultiMessengerAnalytics.Application.Extensions
+@using MultiMessengerAnalytics.Application.Utilities
+@using MultiMessengerAnalytics.Application.Charting
+@inherits WordComparisonTabComponent
+
+<section class="stat-section">
+    <Card Title="Word length distribution" Bordered>
+        <Extra>
+            @if (HasTextMessages)
+            {
+                <RadioGroup @bind-Value="LengthDistributionScale" ButtonStyle="@RadioButtonStyle.Solid">
+                    <Radio RadioButton Value="@DistributionScaleMode.Absolute">Count</Radio>
+                    <Radio RadioButton Value="@DistributionScaleMode.Percent">Percent</Radio>
+                </RadioGroup>
+            }
+        </Extra>
+        <ChildContent>
+            @if (!HasTextMessages)
+            {
+                <div class="stat-note">@NoTextMessagesLine</div>
+            }
+            else
+            {
+                <ApexChart TItem="ChartPoint" @key="@LengthDistributionScale" Height="@ChartHeights.FullWidth" Options="@LengthDistributionOptions">
+                    @foreach (var series in LengthDistributionSeries)
+                    {
+                        <ApexPointSeries TItem="ChartPoint"
+                                         Name="@series.DisplayName"
+                                         Items="@series.Points"
+                                         SeriesType="SeriesType.Line"
+                                         XValue="@((ChartPoint chartInfo) => chartInfo.X)"
+                                         YValue="@((ChartPoint chartInfo) => chartInfo.Y)"
+                                         ShowDataLabels="false" />
+                    }
+                </ApexChart>
+            }
+        </ChildContent>
+    </Card>
+</section>
+
+@if (IsGroup)
+{
+    <section class="stat-section">
+        <Card Title="Words by member">
+            <GroupBreakdownTable Breakdown="@WordsBreakdown" EmptyText="@($"No words {InChatOrPeriod}.")" BarValueAxisTitle="Words" BarSeriesName="Words" />
+        </Card>
+    </section>
+}
+
+@if (HasUserComparison && HasComparisonBlocks)
+{
+    <WordsComparisonPrivateSection UsersStatistics="@UsersStatistics"
+                                   WordComparisonChartItems="@WordComparisonChartItems"
+                                   EmojiComparisonChartItems="@EmojiComparisonChartItems"
+                                   WordComparisonBars="@WordComparisonBars"
+                                   EmojiComparisonBars="@EmojiComparisonBars"
+                                   WordsComparisonChartOptions="@WordsComparisonChartOptions"
+                                   EmojisComparisonChartOptions="@EmojisComparisonChartOptions"
+                                   ExclusiveWordsRows="@ExclusiveWordsRows"
+                                   ParticipantNoun="@ParticipantNoun" />
+}
+
+@if (HasSignatureWords)
+{
+    <section class="stat-section">
+        <Card Bordered>
+            <TitleTemplate>Signature words<HelpHint Text="@SignatureWordsHint" /></TitleTemplate>
+            <ChildContent>
+                <p class="stat-note">Listed from the most distinctive word; “Uses” is how often it was written.</p>
+                <Row Gutter="16">
+                    @foreach (var column in SignatureColumns)
+                    {
+                        <AntDesign.Col Span="@SignatureColumnSpan">
+                            <UserNameWithBullet Color="@column.Color" Name="@column.Name" MemberId="@column.MemberId" />
+                            @if (column.Words.Count == 0)
+                            {
+                                <div class="stat-note">No word stands out.</div>
+                            }
+                            else
+                            {
+                                <Table TItem="SignatureWord" DataSource="@column.Words" PageSize="@column.Words.Count"
+                                       HidePagination="true" Bordered="true" Size="@TableSize.Small">
+                                    <Column Title="Word" TData="string"><span class="signature-token">@context.Word</span></Column>
+                                    <Column Title="Uses" TData="int" Align="ColumnAlign.Right" Width="@StatisticsDisplayConstants.Tables.CountColumnWidth">@NumberFormat.Integer(context.Count)</Column>
+                                </Table>
+                            }
+                        </AntDesign.Col>
+                    }
+                </Row>
+            </ChildContent>
+        </Card>
+    </section>
+}
+
+@if (HasCatchphrases)
+{
+    <section class="stat-section">
+        <Card Bordered>
+            <TitleTemplate>Catchphrases<HelpHint Text="@CatchphrasesHint" /></TitleTemplate>
+            <ChildContent>
+                <Row Gutter="16">
+                    @foreach (var column in CatchphraseColumns)
+                    {
+                        <AntDesign.Col Span="@CatchphraseColumnSpan">
+                            <UserNameWithBullet Color="@column.Color" Name="@column.Name" MemberId="@column.MemberId" />
+                            @if (column.Catchphrases.Count == 0)
+                            {
+                                <div class="stat-note">No message repeated word for word.</div>
+                            }
+                            else
+                            {
+                                <Table TItem="Catchphrase" DataSource="@column.Catchphrases" PageSize="@column.Catchphrases.Count"
+                                       HidePagination="true" Bordered="true" Size="@TableSize.Small">
+                                    <Column Title="Message" TData="string"><span class="signature-token">@context.Phrase</span></Column>
+                                    <Column Title="Times" TData="int" Align="ColumnAlign.Right" Width="@StatisticsDisplayConstants.Tables.CountColumnWidth">@NumberFormat.Integer(context.Count)</Column>
+                                </Table>
+                            }
+                        </AntDesign.Col>
+                    }
+                </Row>
+                @if (IsGroup && CatchphraseColumns.Count == 0)
+                {
+                    <div class="stat-note">No message repeated word for word.</div>
+                }
+                else if (MembersWithoutCatchphrases is [_, ..] members)
+                {
+                    <div class="stat-note members-without-phrases">
+                        @("No message repeated word for word: ")
+                        @for (int i = 0; i < members.Count; i++)
+                        {
+                            <MemberLink Name="@members[i].Name" MemberId="@members[i].MemberId" />@(i < members.Count - 1 ? ", " : ".")
+                        }
+                    </div>
+                }
+            </ChildContent>
+        </Card>
+    </section>
+}

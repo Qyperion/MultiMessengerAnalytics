@@ -1,0 +1,47 @@
+@attribute [Route(AppRoutes.Channels)]
+@using MultiMessengerAnalytics.Application.Extensions
+@using MultiMessengerAnalytics.Application.Utilities
+@inherits ChannelsDashboardComponent
+
+@{
+    var progress = GetScoutingProgress();
+}
+
+<PageHeading Title="@List.Title" Trail="@([PageCrumb.Of(List)])" Facts="@HeaderFacts(progress)" />
+
+@if (!AppState.IsConversationListLoaded)
+{
+    <ConversationListLoading><Skeleton Active="true" /></ConversationListLoading>
+}
+else
+{
+    @* An empty list has nothing to scout, so its toolbar is the first thing under the heading. *@
+    if (progress.Total > 0)
+    {
+        <ScoutingProgressPanel Progress="@progress" CountsLabel="Post counts" PhotosLabel="@PhotosLabel" ShowsPhotos="@ShowsPhotos" />
+    }
+
+    <ConversationListToolbar OffersRefresh="@OffersRefresh" IsRefreshBlocked="@IsRefreshBlocked" IsRefreshing="@AppState.IsRefreshingConversations"
+                             OnRefresh="RefreshList" SearchText="@SearchText" OnSearch="OnChangeSearch" />
+
+    <ConversationListTable State="@TableOf([.. FilteredRows])">
+        <OwnColumns>
+            <Column Title="Username" TData="string" DataIndex="Username" DefaultSortOrder="@RememberedSortOf("Username")" Sortable>
+                @if (!string.IsNullOrEmpty(context.Username))
+                {
+                    <span>@UsernameLabel.Of(context.Username)</span>
+                }
+                else
+                {
+                    <span class="calculating-text">private</span>
+                }
+            </Column>
+            @if (ShowsSubscribers)
+            {
+                <Column Title="Subscribers" TData="int" DataIndex="SubscribersCount" DefaultSortOrder="@RememberedSortOf("SubscribersCount")" Sortable Align="ColumnAlign.Right">
+                    <MembersCountCell Count="@context.ReportedSubscribersCount" UnreportedHint="@ChannelTableRowViewModel.UnreportedSubscribersHint(AppState.Services.MessengerName)" />
+                </Column>
+            }
+        </OwnColumns>
+    </ConversationListTable>
+}

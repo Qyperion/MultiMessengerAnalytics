@@ -1,0 +1,16 @@
+@inherits StatTabRowStripComponent
+
+<Tabs ActiveKey="@ActiveKey" ActiveKeyChanged="ActiveKeyChanged" Size="@TabSize.Large" Type="@TabType.Card" Class="full-width-flex-tabs">
+    @foreach (var item in Items)
+    {
+        <TabPane Key="@item.PaneKey">
+            <TabTemplate>
+                <StatTabRowTitle Item="@item" />
+            </TabTemplate>
+            <ChildContent>
+                <PageContents />
+                <DynamicComponent Type="@item.ComponentType" Parameters="@TabParametersOf(item)" />
+            </ChildContent>
+        </TabPane>
+    }
+</Tabs>

@@ -1,0 +1,155 @@
+.home-profile {
+    margin: 4px 0 var(--space-lg);
+    padding: 22px 28px;
+    background: #fff;
+    border-radius: var(--radius-card);
+    box-shadow: var(--shadow-card);
+}
+
+.home-profile__head {
+    display: flex;
+    align-items: center;
+    gap: 22px;
+}
+
+.home-profile__head ::deep .ant-avatar {
+    flex: none;
+}
+
+.home-profile__main {
+    flex: 1;
+    min-width: 0;
+}
+
+.home-profile__hello {
+    color: var(--text-secondary);
+    font-size: 14px;
+}
+
+.home-profile__name {
+    font-size: 28px;
+    font-weight: 600;
+    line-height: 36px;
+    color: var(--text-heading);
+}
+
+.home-profile__line {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--space-xs);
+    margin-top: 4px;
+    color: var(--text-muted);
+}
+
+.home-profile__dot {
+    color: var(--text-secondary);
+}
+
+.home-profile__line ::deep .ant-tag {
+    margin-right: 0;
+}
+
+.home-profile__head ::deep .home-profile__toggle {
+    align-self: flex-start;
+    margin-top: 34px;
+}
+
+.home-profile__head ::deep .home-profile__toggle i,
+.home-profile__head ::deep .home-profile__toggle svg {
+    font-size: 11px;
+    margin-left: 6px;
+}
+
+.home-profile__details {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-md) 48px;
+    margin-top: 20px;
+    padding-top: var(--space-md);
+    border-top: 1px solid var(--border-split);
+}
+
+.home-profile__detail-label {
+    color: var(--text-secondary);
+    font-size: 13px;
+}
+
+.home-profile__detail-value {
+    color: var(--text-heading);
+    font-weight: 600;
+}
+
+.home-sections {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: var(--space-md);
+}
+
+.home-section {
+    display: block;
+    padding: 18px 22px 16px;
+    background: #fff;
+    border-radius: var(--radius-card);
+    box-shadow: var(--shadow-card);
+    transition: transform 0.12s, box-shadow 0.12s;
+}
+
+.home-section:hover {
+    transform: translateY(-3px);
+    box-shadow: var(--shadow-card-lifted);
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .home-section {
+        transition: none;
+    }
+
+    .home-section:hover {
+        transform: none;
+    }
+}
+
+.home-section__top {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    color: var(--text-informative);
+}
+
+.home-section__top ::deep i,
+.home-section__top ::deep svg {
+    color: var(--text-secondary);
+    font-size: 13px;
+}
+
+.home-section:hover .home-section__top ::deep i,
+.home-section:hover .home-section__top ::deep svg {
+    color: var(--primary);
+}
+
+.home-section__count {
+    display: flex;
+    align-items: center;
+    gap: var(--space-sm);
+    margin: 6px 0 4px;
+    font-size: 30px;
+    line-height: 40px;
+    color: var(--text-heading);
+}
+
+.home-section__count ::deep i,
+.home-section__count ::deep svg {
+    font-size: 22px;
+}
+
+.home-section__count ::deep .home-section__skeleton .ant-skeleton-button {
+    width: 96px;
+    height: 40px;
+}
+
+.home-section__facts {
+    min-height: 22px;
+    color: var(--text-secondary);
+    font-size: 13px;
+}

@@ -1,0 +1,13 @@
+@inherits TileRowComponent
+
+<div class="wrapped-tiles">
+    @for (int index = 0; index < Tiles.Count; index++)
+    {
+        var tile = Tiles[index];
+        <div class="wrapped-tile wr-rise" style="@WrappedCss.RowOrder(index)">
+            <div class="wrapped-tile__label">@tile.Label</div>
+            <div class="wrapped-tile__value @WrappedTextLineComponent.ToneClass(tile.Tone)">@tile.Value</div>
+            <div class="wrapped-tile__caption">@tile.Caption</div>
+        </div>
+    }
+</div>

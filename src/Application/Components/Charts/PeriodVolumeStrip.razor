@@ -1,0 +1,15 @@
+@inherits PeriodVolumeStripComponent
+
+<ApexChart TItem="PeriodVolume" @key="AxisKey" Height="@StripHeightPx" Options="@Options">
+    <ApexPointSeries TItem="PeriodVolume"
+                     Name="Messages"
+                     Items="Periods"
+                     SeriesType="SeriesType.Area"
+                     XValue="@((PeriodVolume period) => period.Label)"
+                     YValue="@((PeriodVolume period) => (decimal?)period.Messages)"
+                     ShowDataLabels="false" />
+</ApexChart>
+@if (Note is { } note)
+{
+    <div class="period-volume-strip__note">@note</div>
+}

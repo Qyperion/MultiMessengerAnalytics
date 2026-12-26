@@ -1,0 +1,3 @@
+﻿namespace MultiMessengerAnalytics.ConversationProvider.Messenger;
+
+public class MessengerConversationProvider : ConversationProviderBase<MessengerConversationProviderInfo, MessengerProviderFactory>;

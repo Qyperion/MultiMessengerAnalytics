@@ -1,0 +1,67 @@
+@using MultiMessengerAnalytics.Domain.Models
+@using Message = MultiMessengerAnalytics.Domain.Models.Message
+@using MultiMessengerAnalytics.Application.Utilities
+@using MultiMessengerAnalytics.Domain.Utilities.Extensions
+@inherits ChannelDebugTabComponent
+
+<Alert Type="@AlertType.Warning"
+       Message="Debug view"
+       Description="Raw per-post view: text, media, flags and the subscriber-tier counters (views / forwards / comments / reactions) exactly as the channel pipeline cached them. Intended for manual verification."
+       ShowIcon="true" />
+
+<div class="debug-summary">
+    <KpiCard Variant="@KpiCardVariant.Plain" Title="Posts" Value="@TotalPostsValue" />
+    <KpiCard Variant="@KpiCardVariant.Plain" Title="Posts reporting views" Value="@NumberFormat.Integer(PostsWithViews)" />
+</div>
+
+<Table TItem="Message" DataSource="@Posts" PageSize="@StatisticsDisplayConstants.Tables.ChannelDebugPageSize" Size="@TableSize.Small" Bordered="true">
+    <ChildContent>
+        <PropertyColumn Title="Date" Property="@(c => c.Date)" Sortable>@IsoTimestamp.ToMinute(context.Date)</PropertyColumn>
+        <Column Title="Flags" TData="object">
+            @if (context.IsPost)
+            {
+                <Tag Color="@TagColor.Blue">post</Tag>
+            }
+            @if (context.IsForwarded)
+            {
+                <Tag Color="@TagColor.Purple">forwarded</Tag>
+            }
+            @if (!string.IsNullOrEmpty(context.PostAuthor))
+            {
+                <Tag Color="@TagColor.Gold">@context.PostAuthor</Tag>
+            }
+            @if (context.EditDate.HasValue)
+            {
+                <Tag Color="@TagColor.GeekBlue">edited</Tag>
+            }
+        </Column>
+        <Column Title="Media" TData="object">
+            @if (context.Media is { Type: not MediaType.None })
+            {
+                <Tag Color="@TagColor.Volcano">@context.Media.Type</Tag>
+            }
+        </Column>
+        <PropertyColumn Title="Text" Property="@(c => c.Text)" Sortable>
+            <div class="debug-text">@context.Text</div>
+        </PropertyColumn>
+        <PropertyColumn Title="Length" Property="@(c => (c.Text ?? string.Empty).Length)" Align="ColumnAlign.Right" Sortable />
+        <Column Title="Views" TData="string" Align="ColumnAlign.Right">@Counter(context.Views)</Column>
+        <Column Title="Forwards" TData="string" Align="ColumnAlign.Right">@Counter(context.ForwardsCount)</Column>
+        <Column Title="Comments" TData="string" Align="ColumnAlign.Right">@Counter(context.CommentsCount)</Column>
+        <Column Title="Reactions" TData="int" Align="ColumnAlign.Right">
+            @context.ReactionsCount
+            @if (context.Reactions is { Count: > 0 })
+            {
+                <div class="debug-chips">
+                    @foreach (var reaction in context.Reactions)
+                    {
+                        <span class="debug-reaction" title="@(reaction.IsCustomEmoji ? "custom emoji" : "")">@reaction.Emoji×@reaction.Count</span>
+                    }
+                </div>
+            }
+        </Column>
+    </ChildContent>
+    <PaginationTemplate Context="pager">
+        <TablePagination Total="@pager.Total" PageSize="@pager.PageSize" Current="@pager.PageIndex" OnChange="@pager.HandlePageChange" Unit="post" />
+    </PaginationTemplate>
+</Table>

@@ -1,0 +1,11 @@
+.global-chats__metric {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin-bottom: 16px;
+}
+
+.global-chats__metric-label {
+    font-size: 13px;
+    color: var(--text-muted);
+}

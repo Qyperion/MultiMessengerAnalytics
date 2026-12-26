@@ -1,0 +1,18 @@
+@using MultiMessengerAnalytics.Application.Models.Global
+@using MultiMessengerAnalytics.Application.Utilities
+@inherits ResponseLeagueTableComponent
+
+<div class="global-relationships__section-label">@Title</div>
+<Table TItem="ResponseLeagueEntry" DataSource="@Rows" PageSize="@PageSize" Bordered="true" Size="@TableSize.Small">
+    <ChildContent>
+        <Column Title="#" TData="int" Align="ColumnAlign.Right">@context.Rank</Column>
+        <Column Title="Chat" TData="string">
+            <a href="@GlobalPresentationContext.DrillThrough(context.ChatKey)">@context.Name</a>
+        </Column>
+        <Column Title="@ResponseTitle" TData="string" Align="ColumnAlign.Right">@FormatGap(context.Median)</Column>
+        <Column Title="Messages" TData="int" Align="ColumnAlign.Right">@NumberFormat.Integer(context.MessagesCount)</Column>
+    </ChildContent>
+    <PaginationTemplate Context="pager">
+        <TablePagination Total="@pager.Total" PageSize="@pager.PageSize" Current="@pager.PageIndex" OnChange="@pager.HandlePageChange" Unit="chat" />
+    </PaginationTemplate>
+</Table>

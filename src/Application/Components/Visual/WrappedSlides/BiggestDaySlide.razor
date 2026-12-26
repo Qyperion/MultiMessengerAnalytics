@@ -1,0 +1,14 @@
+@inherits BiggestDaySlideComponent
+
+<WrappedSlideFrame Slide="@Slide"
+                   Layout="WrappedFrameLayout.Split"
+                   HeadlineSize="WrappedHeadlineSize.Large"
+                   OnRead="@ReadTheDay"
+                   ReadLabel="Read the day">
+    <div class="wrapped-biggest-day">
+        <YearCalendar Year="@Slide.Data.Year" Days="@Slide.Data.PersonalCalendar.Days" Peak="@Day.Day" Streak="@Slide.Streak" />
+        <div class="wrapped-biggest-day__legend">
+            Each square is a day; <span class="wrapped-biggest-day__swatch"></span> @Legend
+        </div>
+    </div>
+</WrappedSlideFrame>

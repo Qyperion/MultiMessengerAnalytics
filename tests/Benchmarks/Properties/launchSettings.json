@@ -1,0 +1,30 @@
+{
+  "$schema": "https://json.schemastore.org/launchsettings.json",
+  "profiles": {
+    "Benchmark (Quiet)": {
+      "commandName": "Project",
+      "commandLineArgs": "",
+      "workingDirectory": "$(ProjectDir)"
+    },
+    "Benchmark (Verbose)": {
+      "commandName": "Project",
+      "commandLineArgs": "--verbose",
+      "workingDirectory": "$(ProjectDir)"
+    },
+    "Benchmark (Dry Run)": {
+      "commandName": "Project",
+      "commandLineArgs": "--job dry",
+      "workingDirectory": "$(ProjectDir)"
+    },
+    "Benchmark (Short Run)": {
+      "commandName": "Project",
+      "commandLineArgs": "--job short",
+      "workingDirectory": "$(ProjectDir)"
+    },
+    "Memory Report": {
+      "commandName": "Project",
+      "commandLineArgs": "--memory-report",
+      "workingDirectory": "$(ProjectDir)"
+    }
+  }
+}

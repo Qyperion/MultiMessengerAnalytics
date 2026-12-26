@@ -1,0 +1,59 @@
+@using MultiMessengerAnalytics.Application.Charting
+@inherits InfluenceTrendsTabComponent
+
+<MissingDataNote Text="@EngagementNote" />
+
+<TrendGroupingBar @bind-Value="SelectedGrouping" />
+
+@if (!HasData)
+{
+    <Empty Description="@NoEngagementOverTimeText" />
+}
+else
+{
+    <Card Title="Received engagement over time">
+        <div class="stat-note">@ChartCaption</div>
+        <ApexChart TItem="TrendChartPoint" @key="@($"influence-trends-{SelectedGrouping}")" Height="@ChartHeights.FullWidth" Options="EngagementChartOptions">
+            @foreach (var series in EngagementSeries)
+            {
+                <ApexPointSeries TItem="TrendChartPoint" Name="@series.Name" Items="series.Points" SeriesType="SeriesType.Line"
+                                 XValue="@(point => point.Period)" YValue="@(point => point.Value)" ShowDataLabels="false" />
+            }
+        </ApexChart>
+        <PartialPeriodNote Marks="@EngagementPartialPeriods" />
+    </Card>
+
+    @if (HasMovers)
+    {
+        <br />
+
+        <KpiGrid>
+            @if (Rising is not null)
+            {
+                <KpiCard Title="Rising" Value="@Rising.Name" Caption="@MoverCaption(Rising)">
+                    <PrefixTemplate><FaIcon Icon="@Fas.ArrowTrendUp" Class="trend-up" /></PrefixTemplate>
+                </KpiCard>
+            }
+            @if (Cooling is not null)
+            {
+                <KpiCard Title="Cooling" Value="@Cooling.Name" Caption="@MoverCaption(Cooling)">
+                    <PrefixTemplate><FaIcon Icon="@Fas.ArrowTrendDown" Class="trend-down" /></PrefixTemplate>
+                </KpiCard>
+            }
+        </KpiGrid>
+    }
+
+    <br />
+
+    <Row>
+        <AntDesign.Col Span="24">
+            <Card Title="Received engagement by member">
+                <div class="received-engagement">
+                    <GroupBreakdownTable EmptyText="@NoEngagementText" Caption="@BreakdownCaption"
+                                         Breakdown="@EngagementBreakdown"
+                                         ShowBar="false" />
+                </div>
+            </Card>
+        </AntDesign.Col>
+    </Row>
+}

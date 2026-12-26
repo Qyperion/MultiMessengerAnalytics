@@ -1,0 +1,91 @@
+.member-color-legend {
+    position: relative;
+    display: flex;
+    align-items: center;
+    gap: 20px;
+    min-height: 46px;
+    margin-bottom: var(--space-md);
+    padding: 0 16px;
+    background: var(--surface-subtle);
+    border-radius: var(--radius-card);
+}
+
+.member-color-legend__toggle {
+    display: inline-flex;
+    flex: none;
+    align-items: center;
+    gap: 12px;
+    padding: 12px 0;
+    border: 0;
+    background: none;
+    color: var(--text-heading);
+    font-size: 14px;
+    line-height: 22px;
+    white-space: nowrap;
+    cursor: pointer;
+}
+
+.member-color-legend__toggle ::deep .anticon {
+    font-size: 12px;
+    transform: rotate(90deg);
+    transition: transform 0.24s;
+}
+
+.member-color-legend--collapsed .member-color-legend__toggle ::deep .anticon {
+    transform: none;
+}
+
+/* Hidden rather than removed, so the row keeps its width for the browser to measure while the chips are away. */
+.member-color-legend__chips {
+    display: flex;
+    flex: 1 1 0;
+    min-width: 0;
+    align-items: center;
+    gap: 18px;
+    overflow: hidden;
+}
+
+.member-color-legend--collapsed .member-color-legend__chips {
+    visibility: hidden;
+}
+
+.member-color-legend__extra {
+    flex: none;
+}
+
+.member-color-legend__measure {
+    position: absolute;
+    top: 0;
+    left: 0;
+    display: flex;
+    width: max-content;
+    visibility: hidden;
+    pointer-events: none;
+}
+
+.member-color-legend__chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 13px;
+    line-height: 1.4;
+    white-space: nowrap;
+    cursor: default;
+}
+
+.member-color-legend__chip--more {
+    padding: 0 8px;
+    border: 1px dashed rgba(0, 0, 0, 0.25);
+    border-radius: 10px;
+    color: var(--text-informative);
+}
+
+.member-color-legend__name {
+    color: rgba(0, 0, 0, 0.75);
+}
+
+.member-color-legend__folded {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+}

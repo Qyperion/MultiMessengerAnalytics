@@ -1,0 +1,4 @@
+@using MultiMessengerAnalytics.Application.Charting
+@inherits StyleParallelChartComponent
+
+<SafeEChart Owner="@this" Options="@Options" UpdateOptions="@ChartUpdates.Replace" Height="@ChartHeight" EmptyText="@EmptyText" />

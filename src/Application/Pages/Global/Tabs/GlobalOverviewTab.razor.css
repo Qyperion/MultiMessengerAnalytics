@@ -1,0 +1,9 @@
+.global-overview__donuts {
+    margin-top: 8px;
+}
+
+/* At 1080 px the scrollbar leaves a long duration a few pixels short; wrapped, it would drop below the icon and
+   stretch the row, so it runs into the tile's padding instead. */
+.global-overview ::deep .kpi-card .ant-statistic-content {
+    white-space: nowrap;
+}

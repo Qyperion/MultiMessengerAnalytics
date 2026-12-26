@@ -1,0 +1,76 @@
+@using MultiMessengerAnalytics.Application.Utilities
+@inherits StorageAndPrivacyCardComponent
+
+<Card Bordered Class="settings-card">
+    <ChildContent>
+        <div class="settings-rows settings-rows--button-heads">
+            <SettingRow Icon="@Fas.FolderOpen" Title="Data folder">
+                <Control>
+                    @if (DataFolder.CanOpen)
+                    {
+                        <Button OnClick="@OpenDataFolder">
+                            <TextWithIcon Text="Open data folder" Icon="@Fas.FolderOpen" />
+                        </Button>
+                    }
+                    else
+                    {
+                        <Button OnClick="@CopyDataFolderPath">
+                            <TextWithIcon Text="Copy path" Icon="@Fas.Copy" />
+                        </Button>
+                    }
+                </Control>
+                <Description>
+                    <div class="settings-path"><Text Code>@DataFolder.Path</Text></div>
+                    @FolderContents
+                </Description>
+            </SettingRow>
+            <SettingRow Icon="@Fas.HardDrive" Title="On disk" ExampleCaption="@null">
+                <Control>
+                    @if (StorageUsage is { } usage)
+                    {
+                        <span class="settings-size">@usage.Total</span>
+                    }
+                    else if (!StorageUsageUnavailable)
+                    {
+                        <Spin Size="@SpinSize.Small" />
+                    }
+                </Control>
+                <Description>For all accounts signed in here.</Description>
+                <Example>
+                    @if (StorageUsage is { } usage)
+                    {
+                        <span>
+                            @foreach (var (index, part) in UsageParts(usage).Index())
+                            {
+                                <text>@(index > 0 ? " · " : null)@part.Label <b>@part.Size</b></text>
+                            }
+                        </span>
+                    }
+                    else if (StorageUsageUnavailable)
+                    {
+                        <span>The folder could not be measured.</span>
+                    }
+                    else
+                    {
+                        <span>Measuring the folder…</span>
+                    }
+                </Example>
+            </SettingRow>
+            <SettingRow Icon="@Fas.Lock" Title="Encrypted for each account">
+                <Description>
+                    Messages and photos are stored encrypted with a key of the account that downloaded or imported them,
+                    so another account signed in here cannot read them. @StoredKeyText.Protection
+                    @WhatItReads
+                </Description>
+            </SettingRow>
+            <SettingRow Icon="@Fas.TrashCan" Title="@AccountDeletionPrompt.ActionName" Danger>
+                <Control>
+                    <Button Danger OnClick="@AskToDeleteAccountData">Clear…</Button>
+                </Control>
+                <Description>@DeleteDescription</Description>
+            </SettingRow>
+        </div>
+    </ChildContent>
+</Card>
+
+<DeleteAccountDataDialog Prompt="@AccountDeletion" SignedInSessionId="@SignedInSessionId" />

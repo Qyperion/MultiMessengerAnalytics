@@ -1,0 +1,8 @@
+@inherits PhotoDaySlideComponent
+
+<WrappedSlideFrame Slide="@Slide" OnRead="@ReadTheDay" ReadLabel="Read the day">
+    <div class="wrapped-photo-day">
+        <DotAxis Dots="@Dots" Length="@WholeDay" />
+        <HourTicks Start="@Slide.Data.DayStart" Length="@WholeDay" EveryHours="@TickEveryHours" />
+    </div>
+</WrappedSlideFrame>

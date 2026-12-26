@@ -1,0 +1,17 @@
+.export-places {
+    margin: 0 0 8px;
+}
+
+.export-steps__list {
+    margin: 0;
+    padding-left: 18px;
+    list-style: decimal;
+}
+
+.export-steps__list li + li {
+    margin-top: 4px;
+}
+
+.export-places__note {
+    margin: 8px 0 0;
+}

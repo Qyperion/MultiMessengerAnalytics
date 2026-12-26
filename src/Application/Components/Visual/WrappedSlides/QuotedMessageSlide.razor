@@ -1,0 +1,8 @@
+@inherits QuotedMessageSlideComponent
+
+<WrappedSlideFrame Slide="@Slide" OnRead="@ShowInChat">
+    @if (Message.Preview.Length > 0)
+    {
+        <QuoteBlock Text="@Message.Preview" Byline="@Byline" Color="@AuthorColor" />
+    }
+</WrappedSlideFrame>

@@ -1,0 +1,34 @@
+@using MultiMessengerAnalytics.Application.Charting
+@inherits CompositionTrendCardComponent
+
+<Card>
+    <TitleTemplate>
+        <div class="trends-card-header">
+            <span>@Title</span>
+            <RadioGroup TValue="CompositionDisplayMode" Value="@Mode" ValueChanged="@ModeChanged" ButtonStyle="@RadioButtonStyle.Solid">
+                <Radio RadioButton Value="@CompositionDisplayMode.Absolute">Count</Radio>
+                <Radio RadioButton Value="@CompositionDisplayMode.Percent">Percent</Radio>
+            </RadioGroup>
+        </div>
+    </TitleTemplate>
+    <ChildContent>
+        <div class="stat-note">
+            Each @Unit goes into one bucket by a fixed priority: @Priority.
+        </div>
+        <ApexChart TItem="TrendChartPoint" @key="@ChartKey" Height="@ChartHeights.FullWidth" Options="Options">
+            @foreach (var series in Series)
+            {
+                <ApexPointSeries TItem="TrendChartPoint" Name="@series.Name" Items="series.Points" SeriesType="SeriesType.Area"
+                                 XValue="@(point => point.Period)" YValue="@(point => point.Value)" ShowDataLabels="false" />
+            }
+        </ApexChart>
+        @if (Mode == CompositionDisplayMode.Percent && Volumes is { } volumes)
+        {
+            <PeriodVolumeStrip Periods="@volumes" Granularity="@Granularity" PartialPeriods="@PartialPeriods" CursorGroup="@CursorGroup" />
+        }
+        else
+        {
+            <PartialPeriodNote Marks="@PartialPeriods" />
+        }
+    </ChildContent>
+</Card>

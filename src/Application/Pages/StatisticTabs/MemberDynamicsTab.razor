@@ -1,0 +1,143 @@
+@using MultiMessengerAnalytics.Application.Styling
+@using MultiMessengerAnalytics.Application.Utilities
+@using MultiMessengerAnalytics.Domain.DataAnalysis.Modules.Membership
+@using MultiMessengerAnalytics.Application.Charting
+@using static MultiMessengerAnalytics.Application.Charting.ApexChartOptionsFactory
+@inherits MemberDynamicsTabComponent
+
+@{
+    RenderFragment FirstDaysCell(NewcomerRow newcomer, string text) =>
+        @<text>@if (newcomer.JoinedBeforeHistory)
+        {
+            <Tooltip Title="@JoinedBeforeHistoryHint"><span>@text</span></Tooltip>
+        }
+        else
+        {
+            @text
+        }</text>;
+}
+
+<MissingDataNote Text="@LeftOutNote" />
+
+@if (TellsMemberEvents)
+{
+    <Card Title="Membership change">
+        @if (!HasGrowth)
+        {
+            <Empty Description="@MembershipEventText.NoHistory(ShownPeriod)" />
+        }
+        else
+        {
+            <ApexChart TItem="GrowthPoint" Options="@GrowthChartOptions" Height="@ChartHeights.FullWidth">
+                <ApexPointSeries TItem="GrowthPoint"
+                                 Items="GrowthCurve"
+                                 SeriesType="SeriesType.Line"
+                                 Name="Net members"
+                                 XValue="@(point => (decimal)ChartTime.AxisMs(point.Date))"
+                                 YValue="@(point => (decimal)point.Cumulative)"
+                                 ShowDataLabels="false" />
+            </ApexChart>
+
+            <div class="member-dynamics__caption">@GrowthCaption</div>
+
+            <div class="member-dynamics__kpis">
+                <Row Gutter="16">
+                    <AntDesign.Col Span="6">
+                        <KpiCard Variant="@KpiCardVariant.Plain" Title="Joins recorded" Value="@NumberFormat.Integer(JoinedCount)" />
+                    </AntDesign.Col>
+                    <AntDesign.Col Span="6">
+                        <KpiCard Variant="@KpiCardVariant.Plain" Title="Leaves recorded" Value="@NumberFormat.Integer(LeftCount)" />
+                    </AntDesign.Col>
+                </Row>
+            </div>
+        }
+    </Card>
+
+    <br />
+}
+
+@if (ShowsNewcomers)
+{
+    <Card Title="Newcomer integration">
+        @if (!HasNewcomers)
+        {
+            <Empty Description="@NoNewcomersText" />
+        }
+        else
+        {
+            <div class="stat-note">@NewcomerSummary</div>
+            <CappedRows TItem="NewcomerRow" Items="@Newcomers" Noun="joins" InvolvesMember="@((row, memberId) => row.UserId == memberId)" Context="capped">
+                <Table TItem="NewcomerRow"
+                       DataSource="@capped.Rows"
+                       PageSize="@capped.Rows.Count"
+                       HidePagination="true"
+                       Bordered="true"
+                       Size="@TableSize.Small"
+                       RowKey="row => row.Sequence"
+                       RowClassName="@capped.RowClass">
+                    <Column Title="Member" TData="string"><UserNameWithBullet Color="@ColorOfMember(context.UserId)" Name="@context.Name" MemberId="@context.UserId" /></Column>
+                    <Column Title="Joined" TData="DateTime" Align="ColumnAlign.Right">@DateFormat.Day(context.JoinDate)</Column>
+                    <Column Title="First message" TData="string" Align="ColumnAlign.Right">
+                        @(context.FirstMessage is { } first ? DateFormat.Day(first) : NoFirstMessageText(context))
+                    </Column>
+                    <Column Title="Time to first message" TData="string" Align="ColumnAlign.Right">@FirstDaysCell(context, context.TimeToFirst)</Column>
+                    @if (TellsReplies)
+                    {
+                        <Column Title="Got a reply" TData="string" Align="ColumnAlign.Center">@FirstDaysCell(context, context.GotReplyMark)</Column>
+                    }
+                    <Column Title="@MessagesInWindowTitle" TData="string" Align="ColumnAlign.Right">@FirstDaysCell(context, context.MessagesInWindowText)</Column>
+                </Table>
+            </CappedRows>
+        }
+    </Card>
+
+    <br />
+}
+
+<Card>
+    <TitleTemplate>Activity recency<HelpHint Text="@HintOf(MetricKey.MemberRecency)" /></TitleTemplate>
+    <ChildContent>
+        <Row Gutter="16">
+            <AntDesign.Col Span="10">
+                <ApexChart TItem="RecencySlice" Options="@RecencyChartOptions" Height="@ChartHeights.Pie">
+                    <ApexPointSeries TItem="RecencySlice"
+                                     Items="RecencySlices"
+                                     SeriesType="SeriesType.Donut"
+                                     XValue="@(slice => slice.Label)"
+                                     YValue="@(slice => (decimal)slice.Count)"
+                                     ShowDataLabels="true" />
+                </ApexChart>
+            </AntDesign.Col>
+            <AntDesign.Col Span="14">
+                <div class="member-dynamics__section-label">Who has gone quiet</div>
+                @if (!HasQuietMembers)
+                {
+                    <Empty Description="@EveryoneActiveText" />
+                }
+                else
+                {
+                    if (QuietDaysCountedTo is { } countedTo)
+                    {
+                        <div class="stat-note">@countedTo</div>
+                    }
+                    <CappedRows TItem="RecencyRow" Items="@QuietMembers" InvolvesMember="@((row, memberId) => row.UserId == memberId)" Context="capped">
+                        <Table TItem="RecencyRow"
+                               DataSource="@capped.Rows"
+                               PageSize="@capped.Rows.Count"
+                               HidePagination="true"
+                               Bordered="true"
+                               Size="@TableSize.Small"
+                               RowClassName="@capped.RowClass">
+                            <Column Title="Member" TData="string"><UserNameWithBullet Color="@ColorOfMember(context.UserId)" Name="@context.Name" MemberId="@context.UserId" /></Column>
+                            <Column Title="Status" TData="string" Align="ColumnAlign.Center">
+                                <Tag Color="@context.StatusColor">@context.Status</Tag>
+                            </Column>
+                            <Column Title="Last active" TData="DateTime" Align="ColumnAlign.Right">@DateFormat.Day(context.LastActive)</Column>
+                            <Column Title="Days quiet" TData="int" Align="ColumnAlign.Right">@NumberFormat.Integer(context.DaysQuiet)</Column>
+                        </Table>
+                    </CappedRows>
+                }
+            </AntDesign.Col>
+        </Row>
+    </ChildContent>
+</Card>

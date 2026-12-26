@@ -1,0 +1,13 @@
+{
+  "TelegramApiConfiguration": {
+    "ApiId": 666939,
+    "ApiHash": "faef88fa03a13a655bb1a825bda79372",
+    "RateLimiting": {
+      "Mode": "Reactive",
+      "FloodRetryThresholdSeconds": 0,
+      "RequestsPerWindow": 30,
+      "WindowSizeSeconds": 31,
+      "MinDelayBetweenRequestsMs": 300
+    }
+  }
+}

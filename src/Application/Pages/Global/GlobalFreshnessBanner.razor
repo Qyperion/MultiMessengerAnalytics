@@ -1,0 +1,39 @@
+@using MultiMessengerAnalytics.Application.Utilities
+@inherits GlobalFreshnessBannerComponent
+
+<div class="global-stats-freshness">
+    <Alert Type="@AlertType.Warning" ShowIcon="true">
+        <MessageTemplate>
+            <div class="global-stats-freshness__line">
+                <span>@Wording.FreshnessSummary(Freshness.NeedsDownloadCount, Freshness.NeedsRecomputeCount)</span>
+                <Popover Placement="@Placement.BottomLeft">
+                    <ContentTemplate>
+                        <div class="global-stats-stale-list">
+                            <StaleChatList Title="@NewMessagesTitle" Names="@StaleDownloadNames" Cap="@StaleListCap" />
+                            <StaleChatList Title="Summarized under previous settings:" Names="@StaleRecomputeNames" Cap="@StaleListCap" Hint="@RecomputeHint" />
+                        </div>
+                    </ContentTemplate>
+                    <ChildContent>
+                        <Button Type="@ButtonType.Link" Size="@ButtonSize.Small">Which chats?</Button>
+                    </ChildContent>
+                </Popover>
+                @if (Freshness.NeedsDownloadCount > 0)
+                {
+                    <Tooltip Title="@RefreshHint">
+                        <Button Type="@ButtonType.Primary" Size="@ButtonSize.Small" Icon="@(Wording.Downloads ? IconType.Outline.Download : IconType.Outline.Reload)" OnClick="RefreshAsync">
+                            Refresh @NumberFormat.Integer(Freshness.NeedsDownloadCount)
+                        </Button>
+                    </Tooltip>
+                }
+                @if (Freshness.NeedsRecomputeCount > 0)
+                {
+                    <Tooltip Title="@RecomputeHint">
+                        <Button Size="@ButtonSize.Small" Icon="@IconType.Outline.Reload" OnClick="RecomputeAsync">
+                            Recompute @NumberFormat.Integer(Freshness.NeedsRecomputeCount)
+                        </Button>
+                    </Tooltip>
+                }
+            </div>
+        </MessageTemplate>
+    </Alert>
+</div>

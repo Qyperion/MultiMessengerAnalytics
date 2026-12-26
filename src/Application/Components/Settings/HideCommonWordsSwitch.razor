@@ -1,0 +1,13 @@
+@inherits HideCommonWordsSwitchComponent
+
+<Space Align="@SpaceAlign.Center" Class="hide-common-words">
+    <SpaceItem>
+        <PreferenceSwitch Value="@HideCommonWords" ValueChanged="@OnHideCommonWordsChanged" />
+    </SpaceItem>
+    <SpaceItem>
+        <span class="hide-common-words__label">
+            Hide common words
+            <HelpHint Text="@Hint" />
+        </span>
+    </SpaceItem>
+</Space>

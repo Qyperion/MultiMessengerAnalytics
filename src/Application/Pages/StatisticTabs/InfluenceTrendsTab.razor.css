@@ -1,0 +1,4 @@
+/* Three narrow columns: across the card they would leave a best period far from its member. */
+.received-engagement ::deep .ant-table-wrapper {
+    max-width: 560px;
+}

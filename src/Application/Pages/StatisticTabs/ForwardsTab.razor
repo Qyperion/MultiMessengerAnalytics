@@ -1,0 +1,116 @@
+@using MultiMessengerAnalytics.Application.Charting
+@using MultiMessengerAnalytics.Application.Utilities
+@inherits ForwardsTabComponent
+
+@{
+    if (Forwards is not { HasForwards: true } forwards)
+    {
+        <Empty Description="@NoForwardsText" />
+        return;
+    }
+}
+
+<MissingDataNote Text="@ForwardsNote" />
+
+<KpiGrid>
+    <KpiCard Title="Forwarded" Value="@Integer(forwards.TotalForwardedCount)" />
+    <KpiCard Title="@ShareOfMessagesTitle" Value="@ForwardedShareOfMessages" />
+    @if (TellsForwardSources && HasSources)
+    {
+        <KpiCard Title="Sources" Value="@Integer(DistinctSourceCount)" />
+    }
+    @if (MedianAge is { } medianAge)
+    {
+        <KpiCard Title="Median age" Value="@medianAge" Hint="@ForwardAgeHint" />
+    }
+</KpiGrid>
+
+<br/>
+
+@if (!HasOneParticipant)
+{
+    <Row Gutter="16">
+        <AntDesign.Col Span="24">
+            @if (IsGroup)
+            {
+                <Card Title="Forwards by member">
+                    <GroupBreakdownTable Breakdown="@ForwardsBreakdown" EmptyText="@NoForwardsText"
+                                         BarValueAxisTitle="Forwarded"
+                                         BarSeriesName="Forwarded" />
+                </Card>
+            }
+            else
+            {
+                <UserStatTable Title="Forwarded messages" Stats="@TableStats" Users="@UsersStatistics" />
+            }
+        </AntDesign.Col>
+    </Row>
+
+    <br/>
+}
+
+<Row Gutter="16">
+    @if (TellsForwardSources)
+    {
+    <AntDesign.Col Span="12">
+        <Card Title="Top forward sources">
+            <StatSection HasData="@HasSources" EmptyDescription="No forward sources.">
+                <TreemapChart Tiles="@SourceTiles" />
+                <Table TItem="ForwardSourceRow" DataSource="@VisibleSources" PageSize="@VisibleSources.Count"
+                       HidePagination="true" Bordered="true" Size="@TableSize.Small" RowKey="r => r.Rank">
+                    <Column Title="#" TData="int" Align="ColumnAlign.Right">@context.Rank</Column>
+                    <Column Title="Source" TData="string">
+                        @context.Name
+                        @if (context.IsHidden)
+                        {
+                            <HiddenSourceMark />
+                        }
+                    </Column>
+                    <Column Title="Count" TData="int" Align="ColumnAlign.Right">@Integer(context.Count)</Column>
+                    <Column Title="Share" TData="string" Align="ColumnAlign.Right">@NumberFormat.Percent(context.Share)</Column>
+                </Table>
+                @if (HasMoreSources)
+                {
+                    <div class="forwards-note">Showing top @Integer(VisibleSources.Count) of @Integer(DistinctSourceCount) sources.</div>
+                }
+            </StatSection>
+        </Card>
+    </AntDesign.Col>
+    }
+    <AntDesign.Col Span="@ContentMixSpan">
+        <div class="forwards-side-column">
+            <Card Title="Forwarded content mix">
+                <ApexChart TItem="ForwardContentViewModel" Height="@ChartHeights.Half" Options="@ContentMixOptions">
+                    <ApexPointSeries TItem="ForwardContentViewModel"
+                                     Items="ContentMixViewModels"
+                                     SeriesType="SeriesType.Donut"
+                                     XValue="@((ForwardContentViewModel m) => m.Name)"
+                                     YValue="@((ForwardContentViewModel m) => m.Value)"
+                                     ShowDataLabels="true" />
+                </ApexChart>
+            </Card>
+
+            @if (HasAgeData)
+            {
+                <Card>
+                    <TitleTemplate>Forward age distribution<HelpHint Text="@ForwardAgeHint" /></TitleTemplate>
+                    <ChildContent>
+                        <ApexChart TItem="ForwardAgeViewModel" Height="@AgeChartHeight" Options="@AgeChartOptions">
+                            <ApexPointSeries TItem="ForwardAgeViewModel"
+                                             Items="AgeViewModels"
+                                             SeriesType="SeriesType.Bar"
+                                             Name="Forwards"
+                                             XValue="@((ForwardAgeViewModel m) => m.Label)"
+                                             YValue="@((ForwardAgeViewModel m) => m.Count)"
+                                             ShowDataLabels="true" />
+                        </ApexChart>
+                        @if (ClockSkewNote is not null)
+                        {
+                            <div class="forwards-note">@ClockSkewNote</div>
+                        }
+                    </ChildContent>
+                </Card>
+            }
+        </div>
+    </AntDesign.Col>
+</Row>

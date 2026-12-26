@@ -1,0 +1,5 @@
+blank_issues_enabled: true
+contact_links:
+- name: A security hole
+  url: https://github.com/Qyperion/MultiMessengerAnalytics/security/advisories/new
+  about: Tell it privately, so that it is closed before others read of it.

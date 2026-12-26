@@ -1,0 +1,34 @@
+@using MultiMessengerAnalytics.Application.Utilities
+@inherits MemberScopePickerComponent
+
+@if (HasChoice)
+{
+    <div class="member-scope-picker">
+        @if (IsGroup)
+        {
+            <Select TItem="string"
+                    TItemValue="string"
+                    Value="@SelectedKey"
+                    ValueChanged="OnGroupKeyChanged"
+                    EnableSearch
+                    Style="width: 360px;">
+                <SelectOptions>
+                    @foreach (var option in GroupOptions)
+                    {
+                        <SelectOption TItem="string" TItemValue="string" Value="@option.Id" Label="@option.Label" />
+                    }
+                </SelectOptions>
+            </Select>
+        }
+        else
+        {
+            @* RadioGroup, not Segmented: AntDesign Segmented throws NRE in ChangeValue on the "All" entry's null Value. *@
+            <RadioGroup TValue="string" Value="@SelectedMemberId" ValueChanged="OnPrivateValueChanged" ButtonStyle="RadioButtonStyle.Solid">
+                @foreach (var usersStatistic in Statistics.UsersStatistics)
+                {
+                    <Radio RadioButton Value="@(usersStatistic.User?.Id)">@MemberDisplayName.OfScope(usersStatistic)</Radio>
+                }
+            </RadioGroup>
+        }
+    </div>
+}

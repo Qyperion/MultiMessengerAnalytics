@@ -1,0 +1,20 @@
+@inherits DayClockComponent
+
+<svg class="wrapped-clock" viewBox="@ViewBox" role="img" aria-label="Messages by hour of the day">
+    <circle class="wrapped-clock__face" r="@FaceRadius"></circle>
+    @foreach (var sector in Sectors)
+    {
+        <path class="wrapped-clock__sector @(sector.IsEmpty ? "is-empty" : null)" d="@sector.Path" style="@sector.Style">
+            <title>@sector.Title</title>
+        </path>
+    }
+    @foreach (var tick in Ticks)
+    {
+        <g><text class="wrapped-clock__hour" x="@tick.X" y="@tick.Y">@tick.Label</text></g>
+    }
+    <text class="wrapped-clock__caption" y="@CaptionY">24 h</text>
+    @for (int index = 0; index < Series.Count; index++)
+    {
+        <g><text class="wrapped-clock__name" y="@NameY(index)" style="@NameStyle(Series[index])">@Series[index].Name</text></g>
+    }
+</svg>

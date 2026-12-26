@@ -1,0 +1,372 @@
+# Common words of Russian: pronouns, prepositions, conjunctions, particles, auxiliary and modal verbs.
+# Word rankings hide them unless the user shows common words; word counts never do.
+# One lower-case word per line; a line starting with # is a comment.
+#
+# Source: the Snowball Russian stop word list (https://snowballstem.org/algorithms/russian/stop.txt), BSD 3-Clause
+# License, kept to its function words and extended with their inflected forms, the spellings with "ё" (words with
+# ё and е stay distinct here) and other function words.
+#
+# Copyright (c) 2001, Dr Martin Porter
+# Copyright (c) 2004,2005, Richard Boulton
+# Copyright (c) 2013, Yoshiki Shibukawa
+# Copyright (c) 2006-2025, Olly Betts
+# All rights reserved.
+#
+# Redistribution and use in source and binary forms, with or without
+# modification, are permitted provided that the following conditions
+# are met:
+#
+#   1. Redistributions of source code must retain the above copyright notice,
+#      this list of conditions and the following disclaimer.
+#   2. Redistributions in binary form must reproduce the above copyright notice,
+#      this list of conditions and the following disclaimer in the documentation
+#      and/or other materials provided with the distribution.
+#   3. Neither the name of the Snowball project nor the names of its contributors
+#      may be used to endorse or promote products derived from this software
+#      without specific prior written permission.
+#
+# THIS SOFTWARE IS PROVIDED BY THE COPYRIGHT HOLDERS AND CONTRIBUTORS "AS IS" AND
+# ANY EXPRESS OR IMPLIED WARRANTIES, INCLUDING, BUT NOT LIMITED TO, THE IMPLIED
+# WARRANTIES OF MERCHANTABILITY AND FITNESS FOR A PARTICULAR PURPOSE ARE
+# DISCLAIMED. IN NO EVENT SHALL THE COPYRIGHT OWNER OR CONTRIBUTORS BE LIABLE FOR
+# ANY DIRECT, INDIRECT, INCIDENTAL, SPECIAL, EXEMPLARY, OR CONSEQUENTIAL DAMAGES
+# (INCLUDING, BUT NOT LIMITED TO, PROCUREMENT OF SUBSTITUTE GOODS OR SERVICES;
+# LOSS OF USE, DATA, OR PROFITS; OR BUSINESS INTERRUPTION) HOWEVER CAUSED AND ON
+# ANY THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY, OR TORT
+# (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE OF THIS
+# SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
+
+# personal and reflexive pronouns
+я
+меня
+мне
+мной
+мною
+ты
+тебя
+тебе
+тобой
+тобою
+он
+его
+него
+ему
+нему
+им
+ним
+нем
+нём
+она
+ее
+её
+нее
+неё
+ей
+ней
+ею
+нею
+оно
+мы
+нас
+нам
+нами
+вы
+вас
+вам
+вами
+они
+их
+них
+ими
+ними
+себя
+себе
+собой
+собою
+
+# possessive pronouns
+мой
+моя
+мое
+моё
+мои
+моего
+моей
+моему
+моим
+моих
+мою
+твой
+твоя
+твое
+твоё
+твои
+твоего
+твоей
+твоему
+твоим
+твоих
+твою
+свой
+своя
+свое
+своё
+свои
+своего
+своей
+своему
+своим
+своих
+свою
+наш
+наша
+наше
+наши
+нашего
+нашей
+нашему
+нашим
+наших
+нашу
+ваш
+ваша
+ваше
+ваши
+вашего
+вашей
+вашему
+вашим
+ваших
+вашу
+
+# demonstrative, interrogative, relative, definite and indefinite pronouns
+этот
+эта
+это
+эти
+этого
+этой
+этому
+этим
+этих
+этом
+эту
+тот
+та
+то
+те
+того
+той
+тому
+тем
+тех
+том
+ту
+такой
+такая
+такое
+такие
+такого
+такую
+таких
+кто
+кого
+кому
+кем
+ком
+что
+чего
+чему
+чем
+чём
+какой
+какая
+какое
+какие
+какого
+какую
+каких
+который
+которая
+которое
+которые
+которого
+которой
+котором
+которых
+чей
+весь
+вся
+всё
+все
+всего
+всей
+всем
+всех
+всю
+сам
+сама
+само
+сами
+самого
+самой
+кто-то
+что-то
+какой-то
+какая-то
+какие-то
+как-то
+где-то
+когда-то
+чего-то
+чем-то
+кого-то
+кому-то
+нибудь
+никто
+ничто
+ничего
+
+# prepositions
+в
+во
+на
+с
+со
+к
+ко
+у
+о
+об
+обо
+от
+до
+из
+за
+по
+под
+над
+при
+про
+без
+для
+через
+перед
+между
+после
+около
+кроме
+вокруг
+среди
+вместо
+из-за
+
+# conjunctions
+и
+а
+но
+да
+или
+либо
+ни
+если
+чтобы
+чтоб
+потому
+поэтому
+хотя
+хоть
+будто
+также
+тоже
+зато
+однако
+причем
+причём
+
+# particles
+не
+же
+ж
+бы
+б
+ли
+вот
+ну
+уж
+уже
+еще
+ещё
+даже
+лишь
+только
+вон
+разве
+ведь
+неужели
+пусть
+вроде
+именно
+просто
+
+# pronominal adverbs
+так
+как
+там
+тут
+здесь
+туда
+сюда
+оттуда
+отсюда
+где
+куда
+откуда
+когда
+тогда
+теперь
+сейчас
+потом
+всегда
+никогда
+иногда
+опять
+снова
+зачем
+почему
+сколько
+
+# adverbs of degree and modal words
+очень
+более
+больше
+много
+мало
+совсем
+почти
+чуть
+слишком
+вообще
+конечно
+кажется
+
+# auxiliary and modal verbs
+быть
+был
+была
+было
+были
+буду
+будешь
+будет
+будем
+будете
+будут
+будь
+есть
+нет
+может
+можно
+надо
+нужно
+нельзя

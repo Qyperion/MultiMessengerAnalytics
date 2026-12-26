@@ -1,0 +1,17 @@
+.search-found {
+    margin: 16px 0 12px;
+    font-weight: 500;
+}
+
+.hit-text.collapsed {
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 3;
+    line-clamp: 3;
+    overflow: hidden;
+}
+
+.hit-text-toggle {
+    display: inline-block;
+    margin-top: 2px;
+}

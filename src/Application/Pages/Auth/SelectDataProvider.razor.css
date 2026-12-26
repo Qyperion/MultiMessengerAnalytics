@@ -1,0 +1,82 @@
+.sign-in-provider ::deep .ant-btn {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    height: 48px;
+    font-size: 16px;
+    font-weight: 500;
+}
+
+.sign-in-provider ::deep img {
+    width: 26px;
+    height: 26px;
+    border-radius: 50%;
+    background: #fff;
+}
+
+.sign-in-provider__hint {
+    margin: 10px 0 0;
+    text-align: center;
+}
+
+.sign-in-ways {
+    display: grid;
+    grid-auto-flow: column;
+    grid-auto-columns: minmax(0, 1fr);
+    gap: 12px;
+}
+
+.sign-in-way {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 8px;
+    padding: 16px 12px;
+    text-align: center;
+    transition: border-color 0.2s, box-shadow 0.2s;
+}
+
+.sign-in-way--account {
+    border-color: var(--primary);
+    box-shadow: 0 0 0 1px var(--primary) inset;
+}
+
+.sign-in-way:hover:not(:disabled),
+.sign-in-way:focus-visible {
+    border-color: var(--primary);
+    box-shadow: 0 0 0 1px var(--primary) inset, 0 2px 8px rgba(24, 144, 255, 0.18);
+    outline: none;
+}
+
+.sign-in-way__icon {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    height: 44px;
+    font-size: 36px;
+    color: var(--primary);
+}
+
+.sign-in-way__icon ::deep img {
+    width: 44px;
+    height: 44px;
+}
+
+.sign-in-way__title {
+    font-size: 15px;
+    font-weight: 600;
+    color: var(--text-heading);
+}
+
+.sign-in-way__source {
+    font-size: 12px;
+    line-height: 1.25;
+    color: var(--text-secondary);
+}
+
+.sign-in-way__hint {
+    font-size: 13px;
+    line-height: 1.45;
+    color: var(--text-informative);
+}

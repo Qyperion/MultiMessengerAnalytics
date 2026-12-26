@@ -1,0 +1,14 @@
+@using MultiMessengerAnalytics.Application.Utilities
+@inherits EmojiRowComponent
+
+<h3 class="wrapped-emojis__title">@Title</h3>
+<div class="wrapped-emojis">
+    @for (int index = 0; index < Reactions.Count; index++)
+    {
+        var reaction = Reactions[index];
+        <div class="wrapped-emojis__item wr-rise" style="@ItemStyle(index)">
+            <span class="wrapped-emojis__glyph">@reaction.Emoji</span>
+            @NumberFormat.Integer(reaction.Count)
+        </div>
+    }
+</div>

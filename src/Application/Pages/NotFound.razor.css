@@ -1,0 +1,13 @@
+/* The block of AntDesign's Result with an icon of its own: a compass in a soft circle instead of the 404 picture. */
+.not-found__icon {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 96px;
+    height: 96px;
+    margin: 0 auto 24px;
+    border-radius: 50%;
+    background: var(--primary-bg);
+    color: var(--primary);
+    font-size: 44px;
+}

@@ -1,0 +1,119 @@
+@using MultiMessengerAnalytics.Application.Extensions
+@using MultiMessengerAnalytics.Application.Utilities
+@using MultiMessengerAnalytics.Domain.Utilities.Extensions
+@using MultiMessengerAnalytics.Application.Charting
+@inherits ReplyStatisticsTabComponent
+
+<MissingDataNote Text="@ReplyLinksNote" />
+
+@if (ReplyStats is { } replies)
+{
+    <Card Title="Explicit replies overview">
+        <p class="stat-note">@ExplicitRepliesNote</p>
+        <Row Gutter="16">
+            <AntDesign.Col Span="12">
+                <Row Gutter="16" Class="kpi-mini-grid">
+                    <AntDesign.Col Span="12">
+                        <KpiCard Variant="@KpiCardVariant.Plain" Title="Total replies" Value="@NumberFormat.Integer(replies.TotalReplies)" />
+                    </AntDesign.Col>
+                    <AntDesign.Col Span="12">
+                        <KpiCard Variant="@KpiCardVariant.Plain" Title="Reply %" Value="@NumberFormat.PercentValue(replies.ReplyPercentage)" />
+                    </AntDesign.Col>
+                    <AntDesign.Col Span="12">
+                        <KpiCard Variant="@KpiCardVariant.Plain" Title="Non-reply messages" Value="@NumberFormat.Integer(replies.NonReplyMessagesCount)" />
+                    </AntDesign.Col>
+                    <AntDesign.Col Span="12">
+                        <KpiCard Variant="@KpiCardVariant.Plain" Title="Average chain length" Hint="@HintOf(MetricKey.ReplyChain)" Value="@AvgChainLengthText(replies)" Unit="@AvgChainLengthUnit(replies)" Caption="@LongestChainCaption(replies)" />
+                    </AntDesign.Col>
+                    <AntDesign.Col Span="12">
+                        <KpiCard Variant="@KpiCardVariant.Plain" Title="Average response time" Value="@replies.AverageResponseTimeMinutes.FormatMinutesAsDuration()" />
+                    </AntDesign.Col>
+                    <AntDesign.Col Span="12">
+                        <KpiCard Variant="@KpiCardVariant.Plain" Title="Median response time" Value="@replies.MedianResponseTimeMinutes.FormatMinutesAsDuration()" />
+                    </AntDesign.Col>
+                    <AntDesign.Col Span="12">
+                        <KpiCard Variant="@KpiCardVariant.Plain" Title="Fastest response" Value="@replies.FastestResponseTimeMinutes.FormatMinutesAsDuration()" />
+                    </AntDesign.Col>
+                    <AntDesign.Col Span="12">
+                        <KpiCard Variant="@KpiCardVariant.Plain" Title="Slowest response" Value="@replies.SlowestResponseTimeMinutes.FormatMinutesAsDuration()" />
+                    </AntDesign.Col>
+                </Row>
+            </AntDesign.Col>
+            <AntDesign.Col Span="12">
+                @if (HasResponseTimeBuckets(replies))
+                {
+                    <div class="split-chart-title">Response-time distribution</div>
+                    <ApexChart TItem="ChartPoint"
+                               Height="@ChartHeights.Half"
+                               Options="@HistogramOptions(replies)">
+                        <ApexPointSeries TItem="ChartPoint"
+                                         Items="@HistogramPoints(replies)"
+                                         SeriesType="SeriesType.Bar"
+                                         Name="Replies"
+                                         XValue="@(point => point.X)"
+                                         YValue="@(point => point.Y)"
+                                         ShowDataLabels="true" />
+                    </ApexChart>
+                }
+                else
+                {
+                    <Empty Description="@NoResponseTimesText(replies)" />
+                }
+            </AntDesign.Col>
+        </Row>
+    </Card>
+
+    @if (!HasOneParticipant)
+    {
+        <br />
+
+        <Row>
+            <AntDesign.Col Span="24">
+                @if (IsGroup)
+                {
+                    <Card Title="Replies by member">
+                        <GroupBreakdownTable Breakdown="@RepliesBreakdown" EmptyText="@($"No replies {InChatOrPeriod}.")"
+                                             BarValueAxisTitle="Replies"
+                                             BarSeriesName="Replies" />
+                    </Card>
+                }
+                else
+                {
+                    <UserStatTable Title="@($"Replies by {ParticipantNoun.ToLowerInvariant()}")" Stats="@TableStats" Users="@UsersStatistics" />
+                }
+            </AntDesign.Col>
+        </Row>
+    }
+}
+
+@if (!HasOneParticipant)
+{
+    @if (ReplyStats is not null)
+    {
+        <br />
+    }
+
+    <Card Title="Conversational response time">
+        <p class="stat-note">@LatencyIntro</p>
+        @if (IsGroup)
+        {
+            @if (LatencyBreakdown.HasRows)
+            {
+                <GroupBreakdownTable Title="Fastest responders" EmptyText="@($"No member has enough answered turns {InPeriodOrYet}.")"
+                                     Breakdown="@LatencyBreakdown"
+                                     BarValueAxisTitle="Median response"
+                                     BarSeriesName="Median response"
+                                     BarValueUnit="@LatencyBarUnit"
+                                     BarValueDecimals="0" />
+            }
+            else
+            {
+                <Empty Description="@($"No member has enough answered turns {InPeriodOrYet}.")" />
+            }
+        }
+        else
+        {
+            <UserStatTable Stats="@LatencyStats" Users="@UsersStatistics" />
+        }
+    </Card>
+}

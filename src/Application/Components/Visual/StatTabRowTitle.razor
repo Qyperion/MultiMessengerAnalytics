@@ -1,0 +1,10 @@
+@inherits StatTabRowTitleComponent
+
+@if (Item.IsGuest)
+{
+    <span class="stat-tab-guest"><TextWithIcon Text="@Item.Title" Icon="@Item.Icon" /></span>
+}
+else
+{
+    <TextWithIcon Text="@Item.Title" Icon="@Item.Icon" />
+}

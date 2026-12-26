@@ -1,0 +1,4 @@
+@using MultiMessengerAnalytics.Application.Charting
+@inherits StreakTimelineComponent
+
+<SafeEChart Owner="@this" Options="@Options" UpdateOptions="@ChartUpdates.Replace" OnReady="@OnChartReady" Height="@ChartHeight" EmptyText="@EmptyText" />

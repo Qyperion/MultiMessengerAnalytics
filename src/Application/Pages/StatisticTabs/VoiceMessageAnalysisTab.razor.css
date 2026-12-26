@@ -1,0 +1,29 @@
+.voice-video-bar {
+    padding: 12px 0;
+}
+
+.voice-video-bar-track {
+    display: flex;
+    width: 100%;
+    height: 56px;
+    border-radius: 8px;
+    overflow: hidden;
+    background: var(--surface-muted);
+}
+
+.voice-video-bar-segment {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: white;
+    font-weight: 500;
+    transition: width 0.3s ease;
+    min-width: 0;
+}
+
+.voice-video-bar-label {
+    padding: 0 12px;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}

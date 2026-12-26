@@ -1,0 +1,290 @@
+@using AntDesign.TableModels
+@using MultiMessengerAnalytics.Application.Models.Debug
+@using MultiMessengerAnalytics.Domain.DataAnalysis.Debug
+@using MultiMessengerAnalytics.Domain.Models
+@using MultiMessengerAnalytics.Application.Utilities
+@inherits DebugTabComponent
+
+<Alert Type="@AlertType.Warning"
+       Message="Debug view"
+       Description="Raw per-message parse used to compute the statistics — words, sentences, emojis, links, char-case, punctuation, media/call facts and classification, exactly as the pipeline sees them. Intended for manual verification."
+       ShowIcon="true" />
+
+<div class="debug-toolbar">
+    <Space Align="@SpaceAlign.Center" Size="@("24")" Wrap>
+        <SpaceItem>
+            <Space Align="@SpaceAlign.Center">
+                <SpaceItem><Switch @bind-Value="@TextOnly" OnChange="@((bool _) => ApplyFilters())" /></SpaceItem>
+                <SpaceItem><Text>Text messages only</Text></SpaceItem>
+            </Space>
+        </SpaceItem>
+
+        <SpaceItem>
+            <MemberScopePicker Statistics="@Statistics" @bind-Value="SelectedUserId" @bind-Value:after="ApplyFilters" />
+        </SpaceItem>
+
+        <SpaceItem>
+            <RadioGroup @bind-Value="View" ButtonStyle="RadioButtonStyle.Solid" OnChange="@((DebugView _) => OnViewChanged())">
+                <Radio RadioButton Value="@DebugView.Messages">Messages</Radio>
+                <Radio RadioButton Value="@DebugView.Sentences">Sentences</Radio>
+            </RadioGroup>
+        </SpaceItem>
+
+        <SpaceItem>
+            <Space Align="@SpaceAlign.Center">
+                <SpaceItem><Text Type="@TextElementType.Secondary">Starts with</Text></SpaceItem>
+                <SpaceItem>
+                    <RadioGroup @bind-Value="CaseFilter" ButtonStyle="RadioButtonStyle.Solid" OnChange="@((InitialCaseFilter _) => ApplyFilters())">
+                        <Radio RadioButton Value="@InitialCaseFilter.All">Any</Radio>
+                        <Radio RadioButton Value="@InitialCaseFilter.NotUppercase">Not uppercase</Radio>
+                        <Radio RadioButton Value="@InitialCaseFilter.Lowercase">Lowercase</Radio>
+                        <Radio RadioButton Value="@InitialCaseFilter.NonLetter">Non-letter</Radio>
+                        <Radio RadioButton Value="@InitialCaseFilter.Uppercase">Uppercase</Radio>
+                    </RadioGroup>
+                </SpaceItem>
+            </Space>
+        </SpaceItem>
+
+        <SpaceItem>
+            <Search Placeholder="Contains text…" @bind-Value="@SearchText" OnSearch="@(_ => ApplyFilters())" Style="width: 240px;" />
+        </SpaceItem>
+    </Space>
+</div>
+
+<div class="debug-case-summary">
+    <Text Type="@TextElementType.Secondary">@(View == DebugView.Sentences ? "Sentences" : "Messages") by initial char</Text>
+    <Tag Color="@TagColor.Green">Uppercase: <strong>@CaseStats.Uppercase</strong></Tag>
+    <Tag Color="@TagColor.Volcano">Lowercase: <strong>@CaseStats.Lowercase</strong></Tag>
+    <Tag Color="@TagColor.Default">Non-letter: <strong>@CaseStats.NonLetter</strong></Tag>
+    <Tag Color="@TagColor.Red">Not uppercase: <strong>@CaseStats.NotUppercase</strong></Tag>
+    <Tag Color="@TagColor.Blue">Uppercase % (of letters): <strong>@(UppercasePercentText)%</strong></Tag>
+</div>
+
+@if (View == DebugView.Messages)
+{
+<div class="debug-summary">
+    <KpiCard Variant="@KpiCardVariant.Plain" Title="Messages" Value="@NumberFormat.Integer(Summary.Messages)" />
+    <KpiCard Variant="@KpiCardVariant.Plain" Title="Text messages" Value="@NumberFormat.Integer(Summary.TextMessages)" />
+    <KpiCard Variant="@KpiCardVariant.Plain" Title="Words" Value="@NumberFormat.Integer(Summary.TotalWords)" />
+    <KpiCard Variant="@KpiCardVariant.Plain" Title="Distinct words" Value="@NumberFormat.Integer(Summary.DistinctWords)" />
+    <KpiCard Variant="@KpiCardVariant.Plain" Title="Sentences" Value="@NumberFormat.Integer(Summary.TotalSentences)" />
+    <KpiCard Variant="@KpiCardVariant.Plain" Title="Emojis" Value="@NumberFormat.Integer(Summary.TotalEmojis)" />
+    <KpiCard Variant="@KpiCardVariant.Plain" Title="Links" Value="@NumberFormat.Integer(Summary.TotalLinks)" />
+    <KpiCard Variant="@KpiCardVariant.Plain" Title="Distinct hosts" Value="@NumberFormat.Integer(Summary.DistinctHosts)" />
+    <KpiCard Variant="@KpiCardVariant.Plain" Title="Questions" Value="@NumberFormat.Integer(Summary.Questions)" />
+    <KpiCard Variant="@KpiCardVariant.Plain" Title="Shouting" Value="@NumberFormat.Integer(Summary.Shouting)" />
+    <KpiCard Variant="@KpiCardVariant.Plain" Title="Stretching" Value="@NumberFormat.Integer(Summary.Stretching)" />
+    <KpiCard Variant="@KpiCardVariant.Plain" Title="Media" Value="@NumberFormat.Integer(Summary.MediaMessages)" />
+    <KpiCard Variant="@KpiCardVariant.Plain" Title="Media size" Value="@Summary.TotalMediaSize.ToString()" />
+    <KpiCard Variant="@KpiCardVariant.Plain" Title="Calls" Value="@NumberFormat.Integer(Summary.Calls)" />
+    <KpiCard Variant="@KpiCardVariant.Plain" Title="Call time" Value="@DurationFormat.FromSeconds(Summary.TotalCallSeconds)" />
+    <KpiCard Variant="@KpiCardVariant.Plain" Title="Edited" Value="@NumberFormat.Integer(Summary.EditedMessages)" />
+    <KpiCard Variant="@KpiCardVariant.Plain" Title="Replies" Value="@NumberFormat.Integer(Summary.Replies)" />
+    <KpiCard Variant="@KpiCardVariant.Plain" Title="Reactions" Value="@NumberFormat.Integer(Summary.TotalReactions)" />
+</div>
+
+@if (Summary.CategoryCounts.Count > 0)
+{
+    <div class="debug-categories">
+        <Text Type="@TextElementType.Secondary">Composition categories</Text>
+        @foreach (var (category, count) in Summary.CategoryCounts)
+        {
+            <Tag Color="@TagColor.Default">@category: <strong>@count</strong></Tag>
+        }
+    </div>
+}
+
+<Table TItem="MessageParseDebugInfo"
+       DataSource="@PageRows"
+       PageSize="@PageSize"
+       PageIndex="@PageIndex"
+       Total="@Total"
+       RemoteDataSource
+       Size="@TableSize.Small"
+       Bordered="true"
+       OnChange="OnMessageQuery">
+    <ChildContent>
+        <PropertyColumn Title="Date" Property="@(c => c.Date)" Sortable>@IsoTimestamp.ToMinute(context.Date)</PropertyColumn>
+        <PropertyColumn Title="Sender" Property="@(c => ResolveUserName(c.FromId))" Sortable />
+        <Column Title="Flags" TData="object">
+            @if (!context.IsText)
+            {
+                <Tag Color="@TagColor.Default">non-text</Tag>
+            }
+            @if (context.IsForwarded)
+            {
+                <Tag Color="@TagColor.Purple">forwarded</Tag>
+            }
+            @if (context.IsQuestion)
+            {
+                <Tag Color="@TagColor.Blue">question</Tag>
+            }
+            @if (context.IsShouting)
+            {
+                <Tag Color="@TagColor.Red">shouting</Tag>
+            }
+            @if (context.IsStretching)
+            {
+                <Tag Color="@TagColor.Orange">stretching</Tag>
+            }
+            @if (context.IsMicro)
+            {
+                <Tag Color="@TagColor.Lime">micro</Tag>
+            }
+            @if (context.IsLong)
+            {
+                <Tag Color="@TagColor.Green">long</Tag>
+            }
+            @if (context.EditDate.HasValue)
+            {
+                <Tag Color="@TagColor.Gold">edited</Tag>
+            }
+            @if (!string.IsNullOrEmpty(context.ReplyToMessageId))
+            {
+                <Tag Color="@TagColor.GeekBlue">reply</Tag>
+            }
+        </Column>
+        <PropertyColumn Title="Category" Property="@(c => c.Category)" Sortable>
+            <Tag>@context.Category</Tag>
+        </PropertyColumn>
+        <PropertyColumn Title="Text" Property="@(c => c.Text)" Sortable>
+            <div class="debug-text">@context.Text</div>
+            @if (context.IsText && context.TextWithoutLinks != context.Text)
+            {
+                <div class="debug-text debug-text-secondary" title="Text without links (input to sentence/punctuation stats)">@context.TextWithoutLinks</div>
+            }
+        </PropertyColumn>
+        <PropertyColumn Title="Length" Property="@(c => c.TextLength)" Align="ColumnAlign.Right" Sortable />
+        <PropertyColumn Title="Words" Property="@(c => c.Words.Count)" Sortable>
+            <span class="debug-count">@context.Words.Count</span>
+            @if (context.Words.Count > 0)
+            {
+                <div class="debug-chips">
+                    @foreach (var word in context.Words)
+                    {
+                        <code class="debug-chip">@word</code>
+                    }
+                </div>
+            }
+        </PropertyColumn>
+        <PropertyColumn Title="Sentences" Property="@(c => c.Sentences.Count)" Sortable>
+            <span class="debug-count">@context.Sentences.Count</span>
+            @if (context.Sentences.Count > 0)
+            {
+                <ol class="debug-sentences">
+                    @foreach (var sentence in context.Sentences)
+                    {
+                        <li>@sentence</li>
+                    }
+                </ol>
+            }
+        </PropertyColumn>
+        <PropertyColumn Title="Emojis" Property="@(c => c.Emojis.Count)" Sortable>
+            <span class="debug-emojis">@string.Join(" ", context.Emojis)</span>
+            @if (context.Emojis.Count != context.EmojisWithoutLinks.Count)
+            {
+                <div class="debug-text-secondary" title="Emojis outside links">without links: @string.Join(" ", context.EmojisWithoutLinks)</div>
+            }
+        </PropertyColumn>
+        <PropertyColumn Title="Links" Property="@(c => c.Links.Count)" Sortable>
+            @if (context.Links.Count > 0)
+            {
+                <div class="debug-links">
+                    @foreach (var link in context.Links)
+                    {
+                        <div class="debug-link">
+                            <code>@link.Url</code>
+                            <Tag Color="@TagColor.Cyan">@link.Host</Tag>
+                        </div>
+                    }
+                </div>
+            }
+        </PropertyColumn>
+        <Column Title="Chars" TData="object">
+            @if (context.IsText)
+            {
+                <div class="debug-text-secondary">
+                    <div title="Uppercase / lowercase letters in link-stripped text">U @context.UppercaseLetters · L @context.LowercaseLetters</div>
+                    @if (!string.IsNullOrEmpty(context.FirstChar))
+                    {
+                        <div title="First / last char of link-stripped, trimmed text">first '<code>@context.FirstChar</code>' · last '<code>@context.LastChar</code>'</div>
+                    }
+                    @if (context.Punctuation.Count > 0)
+                    {
+                        <div class="debug-chips">
+                            @foreach (var mark in context.Punctuation)
+                            {
+                                <code class="debug-chip">@mark.Symbol×@mark.Count</code>
+                            }
+                        </div>
+                    }
+                </div>
+            }
+        </Column>
+        <Column Title="Media / Call" TData="object">
+            @if (context.MediaType != MediaType.None)
+            {
+                <div>
+                    <Tag Color="@TagColor.Volcano">@context.MediaType</Tag>
+                    @if (context.MediaSizeBytes > 0)
+                    {
+                        <span class="debug-text-secondary">@(new MultiMessengerAnalytics.Domain.ByteSize(context.MediaSizeBytes).ToString())</span>
+                    }
+                </div>
+            }
+            @if (context.CallType != CallType.None)
+            {
+                <div>
+                    <Tag Color="@TagColor.Magenta">@context.CallType</Tag>
+                    <span class="debug-text-secondary">@DurationFormat.FromSeconds((long)context.CallDurationSeconds)</span>
+                </div>
+            }
+        </Column>
+        <PropertyColumn Title="Reactions" Property="@(c => c.ReactionsCount)" Sortable>
+            @if (context.Reactions.Count > 0)
+            {
+                <div class="debug-chips">
+                    @foreach (var reaction in context.Reactions)
+                    {
+                        <span class="debug-reaction" title="@(reaction.IsCustomEmoji ? "custom emoji" : "")">@reaction.Emoji×@reaction.Count</span>
+                    }
+                </div>
+                <div class="debug-text-secondary">total @context.ReactionsCount</div>
+            }
+        </PropertyColumn>
+    </ChildContent>
+    <PaginationTemplate Context="pager">
+        <TablePagination Total="@pager.Total" PageSize="@pager.PageSize" Current="@pager.PageIndex" OnChange="@pager.HandlePageChange" Unit="message" OffersPageSizes="false" />
+    </PaginationTemplate>
+</Table>
+}
+else
+{
+<Table TItem="SentenceDebugRow"
+       DataSource="@SentencePageRows"
+       PageSize="@PageSize"
+       PageIndex="@PageIndex"
+       Total="@Total"
+       RemoteDataSource
+       Size="@TableSize.Small"
+       Bordered="true"
+       RowKey="row => row.Index"
+       OnChange="OnSentenceQuery">
+    <ChildContent>
+        <PropertyColumn Title="Date" Property="@(c => c.Date)" Sortable>@IsoTimestamp.ToMinute(context.Date)</PropertyColumn>
+        <PropertyColumn Title="Sender" Property="@(c => ResolveUserName(c.FromId))" Sortable />
+        <Column Title="Start" TData="object">
+            <Tag Color="@CaseTagColor(context.Sentence)">'@FirstCharOf(context.Sentence)'</Tag>
+        </Column>
+        <PropertyColumn Title="Sentence" Property="@(c => c.Sentence)" Sortable>
+            <div class="debug-text">@context.Sentence</div>
+        </PropertyColumn>
+        <PropertyColumn Title="From message" Property="@(c => c.ParentText)" Sortable>
+            <div class="debug-text debug-text-secondary" title="The message this sentence was split from">@context.ParentText</div>
+        </PropertyColumn>
+    </ChildContent>
+    <PaginationTemplate Context="pager">
+        <TablePagination Total="@pager.Total" PageSize="@pager.PageSize" Current="@pager.PageIndex" OnChange="@pager.HandlePageChange" Unit="sentence" OffersPageSizes="false" />
+    </PaginationTemplate>
+</Table>
+}

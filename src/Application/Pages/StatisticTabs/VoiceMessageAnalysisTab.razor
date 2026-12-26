@@ -1,0 +1,141 @@
+@using MultiMessengerAnalytics.Application.Styling
+@using MultiMessengerAnalytics.Application.Utilities
+@inherits VoiceMessageAnalysisTabComponent
+
+@{
+    if (!HasVoiceOrVideoMessages)
+    {
+        <Empty Description="@NoVoiceOrVideoText" />
+        return;
+    }
+
+    RenderFragment countTiles =
+        @<text>
+            @if (ShowVoice)
+            {
+                <KpiCard Title="Voice messages"
+                         Value="@NumberFormat.Integer(AllUsersStatistics.VoiceMessageAnalysis.VoiceMessagesCount)" />
+            }
+            @if (ShowVideo)
+            {
+                <KpiCard Title="Video messages (circles)"
+                         Value="@NumberFormat.Integer(AllUsersStatistics.VoiceMessageAnalysis.VideoMessagesCount)" />
+            }
+            @if (ShowVoiceSize)
+            {
+                <KpiCard Title="Voice messages size"
+                         Value="@AllUsersStatistics.VoiceMessageAnalysis.VoiceMessagesTotalSize.ToString()"
+                         Caption="@($"Average: {AllUsersStatistics.VoiceMessageAnalysis.AverageVoiceMessageSize}")" />
+            }
+            @if (ShowVideoSize)
+            {
+                <KpiCard Title="Video messages size"
+                         Value="@AllUsersStatistics.VoiceMessageAnalysis.VideoMessagesTotalSize.ToString()"
+                         Caption="@($"Average: {AllUsersStatistics.VoiceMessageAnalysis.AverageVideoMessageSize}")" />
+            }
+        </text>;
+
+    RenderFragment durationTiles =
+        @<text>
+            @if (HasDurationData && ShowVoice)
+            {
+                <KpiCard Title="Voice duration"
+                         Value="@FormatRoundedDuration(AllVoice.VoiceMessagesTotalDuration)"
+                         Caption="@($"Average: {FormatRoundedDuration(AllVoice.AverageVoiceMessageDuration)}")" />
+            }
+            @if (HasDurationData && ShowVideo)
+            {
+                <KpiCard Title="Video duration"
+                         Value="@FormatRoundedDuration(AllVoice.VideoMessagesTotalDuration)"
+                         Caption="@($"Average: {FormatRoundedDuration(AllVoice.AverageVideoMessageDuration)}")" />
+            }
+            @if (HasDurationData && ShowBothKinds)
+            {
+                <KpiCard Title="Voice/video duration" Value="@FormatRoundedDuration(AllVoice.TotalDuration)" />
+            }
+            @if (PartialDurationCoverage is { } coverage)
+            {
+                <KpiCard Title="Duration coverage"
+                         Hint="@DurationCoverageHint"
+                         Value="@NumberFormat.PercentValue(coverage)"
+                         Caption="@DurationCoverageCaption" />
+            }
+        </text>;
+}
+
+<MissingDataNote Text="@MediaDetailsNote" />
+
+@if (DurationsInOwnGrid)
+{
+    <KpiGrid>@countTiles</KpiGrid>
+
+    <br/>
+
+    <KpiGrid>@durationTiles</KpiGrid>
+}
+else
+{
+    <KpiGrid>
+        @countTiles
+        @durationTiles
+    </KpiGrid>
+}
+
+<br/>
+
+@if (ShowsNoDurations)
+{
+    <Card>
+        <Empty Description="@NoDurationsText" />
+    </Card>
+
+    <br/>
+}
+
+@if (ShowBothKinds)
+{
+    <Row>
+        <AntDesign.Col Span="24">
+            <Card Title="Voice vs video proportion">
+                <div class="voice-video-bar">
+                    @{
+                        var total = AllUsersStatistics.VoiceMessageAnalysis.TotalVoiceAndVideoMessagesCount;
+                        var voiceCount = AllUsersStatistics.VoiceMessageAnalysis.VoiceMessagesCount;
+                        var videoCount = AllUsersStatistics.VoiceMessageAnalysis.VideoMessagesCount;
+                        var voicePct = ProportionBar.Percent(voiceCount, total);
+                        var videoPct = ProportionBar.Percent(videoCount, total);
+                    }
+                    <div class="voice-video-bar-track">
+                        <div class="voice-video-bar-segment"
+                             style="width: @CssPercent.Of(voicePct); background: @VoiceColor;">
+                            <span class="voice-video-bar-label">Voice @NumberFormat.Integer(voiceCount) (@NumberFormat.PercentValue(voicePct))</span>
+                        </div>
+                        <div class="voice-video-bar-segment"
+                             style="width: @CssPercent.Of(videoPct); background: @VideoColor;">
+                            <span class="voice-video-bar-label">Video @NumberFormat.Integer(videoCount) (@NumberFormat.PercentValue(videoPct))</span>
+                        </div>
+                    </div>
+                </div>
+            </Card>
+        </AntDesign.Col>
+    </Row>
+
+    <br/>
+}
+
+<Row>
+    <AntDesign.Col Span="24">
+        @if (IsGroup)
+        {
+            <Card Title="@VoiceLabels.ByMember">
+                <GroupBreakdownTable Breakdown="@VoiceBreakdown" EmptyText="@VoiceLabels.NoneIn(InChatOrPeriod)"
+                                     BarValueAxisTitle="@VoiceLabels.Card"
+                                     BarSeriesName="@VoiceLabels.Card" />
+            </Card>
+        }
+        else
+        {
+            <UserStatTable Title="@VoiceLabels.ByUser" Stats="@TableStats" Users="@UsersStatistics" />
+        }
+    </AntDesign.Col>
+</Row>

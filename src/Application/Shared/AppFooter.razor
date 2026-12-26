@@ -1,0 +1,12 @@
+@inherits AppFooterComponent
+
+<footer class="app-footer">
+    <ul class="app-footer__links">
+        <li><a href="@AppRoutes.About">About</a></li>
+        <li><a href="@AppRoutes.AboutAt(AboutAnchors.HowItWorks)">How it works</a></li>
+        <li><a href="@AppRoutes.AboutAt(AboutAnchors.Faq)">FAQ</a></li>
+        <li><a href="@AppRoutes.AboutAt(AboutAnchors.Privacy)">Privacy &amp; your data</a></li>
+        <li><ExternalLink Href="@ExternalSites.GitHub">GitHub</ExternalLink></li>
+    </ul>
+    <div class="app-footer__note">@Note</div>
+</footer>

@@ -1,0 +1,34 @@
+/* In a fitted frame the rows give way, the tallest most, so the hours under them stay on the slide. */
+.wrapped-night {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    min-height: 0;
+}
+
+.wrapped-night__row {
+    grid-template-rows: minmax(0, 1fr);
+    min-height: 40px;
+}
+
+.wrapped-night__row ::deep .wrapped-dot-axis {
+    max-height: 100%;
+}
+
+.wrapped-night__hours {
+    flex: none;
+}
+
+.wrapped-night__row,
+.wrapped-night__hours {
+    display: grid;
+    grid-template-columns: 260px minmax(0, 1fr) 180px;
+    align-items: center;
+    gap: 24px;
+    font-size: 24px;
+    color: var(--wr-muted);
+}
+
+.wrapped-night__count b {
+    color: var(--wr-text);
+}

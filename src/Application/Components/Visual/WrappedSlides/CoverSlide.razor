@@ -1,0 +1,17 @@
+@inherits CoverSlideComponent
+
+<div class="wrapped-cover">
+    <WrappedSlideFrame Slide="@Slide" Layout="WrappedFrameLayout.Split" HeadlineSize="WrappedHeadlineSize.Small">
+        <Hero>
+            <div class="wrapped-cover__year">@Slide.Data.Year</div>
+        </Hero>
+        <Badge>
+            <Avatars Avatars="@WrappedAvatar.OfConversation(Slide.Data)" />
+        </Badge>
+        <ChildContent>
+            <div class="wrapped-cover__months">
+                <MonthColumns Series="@Months" PeakIndex="@Slide.PeakMonth" Labels="@MonthInitials" HeightPixels="300" />
+            </div>
+        </ChildContent>
+    </WrappedSlideFrame>
+</div>

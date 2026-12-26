@@ -1,0 +1,1278 @@
+/* Informative gray text reads at about 6 : 1 against the page (WCAG AA asks 4.5 : 1); the lighter gray, about
+   3.3 : 1, is only for what the eye reads past: icons, separators, placeholders. */
+:root {
+    --text-informative: rgba(0, 0, 0, 0.65);
+    --text-secondary: rgba(0, 0, 0, 0.45);
+    /* Between the two: a ratio, a count or a label beside the value it qualifies, still readable at about 4.7 : 1. */
+    --text-muted: rgba(0, 0, 0, 0.55);
+
+    --text-heading: rgba(0, 0, 0, 0.85);
+
+    /* A count under its glyph, a debug row's detail: grays of a few small texts. */
+    --text-count: #666;
+    --text-detail: #8c8c8c;
+
+    /* A mark set between two pieces of text, lighter than any text: the arrow of a chart that moved, the separator in a
+       chat's title. */
+    --mark-faint: rgba(0, 0, 0, 0.35);
+    --mark-separator: rgba(0, 0, 0, 0.4);
+
+    /* AntDesign's own primary blue, its lightest tint and the border of a panel or a chip in that tint. */
+    --primary: #1890ff;
+    --primary-bg: #e6f7ff;
+    --primary-border: #91d5ff;
+
+    /* The pale blue under a sign-in step's note: what was sent, how to make an export. */
+    --info-bg: #f0f7ff;
+
+    --border: #d9d9d9;
+    --border-split: #f0f0f0;
+    /* Under a table's header row, a step darker than the lines between rows: the header has no fill of its own. */
+    --border-header: #e1e5ea;
+    /* A line that has to stand out from the text beside it: the bar of a quoted reply. */
+    --border-strong: #bfbfbf;
+
+    /* A light gray that still shows on white: the hairline of a strip laid over the cards, and the fill of what is not
+       active yet, an inactive tab or a chat waiting in the queue. */
+    --neutral-light: #e8e8e8;
+
+    /* The gray of the page behind the cards, also under a chip or a tab strip set on a white card. */
+    --page-bg: #f0f2f5;
+
+    /* The pale yellow under what a panel points at or what waits for the user: the message shown in a conversation
+       panel and its row, an account that has not been opened. */
+    --highlight-bg: #fffbe6;
+
+    /* Under a panel or a chip that stands apart from the white card: the lighter for a whole block, the darker for a
+       small one. */
+    --surface-subtle: #fafafa;
+    --surface-muted: #f5f5f5;
+
+    /* Under a chip of a list on a white card: a reaction a member gives, a member of a community. */
+    --chip-bg: rgba(0, 0, 0, 0.04);
+
+    /* Text and icons in green or red, dark enough to read on white, and the pale green of a success panel. */
+    --success: #389e0d;
+    --success-bg: #f6ffed;
+    --success-border: #d9f7be;
+    --danger: #cf1322;
+    /* The lighter red of an icon or a menu item that deletes, which only has to catch the eye. */
+    --danger-icon: #ff4d4f;
+
+    --trend-up: #3f8600;
+    --trend-down: var(--danger);
+
+    /* The steps of every gap and padding a page block sets through a variable. */
+    --space-2xs: 4px;
+    --space-xs: 8px;
+    --space-sm: 12px;
+    --space-md: 16px;
+    --space-lg: 24px;
+
+    /* The rounding of a surface (a card, a table, a panel, a dialog), of a control (a button, a field, a pop-up list)
+       and of a tag. */
+    --radius-card: 12px;
+    --radius-control: 8px;
+    --radius-tag: 6px;
+
+    /* The thumb of a thin scrollbar inside a panel, on a clear track. */
+    --scrollbar-thumb: #c5cad3;
+
+    /* A surface lifts off the page by this shadow instead of a border. */
+    --shadow-card: 0 1px 2px rgba(16, 24, 40, 0.05), 0 2px 10px rgba(16, 24, 40, 0.05);
+    /* A card that leads somewhere rises to this shadow under the pointer. */
+    --shadow-card-lifted: 0 8px 24px rgba(16, 24, 40, 0.14);
+    /* A list that opens over the page, as AntDesign's own drop-downs do. */
+    --shadow-popup: 0 3px 6px -4px rgba(0, 0, 0, 0.12), 0 6px 16px 0 rgba(0, 0, 0, 0.08), 0 9px 28px 8px rgba(0, 0, 0, 0.05);
+
+    --global-picker-footer-height: 76px;
+    --ctx-navigation-height: 47px;
+}
+
+html,
+body {
+    height: 100%;
+}
+
+canvas {
+    display: block;
+}
+
+ul,
+ol {
+    list-style: none;
+}
+
+/* AntDesign paints a statistic's label and secondary text in the lighter gray; its stylesheet loads after this one. */
+.ant-statistic .ant-statistic-title,
+body .ant-typography.ant-typography-secondary {
+    color: var(--text-informative);
+}
+
+/* A link reads as one link: the gray “No name” of a name-less member takes the link color with the id beside it. */
+body a .ant-typography.ant-typography-secondary {
+    color: inherit;
+}
+
+.ant-layout {
+    min-height: 100vh;
+}
+
+.ant-row {
+    margin-top: 5px;
+    margin-bottom: 5px;
+}
+
+.ant-form-item {
+    margin-bottom: 7px !important;
+}
+
+.ant-modal-content {
+    height: 100%;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+}
+
+.ant-modal-body {
+    flex-grow: 1;
+    padding-top: 0 !important;
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-start;
+    min-height: 0;
+}
+
+/* Surfaces and controls take their rounding and shadow from the variables above. AntDesign's stylesheet loads after
+   this one and rounds everything by 2 px, so each rule starts with "body" to outweigh it. */
+body .ant-card {
+    border-color: transparent;
+    border-radius: var(--radius-card);
+    box-shadow: var(--shadow-card);
+}
+
+/* A card's title is set apart by its weight, not by a rule under it: the head keeps no line and no minimum height, the
+   title sits low in it and the body starts close below. The extra's padding keeps a switch level with the title. */
+body .ant-card-head {
+    min-height: 0;
+    border-bottom: none;
+    border-radius: var(--radius-card) var(--radius-card) 0 0;
+}
+
+body .ant-card-head-title {
+    padding: 18px 0 2px;
+    font-weight: 600;
+}
+
+body .ant-card-extra {
+    padding: 14px 0 0;
+}
+
+body .ant-card-head + .ant-card-body {
+    padding-top: var(--space-sm);
+}
+
+/* Already on white: a hairline frames a card there, where a shadow would float it. */
+body .ant-card .ant-card,
+body .ant-drawer .ant-card,
+body .ant-modal .ant-card {
+    border-color: var(--border-split);
+    box-shadow: none;
+}
+
+body .ant-table,
+body .ant-table-container {
+    border-radius: var(--radius-card);
+}
+
+/* Clip, not hidden: a hidden overflow would make the container a scroll box and unstick a sticky header from the
+   window. */
+body .ant-table-container {
+    overflow: clip;
+}
+
+body .ant-table-title {
+    border-radius: var(--radius-card) var(--radius-card) 0 0;
+}
+
+/* A table set straight on the page lifts off it like a card; inside a card, a folding section, a pop-up or another
+   table it stays flat. On the table, not on its wrapper: the wrapper also holds the pager, which sits on the page. */
+body .ant-table {
+    box-shadow: var(--shadow-card);
+}
+
+body .ant-card .ant-table,
+body .ant-collapse .ant-table,
+body .ant-drawer .ant-table,
+body .ant-modal .ant-table,
+body .ant-table .ant-table {
+    box-shadow: none;
+}
+
+/* A header row reads as the columns' labels: no fill, no ticks between the titles, one line under it. A sorted column
+   goes without its fill too; its cells below still show it. */
+body .ant-table-thead > tr > th,
+body .ant-table-thead > tr > th.ant-table-column-sort {
+    background: transparent;
+    color: var(--text-muted);
+    border-bottom-color: var(--border-header);
+}
+
+/* AntDesign draws the ticks through a chain of :not() that no plain selector outranks. */
+body .ant-table-thead > tr > th::before {
+    display: none !important;
+}
+
+/* A pinned header cell slides over the scrolled ones and has to hide them. */
+body .ant-table-thead > tr > th.ant-table-cell-fix-left,
+body .ant-table-thead > tr > th.ant-table-cell-fix-right {
+    background: #fff;
+}
+
+/* "body" outranks AntDesign's later grey hover of a table row, the sorted column's cell included. */
+body .ant-table-tbody > tr.ant-table-row:hover > td {
+    background: var(--info-bg);
+}
+
+body .ant-btn:not(.ant-btn-round):not(.ant-btn-circle),
+body .ant-input,
+body .ant-input-affix-wrapper,
+body .ant-input-number,
+body .ant-picker,
+body .ant-select:not(.ant-select-customize-input) .ant-select-selector,
+body .ant-pagination-item,
+body .ant-pagination .ant-pagination-item-link,
+body .ant-alert {
+    border-radius: var(--radius-control);
+}
+
+/* A field with an addon or a search button is one control: the outer corners round, the joins stay square. */
+body .ant-input-group-addon:first-child,
+body .ant-input-number-group-addon:first-child,
+body .ant-input-search .ant-input-group .ant-input-affix-wrapper:not(:last-child),
+body .ant-input-search > .ant-input-group > .ant-input:first-child {
+    border-radius: var(--radius-control) 0 0 var(--radius-control);
+}
+
+body .ant-input-group-addon:last-child,
+body .ant-input-number-group-addon:last-child,
+body .ant-input-search > .ant-input-group > .ant-input-group-addon:last-child .ant-input-search-button {
+    border-radius: 0 var(--radius-control) var(--radius-control) 0;
+}
+
+body .ant-input-number-handler-wrap {
+    border-radius: 0 var(--radius-control) var(--radius-control) 0;
+}
+
+body .ant-input-number-handler-up {
+    border-top-right-radius: var(--radius-control);
+}
+
+body .ant-input-number-handler-down {
+    border-bottom-right-radius: var(--radius-control);
+}
+
+body .ant-input-number-group > .ant-input-number:not(:last-child) .ant-input-number-handler-wrap,
+body .ant-input-number-group > .ant-input-number:not(:last-child) .ant-input-number-handler-up,
+body .ant-input-number-group > .ant-input-number:not(:last-child) .ant-input-number-handler-down {
+    border-radius: 0;
+}
+
+body .ant-radio-button-wrapper:first-child {
+    border-radius: var(--radius-control) 0 0 var(--radius-control);
+}
+
+body .ant-radio-button-wrapper:last-child {
+    border-radius: 0 var(--radius-control) var(--radius-control) 0;
+}
+
+body .ant-radio-button-wrapper:first-child:last-child {
+    border-radius: var(--radius-control);
+}
+
+body .ant-tag,
+body .ant-select-multiple .ant-select-selection-item {
+    border-radius: var(--radius-tag);
+}
+
+/* Pop-ups keep AntDesign's own shadows and take only the rounding: a window that holds a page part takes a card's, a
+   list or a bubble a control's. */
+body .ant-modal-content,
+body .ant-notification-notice {
+    border-radius: var(--radius-card);
+}
+
+body .ant-modal-header {
+    border-radius: var(--radius-card) var(--radius-card) 0 0;
+}
+
+body .ant-modal-footer {
+    border-radius: 0 0 var(--radius-card) var(--radius-card);
+}
+
+body .ant-drawer-right > .ant-drawer-content-wrapper,
+body .ant-drawer-right .ant-drawer-content {
+    border-radius: var(--radius-card) 0 0 var(--radius-card);
+}
+
+body .ant-select-dropdown,
+body .ant-dropdown-menu,
+body .ant-picker-panel-container,
+body .ant-popover-inner,
+body .ant-message-notice-content {
+    border-radius: var(--radius-control);
+}
+
+body .ant-tooltip-inner {
+    border-radius: var(--radius-tag);
+}
+
+/* A confirmation that repeats the sentence beside its button wraps instead of running past the screen's edge. */
+body .ant-popover-message-title {
+    max-width: 32rem;
+}
+
+/* What scrolls inside a page or a pop-up takes a thin bar; the page's own bar stays the browser's. The select's list
+   scrolls in a box AntDesign gives no class. */
+.ant-drawer-body,
+.ant-modal-body,
+.ant-table-content,
+.ant-table-body,
+.ant-select-dropdown [style*="overflow-y"] {
+    scrollbar-width: thin;
+    scrollbar-color: var(--scrollbar-thumb) transparent;
+}
+
+/* Top-level tabs: pills on a gray track, the open one white and lifted; its content sits straight on the page. */
+.full-width-flex-tabs {
+    --tab-track: #e3e7ed;
+    --tab-hover: rgba(0, 0, 0, 0.05);
+    --tab-active-shadow: 0 1px 3px rgba(16, 24, 40, 0.14);
+    --tab-radius: calc(var(--radius-card) - var(--space-2xs));
+}
+
+.full-width-flex-tabs > .ant-tabs-nav {
+    margin-bottom: var(--space-md) !important;
+    padding: var(--space-2xs);
+    background: var(--tab-track);
+    border-radius: var(--radius-card);
+}
+
+.full-width-flex-tabs.ant-tabs-top > .ant-tabs-nav::before {
+    border: none;
+}
+
+/* The list must never shrink below its content: AntDesign shows the "…" overflow menu only when the list's
+   clientWidth exceeds the wrapper's. It measures once, on the first render — not on window resize. */
+.full-width-flex-tabs > .ant-tabs-nav .ant-tabs-nav-list {
+    flex: 1 0 auto;
+}
+
+.full-width-flex-tabs > .ant-tabs-nav > .ant-tabs-nav-operations .ant-tabs-nav-more {
+    height: 100%;
+    background: transparent;
+    border: none;
+    border-radius: var(--tab-radius);
+}
+
+.full-width-flex-tabs > .ant-tabs-nav > .ant-tabs-nav-operations .ant-tabs-nav-more:hover {
+    background: var(--tab-hover);
+}
+
+.full-width-flex-tabs > .ant-tabs-nav .ant-tabs-tab {
+    background: transparent !important;
+    border: none !important;
+    border-radius: var(--tab-radius) !important;
+    margin: 0 !important;
+    flex: 1 0 auto;
+    outline: 0 !important;
+}
+
+.full-width-flex-tabs > .ant-tabs-nav .ant-tabs-tab:hover {
+    background: var(--tab-hover) !important;
+    color: black !important;
+}
+
+.full-width-flex-tabs > .ant-tabs-nav .ant-tabs-tab.ant-tabs-tab-active {
+    background: white !important;
+    box-shadow: var(--tab-active-shadow);
+}
+
+/* AntDesign marks a focused tab by its text color alone, which on a pill reads like a hover. */
+.full-width-flex-tabs > .ant-tabs-nav .ant-tabs-tab:has(.ant-tabs-tab-btn:focus-visible),
+.nested-stats-tabs > .ant-tabs-nav .ant-tabs-tab:has(.ant-tabs-tab-btn:focus-visible) {
+    box-shadow: inset 0 0 0 2px var(--primary);
+}
+
+/* A tab the simple view's row stands in only while it is open; an outline leaves the strip's height as it is. */
+.full-width-flex-tabs > .ant-tabs-nav .ant-tabs-tab:has(.stat-tab-guest) {
+    outline: 1px dashed var(--primary) !important;
+    outline-offset: -1px;
+}
+
+.full-width-flex-tabs > .ant-tabs-content-holder {
+    border: none;
+    padding: 0;
+}
+
+/* A tab's content, a sub-tab's included, fades in as the tab opens. Only the class arriving starts it: a pane that is
+   rendered again keeps the class and does not fade a second time. */
+.full-width-flex-tabs .ant-tabs-tabpane-active {
+    animation: tab-pane-in 0.12s ease-out;
+}
+
+@keyframes tab-pane-in {
+    from {
+        opacity: 0;
+    }
+
+    to {
+        opacity: 1;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .full-width-flex-tabs .ant-tabs-tabpane-active {
+        animation: none;
+    }
+}
+
+/* Sub-tabs: small pills straight on the page, the open one in the primary tint. */
+.nested-stats-tabs > .ant-tabs-nav {
+    margin-bottom: 0.5rem !important;
+}
+
+.nested-stats-tabs > .ant-tabs-nav::before {
+    border: none !important;
+}
+
+.nested-stats-tabs > .ant-tabs-nav .ant-tabs-nav-wrap {
+    justify-content: center;
+}
+
+.nested-stats-tabs > .ant-tabs-nav .ant-tabs-nav-list {
+    display: inline-flex !important;
+    gap: 6px;
+}
+
+.nested-stats-tabs > .ant-tabs-nav .ant-tabs-tab {
+    background: transparent !important;
+    border: none !important;
+    border-radius: var(--radius-control) !important;
+    padding: 6px 14px !important;
+    margin: 0 !important;
+    color: var(--text-informative) !important;
+    font-size: 0.875rem !important;
+    transition: background 0.15s ease, color 0.15s ease;
+}
+
+.nested-stats-tabs > .ant-tabs-nav .ant-tabs-tab:hover {
+    background: rgba(0, 0, 0, 0.04) !important;
+    color: var(--primary) !important;
+}
+
+.nested-stats-tabs > .ant-tabs-nav .ant-tabs-tab.ant-tabs-tab-active {
+    background: var(--primary-bg) !important;
+    color: var(--primary) !important;
+}
+
+.nested-stats-tabs > .ant-tabs-nav .ant-tabs-ink-bar {
+    display: none;
+}
+
+/* Only between direct children of a horizontal Space: a vertical Space whose rows each hold a Switch would otherwise
+   stagger every row after the first. */
+.ant-space-horizontal > .ant-space-item:has(.ant-switch) + .ant-space-item {
+    margin-left: 10px !important;
+}
+
+.ant-switch + span,
+.ant-switch + label,
+.ant-switch + .ant-typography {
+    margin-left: 10px;
+}
+
+/* AntDesign Row renders `ant-row-top` (align-items: flex-start) by default, so a card's `height: 100%` never fills
+   its column. */
+.ant-row.equal-height-row {
+    align-items: stretch;
+}
+
+.equal-height-row > .ant-col {
+    display: flex;
+    flex-direction: column;
+}
+
+.equal-height-row > .ant-col > .ant-card {
+    flex: 1 1 auto;
+}
+
+/* AntDesign BackTop keeps its 40x40 box after fading out, still swallowing clicks on whatever lies beneath. */
+.ant-back-top {
+    pointer-events: none;
+}
+
+.ant-back-top-content:not(.ant-fade-leave) {
+    pointer-events: auto;
+}
+
+/* The chat picker scrolls less than a screen, and at its end the picker bar leaves the window's edge and covers BackTop:
+   the picker puts its mark beside BackTop through MainLayout's section. */
+.app-no-back-top ~ .ant-back-top {
+    display: none;
+}
+
+/* AntDesign's own scroll lock under a modal, body:has(.ant-modal-open .ant-modal-mask), searches the whole page on every
+   change of it, which made each chart update of a chat with many open tabs many times slower; scroll-lock.js removes it
+   and this lock looks only down the line of a modal's container and a drawer, which stand among body's children. */
+body:has(> div > .ant-modal-root.ant-modal-open > .ant-modal-mask),
+body:has(> .ant-drawer.ant-drawer-open > .ant-drawer-mask) {
+    overflow: hidden;
+    padding-right: var(--ant-scrollbar-width);
+}
+
+/* The account menu renders in AntDesign's overlay container, where the switcher's scoped styles do not reach. */
+.ant-dropdown-menu-item.session-switcher__danger,
+.ant-dropdown-menu-item.session-switcher__danger .anticon {
+    color: var(--danger-icon);
+}
+
+.ant-dropdown-menu-item.session-switcher__danger:hover {
+    background-color: rgba(255, 77, 79, 0.06);
+}
+
+/* The drawer's header is transparent, so the conversation scrolled under it would show through. */
+.message-context-drawer .ant-drawer-header {
+    position: relative;
+    z-index: 3;
+    background: #fff;
+}
+
+/* The pinned match row covers the top of the body; without this a target's caption scrolls in half hidden. */
+.message-context-drawer .ant-drawer-body:has(.ctx-navigation) {
+    scroll-padding-top: var(--ctx-navigation-height);
+}
+
+/* A day's label sticks under the pinned match row instead of behind it. */
+.message-context-drawer .ant-drawer-body:has(.ctx-navigation) .ctx-day {
+    top: calc(var(--ctx-navigation-height) - 20px);
+}
+
+/* MainLayout sets .app-no-footer on the layout's root on the Statistics and Wrapped routes. */
+.ant-design-pro.app-no-footer .app-footer {
+    display: none !important;
+}
+
+/* Without the footer, BackTop would cover the pager of a table scrolled to the bottom. */
+.ant-design-pro.app-no-footer .ant-pro-basicLayout-content {
+    margin-bottom: 72px;
+}
+
+/* MainLayout sets .app-no-sidebar on the layout's root only on the Wrapped deck, which fills the whole viewport. */
+.ant-design-pro.app-no-sidebar .ant-pro-sider,
+.ant-design-pro.app-no-sidebar .ant-pro-fixed-header,
+.ant-design-pro.app-no-sidebar .ant-pro-top-nav-header,
+.ant-design-pro.app-no-sidebar .ant-pro-global-header,
+.ant-design-pro.app-no-sidebar header.ant-layout-header {
+    display: none !important;
+}
+
+/* ProLayout keeps a 24px content margin and a 208px left padding to clear the fixed sider: dead space once the sider
+   is hidden. */
+.ant-design-pro.app-no-sidebar .ant-pro-basicLayout-content {
+    margin: 0 !important;
+}
+
+.ant-design-pro.app-no-sidebar .ant-layout-has-sider > .ant-layout {
+    padding-left: 0 !important;
+}
+
+/* The app's name is wider than the 132px ProLayout leaves beside the logo, and its one 32px line would cut the
+   second word off: two lines of 18px, with the padding trimmed so the header keeps its 64px. */
+.ant-pro-sider .ant-pro-sider-logo h1 {
+    height: auto;
+    font-size: 16px;
+    line-height: 18px;
+}
+
+.ant-pro-sider:not(.ant-layout-sider-collapsed) .ant-pro-sider-logo {
+    padding-top: 14px;
+    padding-bottom: 14px;
+}
+
+/* The sider's items are pills inset from its edges, the open one filled, and a line sets Settings and what follows
+   apart from the pages. ProLayout indents an item by an inline style and centres a folded one with !important, so both
+   paddings need it too. */
+.ant-pro-sider {
+    --sider-item-hover: rgba(255, 255, 255, 0.08);
+    --sider-divider: rgba(255, 255, 255, 0.14);
+}
+
+.ant-pro-sider.ant-layout-sider-light {
+    --sider-item-hover: var(--surface-muted);
+    --sider-divider: var(--border-split);
+}
+
+body .ant-pro-sider-menu.ant-menu-inline .ant-menu-item,
+body .ant-pro-sider-menu.ant-menu-inline .ant-menu-submenu-title {
+    width: calc(100% - 20px);
+    margin: 4px 10px;
+    padding-left: 14px !important;
+    border-radius: var(--radius-control);
+}
+
+body .ant-pro-sider-menu.ant-menu-inline .ant-menu-sub .ant-menu-item {
+    padding-left: 38px !important;
+}
+
+body .ant-pro-sider-menu.ant-menu-inline-collapsed > .ant-menu-item,
+body .ant-pro-sider-menu.ant-menu-inline-collapsed > .ant-menu-submenu > .ant-menu-submenu-title {
+    width: 40px;
+    margin: 4px;
+    padding: 0 12px !important;
+    border-radius: var(--radius-control);
+}
+
+/* AntDesign marks an open submenu by its title's color alone; folded, the title is all that is left of it, so it takes
+   the fill of an open item. A submenu folded while open keeps its mark after another item opens, as its items are gone
+   from the page and none of them is told it was left, hence the check that no item of the top level is open. */
+body .ant-pro-sider-menu.ant-menu-dark.ant-menu-inline-collapsed:not(:has(> .ant-menu-item-selected)) > .ant-menu-submenu-selected > .ant-menu-submenu-title {
+    background-color: var(--primary);
+    color: #fff;
+}
+
+body .ant-pro-sider-menu.ant-menu-light.ant-menu-inline-collapsed:not(:has(> .ant-menu-item-selected)) > .ant-menu-submenu-selected > .ant-menu-submenu-title {
+    background-color: var(--primary-bg);
+}
+
+/* The same stale mark keeps the title in the color of an open page, folded or unfolded, so while an item of the top
+   level is open the title takes the color of any other item. */
+body .ant-pro-sider-menu.ant-menu-dark:has(> .ant-menu-item-selected) > .ant-menu-submenu-selected > .ant-menu-submenu-title:not(:hover) {
+    color: rgba(255, 255, 255, 0.65);
+}
+
+body .ant-pro-sider-menu.ant-menu-dark:has(> .ant-menu-item-selected) > .ant-menu-submenu-selected > .ant-menu-submenu-title:not(:hover) > .ant-menu-submenu-arrow {
+    opacity: 0.45;
+}
+
+body .ant-pro-sider-menu.ant-menu-light:has(> .ant-menu-item-selected) > .ant-menu-submenu-selected > .ant-menu-submenu-title:not(:hover) {
+    color: rgba(0, 0, 0, 0.85);
+}
+
+body .ant-pro-sider-menu .ant-menu-item:not(.ant-menu-item-selected):hover,
+body .ant-pro-sider-menu .ant-menu-submenu-title:hover {
+    background-color: var(--sider-item-hover);
+}
+
+/* The light sider marks the open item by a bar on its right edge as well, which on a pill reads as a stray line. */
+body .ant-pro-sider-menu .ant-menu-item::after {
+    display: none;
+}
+
+/* By the link, not by place: with diagnostics on, a submenu follows Glossary. A demo's menu has no Settings, and the line
+   goes to Glossary. */
+body .ant-pro-sider-menu > .ant-menu-item:has(a[href="/settings"]),
+body .ant-pro-sider-menu > .ant-menu-item:not(:has(a[href="/settings"])) + .ant-menu-item:has(a[href="/glossary"]) {
+    margin-top: 22px;
+    overflow: visible;
+}
+
+body .ant-pro-sider-menu > .ant-menu-item:has(a[href="/settings"])::before,
+body .ant-pro-sider-menu > .ant-menu-item:not(:has(a[href="/settings"])) + .ant-menu-item:has(a[href="/glossary"])::before {
+    position: absolute;
+    top: -12px;
+    right: 4px;
+    left: 4px;
+    border-top: 1px solid var(--sider-divider);
+    content: '';
+}
+
+/* The app is light-only: "realDark" darkens the whole page, while "light"/"dark" only recolour the sider. */
+.ant-pro-setting-drawer-block-checkbox-item[key="realDark"] {
+    display: none;
+}
+
+/* "body" outranks AntDesign's later ".anticon { color: inherit }". */
+body .trend-up {
+    color: var(--trend-up);
+}
+
+body .trend-down {
+    color: var(--trend-down);
+}
+
+body .trend-flat {
+    color: var(--text-secondary);
+}
+
+/* ProLayout writes z-index 9 into the top bar's own style, and as a flex item of the layout the bar becomes a layer of
+   its own: the chat finder's list opens out of it over the content, so the bar has to stand above a page's stuck
+   section strip (30) too. */
+.ant-design-pro header.ant-layout-header {
+    z-index: 31 !important;
+}
+
+/* The crumbs share the top bar with the account menu: the bar's own slot for them is a bare flex item, so it is
+   centred and allowed to shrink here, and a long page name is cut short instead of running under the menu. */
+.ant-pro-global-header > div:has(> .page-crumbs) {
+    display: flex;
+    align-items: center;
+    min-width: 0;
+}
+
+.ant-pro-global-header .page-crumbs {
+    min-width: 0;
+    margin: 0 24px 0 8px;
+}
+
+.ant-pro-global-header .page-crumbs ol {
+    flex-wrap: nowrap;
+}
+
+.ant-pro-global-header .page-crumbs li {
+    white-space: nowrap;
+}
+
+.ant-pro-global-header .page-crumbs li:last-child {
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.heading-bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    margin-bottom: 16px;
+}
+
+.heading-bar__titles {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    min-width: 0;
+}
+
+/* Two classes outweigh AntDesign's "h2.ant-typography" margin, which loads after this sheet. */
+.heading-bar .heading-bar__titles h2 {
+    margin: 0;
+}
+
+.heading-bar__facts {
+    color: var(--text-informative);
+    font-size: 13px;
+}
+
+.heading-bar__actions {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-shrink: 0;
+}
+
+/* AccountAvatar's initials, in the blue of the account on Home. */
+.ant-avatar.account-avatar__initials {
+    background: var(--primary);
+    font-weight: 600;
+}
+
+.stat-section {
+    margin: 28px 0;
+}
+
+.stat-section:first-of-type {
+    margin-top: 12px;
+}
+
+.stat-section-title {
+    font-size: 20px;
+    font-weight: 600;
+    color: var(--text-heading);
+    margin: 0 0 12px 0;
+    padding-bottom: 8px;
+    border-bottom: 2px solid var(--primary);
+    display: inline-block;
+    padding-right: 36px;
+}
+
+/* The one style of explanatory text under a title; warnings stay Alerts. */
+.stat-note {
+    margin: 0 0 12px;
+    font-size: 13px;
+    line-height: 1.5;
+    color: var(--text-informative);
+}
+
+.stat-note--below {
+    margin: 12px 0 0;
+}
+
+.stat-alert {
+    margin-bottom: 16px;
+}
+
+/* A card to pick one of on the sign-in: a saved account, a messenger, a way in, an export's author. */
+.choice-card {
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    background: #fff;
+    cursor: pointer;
+    transition: border-color 0.2s;
+}
+
+.choice-card:hover:not(:disabled) {
+    border-color: var(--primary);
+}
+
+.choice-card:disabled {
+    cursor: default;
+}
+
+/* An action that reads as a link, in AntDesign's link colors, yet a button: Tab reaches it, Enter and Space press it. */
+.link-button {
+    padding: 0;
+    border: 0;
+    background: none;
+    font: inherit;
+    color: var(--primary);
+    cursor: pointer;
+    transition: color 0.3s;
+}
+
+.link-button:hover {
+    color: #40a9ff;
+}
+
+.link-button:active {
+    color: #096dd9;
+}
+
+.link-button:focus-visible {
+    outline: 2px solid var(--primary);
+    outline-offset: 2px;
+    border-radius: 2px;
+}
+
+.link-button:disabled {
+    color: var(--text-secondary);
+    cursor: default;
+}
+
+.hinted-text {
+    cursor: help;
+    border-bottom: 1px dotted currentColor;
+}
+
+/* A derived figure, so it stays quieter than the values it compares. */
+.stat-ratio {
+    color: var(--text-muted);
+    font-variant-numeric: tabular-nums;
+}
+
+.partial-year-note,
+.partial-year-change {
+    color: var(--text-informative);
+}
+
+.two-column-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 16px;
+}
+
+.word-bar-count,
+.ce-panel-caption,
+.hashtag-chip-count {
+    font-size: 12px;
+    color: var(--text-informative);
+    font-variant-numeric: tabular-nums;
+}
+
+.synchrony-card-header,
+.yoy-calendar-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    width: 100%;
+}
+
+.trends-card-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    flex-wrap: wrap;
+}
+
+.trends-subtitle {
+    margin: 16px 0 8px;
+}
+
+.stat-note + .trends-subtitle {
+    margin-top: 0;
+}
+
+/* The group in the selectors outweighs AntDesign's first/last-button rules, which load after this sheet. */
+.trends-metric-switch {
+    margin-bottom: 12px;
+}
+
+.trends-metric-switch .ant-radio-group {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+}
+
+/* Narrower than AntDesign's 15px, so all ten style metrics fit one row beside an open sider at 1920 px. */
+.trends-metric-switch .ant-radio-group .ant-radio-button-wrapper {
+    padding-inline: 9px;
+    border-radius: var(--radius-control);
+}
+
+.trends-metric-switch .ant-radio-group .ant-radio-button-wrapper::before {
+    display: none;
+}
+
+.conversation-row {
+    cursor: pointer;
+}
+
+/* Soft until its row is pointed at or the button itself has the keyboard; "body" outranks AntDesign's own hover and
+   focus colours of a button. */
+body .ant-btn.open-conversation {
+    height: 32px;
+    padding: 0 12px;
+    border: none;
+    background: var(--primary-bg);
+    color: var(--primary);
+    box-shadow: none;
+}
+
+body .ant-btn.open-conversation i {
+    margin-left: 6px;
+    font-size: 12px;
+}
+
+body .conversation-row:hover .ant-btn.open-conversation,
+body .ant-btn.open-conversation:focus-visible {
+    background: var(--primary);
+    color: #fff;
+}
+
+.dialogs-toolbar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    flex-wrap: nowrap;
+    margin-bottom: 12px;
+}
+
+.dialogs-toolbar .table-search-control {
+    display: flex;
+    align-items: stretch;
+    flex: 0 1 320px;
+    width: 320px;
+    max-width: 320px;
+    min-width: 0;
+    margin-left: auto;
+}
+
+.dialogs-toolbar .table-search-control .table-search,
+.dialogs-toolbar .table-search-control .ant-input-group-wrapper,
+.dialogs-toolbar .table-search-control .ant-input-search {
+    flex: 1 1 auto;
+    width: 100%;
+    max-width: 100%;
+    min-width: 0;
+}
+
+.dialogs-toolbar .table-search-control .ant-input-search-button {
+    flex: 0 0 auto;
+}
+
+.calculating-text {
+    color: var(--text-secondary);
+    font-style: italic;
+    font-size: 0.9em;
+}
+
+.space-item {
+    align-items: center !important;
+    display: flex !important;
+}
+
+.settings-card {
+    margin-top: 0.3rem !important;
+    margin-bottom: 1.5rem !important;
+}
+
+/* Two columns, so the first two rows have no row above them to part from. */
+.settings-rows {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    column-gap: 56px;
+}
+
+.settings-rows .setting-row:nth-child(-n + 2) {
+    border-top: none;
+    padding-top: 0;
+}
+
+/* Heads of a button's height keep titles level between rows with and without a button. */
+.settings-rows--button-heads .setting-row__head {
+    min-height: 32px;
+}
+
+.overview-compact .overview-section-card {
+    margin-bottom: 16px;
+}
+
+/* A folding section sits on the page among the cards, so it takes their surface. */
+body .ant-collapse.overview-section-card {
+    background: #fff;
+    border-radius: var(--radius-card);
+    box-shadow: var(--shadow-card);
+    overflow: clip;
+}
+
+.overview-compact .stats-grid {
+    display: grid;
+    grid-template-columns: repeat(6, 1fr);
+    gap: 14px;
+    margin-bottom: 16px;
+}
+
+/* The two six-row tables share the first row by halves, the three short ones the second by thirds. */
+.overview-compact .stats-grid > .stats-card {
+    grid-column: span 2;
+}
+
+.overview-compact .stats-grid > .stats-card:nth-child(-n+2) {
+    grid-column: span 3;
+}
+
+.overview-compact .stats-card .ant-card-body {
+    padding: 12px 24px 16px;
+}
+
+.overview-compact .overview-section-card .ant-card-head-title {
+    font-size: 16px;
+}
+
+.word-cloud-chart {
+    width: 100%;
+    height: 640px;
+}
+
+.global-tab {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+    margin-top: 8px;
+}
+
+/* Stacked, not side by side: the message-length axis carries a label per length range and needs the full width. */
+.global-aggregates__charts {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+}
+
+.global-relationships__section-label {
+    font-weight: 600;
+    margin-bottom: 8px;
+}
+
+/* line-height 1 keeps the table's row height despite the larger glyph. */
+.table-emoji {
+    font-size: 20px;
+    line-height: 1;
+    vertical-align: -0.15em;
+}
+
+.bar-count {
+    flex: 0 0 auto;
+    min-width: 56px;
+    text-align: right;
+    color: var(--text-informative);
+    font-variant-numeric: tabular-nums;
+}
+
+.bar-count--small {
+    font-size: 13px;
+}
+
+/* The tile's own padding, so it looks the same in any row and inside another card. */
+.kpi-card.ant-card > .ant-card-body {
+    padding: 16px 20px;
+}
+
+.kpi-card .ant-statistic-content-suffix {
+    margin-left: 0;
+}
+
+/* Shared, not scoped: the icon inside is FontAwesome's own markup. Two classes outweigh AntDesign's prefix margin, which
+   loads after this sheet. */
+.kpi-card .kpi-card__icon {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 40px;
+    height: 40px;
+    margin-right: 12px;
+    border-radius: 10px;
+    background: var(--primary-bg);
+    color: var(--primary);
+    font-size: 18px;
+    vertical-align: middle;
+}
+
+/* A value too long for the rest of the line wraps beside the icon instead of dropping under it. The gap stands in for
+   the space after the icon, which a flex row drops. */
+.kpi-card .kpi-card__with-icon {
+    display: flex;
+    align-items: center;
+    column-gap: 0.25em;
+}
+
+.kpi-card .kpi-card__with-icon > .kpi-card__icon {
+    flex: none;
+}
+
+.kpi-card__with-icon > .kpi-card__figure {
+    min-width: 0;
+}
+
+/* Hung from the top of the line, a big emoji keeps the line as tall as a text value's, so captions stay level. */
+.kpi-card__glyph .ant-statistic-content-value {
+    display: inline-block;
+    vertical-align: top;
+    font-size: 36px;
+    line-height: 1;
+}
+
+.split-chart-title {
+    font-weight: 600;
+    margin-bottom: 6px;
+}
+
+/* AntDesign Row Gutter only applies a horizontal gap, so the vertical one is added here. */
+.kpi-mini-grid > .ant-col {
+    margin-bottom: 12px;
+}
+
+/* Shared, not scoped: AntDesign's Icon is out of the scope attribute's reach. The double class outweighs AntDesign's
+   ".anticon { color: inherit }". */
+.anticon.help-hint {
+    margin-left: 6px;
+    color: var(--text-secondary);
+    cursor: help;
+}
+
+/* AntDesign's Tooltip puts a space before the icon; nowrap keeps the "?" from wrapping away from the last word. */
+.help-hint-anchor {
+    white-space: nowrap;
+}
+
+/* Doubled with .ant-tooltip: AntDesign's stylesheet loads later and sets its 250 px at the same specificity. */
+.ant-tooltip.help-hint-tooltip--wide {
+    max-width: 420px;
+}
+
+/* The tooltip is dark, where the default link blue reads poorly. */
+.ant-tooltip-inner .settings-link {
+    color: #69c0ff;
+}
+
+.member-dot {
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+    flex-shrink: 0;
+    box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.08);
+}
+
+.debug-summary {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 24px 40px;
+    margin-bottom: 16px;
+    padding: 16px;
+    border: 1px solid var(--border-split);
+    border-radius: 8px;
+    background: var(--surface-subtle);
+}
+
+.debug-text {
+    white-space: pre-wrap;
+    word-break: break-word;
+    max-width: 360px;
+    font-family: monospace;
+    font-size: 12px;
+}
+
+.debug-chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px;
+    margin-top: 4px;
+    max-width: 280px;
+}
+
+.debug-reaction {
+    background: rgba(235, 47, 150, 0.1);
+    border-radius: 4px;
+    padding: 0 4px;
+    font-size: 12px;
+}
+
+/* Shared, not scoped: the <tr> is rendered by AntDesign's Table, which the scope attribute never reaches. */
+.ant-table-tbody > tr.member-highlight > td {
+    background-color: color-mix(in srgb, var(--primary) 12%, transparent) !important;
+    font-weight: 600;
+}
+
+.ant-table-tbody > tr.member-highlight > td:first-child {
+    box-shadow: inset 3px 0 0 0 var(--primary);
+}
+
+/* A pinned cell slides over the scrolled ones, so its tint is blended onto white rather than translucent. */
+.ant-table-tbody > tr.member-highlight > td.ant-table-cell-fix-left {
+    background-color: color-mix(in srgb, var(--primary) 12%, #fff) !important;
+}
+
+/* The column a switch ranks by; shared because AntDesign's Column renders the cells. */
+.ant-table-thead > tr > th.ranked-column,
+.ant-table-tbody > tr > td.ranked-column {
+    background-color: color-mix(in srgb, var(--primary) 6%, transparent);
+}
+
+.ant-table-thead > tr > th.ranked-column {
+    color: var(--primary);
+}
+
+body .search-form-card {
+    margin-bottom: var(--space-md);
+}
+
+/* The context panel's target color, so the row and the panel read as one. */
+.ant-table-tbody > tr.message-context-row > td {
+    background-color: var(--highlight-bg) !important;
+}
+
+.table-date,
+.table-sender,
+.search-results .ant-table-thead > tr > th,
+.nowrap-headers .ant-table-thead > tr > th {
+    white-space: nowrap;
+}
+
+/* Switches side by side in a card's Extra. */
+.card-controls {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+}

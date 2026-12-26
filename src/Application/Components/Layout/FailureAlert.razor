@@ -1,0 +1,17 @@
+@inherits FailureAlertComponent
+
+<div class="failure-alert">
+    <Alert Type="@AlertType.Error" ShowIcon="true" Message="@Heading">
+        <div class="failure-alert__line">
+            <span>@Reason</span>
+            @if (SessionEnded)
+            {
+                <SignInAgainButton Small="true" />
+            }
+            else
+            {
+                <Button Size="@ButtonSize.Small" Icon="@IconType.Outline.Reload" OnClick="RetryAsync">Try again</Button>
+            }
+        </div>
+    </Alert>
+</div>

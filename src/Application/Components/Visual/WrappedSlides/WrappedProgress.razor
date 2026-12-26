@@ -1,0 +1,23 @@
+@inherits WrappedProgressComponent
+
+<div class="wrapped-progress">
+    @foreach (var section in Sections)
+    {
+        <div class="wrapped-progress-section @(section.Holds(CurrentIndex) ? "is-current" : null)" style="@SectionStyle(section)">
+            @if (section.Title is { } title)
+            {
+                <button type="button" class="wrapped-progress-label" @onclick="() => OnPick.InvokeAsync(section.First)">@title</button>
+            }
+            else
+            {
+                <span class="wrapped-progress-label"></span>
+            }
+            <div class="wrapped-progress-segments">
+                @for (int index = section.First; index < section.First + section.Count; index++)
+                {
+                    <i class="wrapped-progress-segment @SegmentClass(index)"></i>
+                }
+            </div>
+        </div>
+    }
+</div>

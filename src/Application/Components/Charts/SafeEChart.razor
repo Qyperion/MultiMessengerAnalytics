@@ -1,0 +1,23 @@
+@inherits SafeEChartComponent
+
+@if (Options is null && EmptyText is not null)
+{
+    <Empty Description="@EmptyText" />
+}
+else
+{
+    <EChart @ref="Chart"
+            @key="@Generation"
+            Options="@Options"
+            DefaultOptions="@Defaults"
+            UpdateOptions="@UpdateOptions"
+            Height="@Height"
+            Class="@Class"
+            OnReady="@OnReady"
+            OnError="@OnChartError">
+        <ChildContent>@ChildContent</ChildContent>
+        <FailedContent>
+            <div class="safe-echart__failed">This chart could not be drawn.</div>
+        </FailedContent>
+    </EChart>
+}

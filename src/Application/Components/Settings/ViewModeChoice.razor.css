@@ -1,0 +1,76 @@
+.view-mode-choice {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: var(--space-md);
+}
+
+.view-mode-choice__card {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-xs);
+    padding: var(--space-md) var(--space-lg);
+    border-width: 2px;
+    text-align: left;
+    font: inherit;
+}
+
+.view-mode-choice__card--chosen,
+.view-mode-choice__card--chosen:hover:not(:disabled) {
+    border-color: var(--primary);
+    background: var(--primary-bg);
+}
+
+.view-mode-choice__head {
+    display: flex;
+    align-items: center;
+    gap: var(--space-xs);
+}
+
+.view-mode-choice__icon {
+    color: var(--primary);
+    font-size: 18px;
+}
+
+.view-mode-choice__name {
+    color: var(--text-heading);
+    font-size: 20px;
+    font-weight: 600;
+}
+
+/* Keeps its place in both cards, so choosing one moves nothing. */
+.view-mode-choice__mark {
+    margin-left: auto;
+    color: var(--primary);
+    font-size: 20px;
+    visibility: hidden;
+}
+
+.view-mode-choice__card--chosen .view-mode-choice__mark {
+    visibility: visible;
+}
+
+.view-mode-choice__scale {
+    color: var(--text-heading);
+    font-weight: 600;
+}
+
+.view-mode-choice__text {
+    color: var(--text-informative);
+    line-height: 1.55;
+}
+
+.view-mode-choice__hint {
+    display: flex;
+    gap: var(--space-xs);
+    margin-top: var(--space-md);
+    padding: var(--space-xs) var(--space-sm);
+    border-radius: var(--radius-tag);
+    background: var(--surface-muted);
+    color: var(--text-informative);
+    line-height: 1.55;
+}
+
+.view-mode-choice__hint b {
+    color: var(--text-heading);
+    font-weight: 600;
+}

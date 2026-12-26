@@ -1,0 +1,80 @@
+@inherits KillerReviverTabComponent
+@using MultiMessengerAnalytics.Application.Utilities
+
+<p class="stat-note">
+    Session pause: @FormatThreshold(SessionStatistics.PauseThreshold) — Reviver writes the first message after such a pause, Killer the last one before it.
+    Analyzed pauses: @NumberFormat.Integer(ConversationFlow.AnalyzedTransitionsCount).
+    First opener: <strong>@FirstStarterName</strong>.
+    Last closer: <strong>@LastCloserName</strong>.<HelpHint Text="@HintOf(MetricKey.KillerReviver)" SettingsHref="@SettingsHrefOf(MetricKey.KillerReviver)" />
+</p>
+
+@if (IsGroup)
+{
+    <p class="stat-note">
+        In a group this is descriptive, not a verdict: it simply shows who tends to send the last message before a lull
+        (“killer”) and who tends to restart the conversation (“reviver”). With many participants a single person closing
+        or reopening a session is rarely deliberate. @ShownMembersText
+    </p>
+}
+
+@{
+    RenderFragment netReviverTable =
+        @<Table TItem="ConversationRoleViewModel"
+                DataSource="@ConversationRoleViewModels"
+                PageSize="@ConversationRoleViewModels.Count"
+                HidePagination="true" SortDirections="@DescendingFirst"
+                Bordered="true" Size="@TableSize.Small"
+                RowKey="row => row.UserId"
+                RowClassName="@(row => MemberHighlight.RowClassFor(HighlightedMemberId, row.Data.UserId))">
+            <PropertyColumn Title="#" Property="@(row => row.Rank)" Align="ColumnAlign.Right">@Integer(context.Rank)</PropertyColumn>
+            <PropertyColumn Title="@ParticipantNoun" Property="@(row => row.Username)"><UserNameWithBullet Color="@ColorOfMember(context.UserId)" Name="@context.Username" MemberId="@context.UserId" /></PropertyColumn>
+            <PropertyColumn Title="Killer" Property="@(row => row.KillerCount)" Align="ColumnAlign.Right" Sortable>@Integer(context.KillerCount)</PropertyColumn>
+            <PropertyColumn Title="Reviver" Property="@(row => row.ReviverCount)" Align="ColumnAlign.Right" Sortable>@Integer(context.ReviverCount)</PropertyColumn>
+            <PropertyColumn Title="Net" Property="@(row => row.NetReviverScore)" Align="ColumnAlign.Right" Sortable>@NumberFormat.SignedInteger(context.NetReviverScore)</PropertyColumn>
+        </Table>;
+}
+
+@if (ConversationFlow.AnalyzedTransitionsCount > 0)
+{
+    <ChartWithTableCard Title="Killers vs revivers" TableTitle="@NetReviverTitle" Table="@netReviverTable">
+        <Extra>
+            <RadioGroup @bind-Value="FlowView" ButtonStyle="@RadioButtonStyle.Solid">
+                <Radio RadioButton Value="@ConversationFlowView.Bar">Bar</Radio>
+                <Radio RadioButton Value="@ConversationFlowView.Sankey">Sankey</Radio>
+            </RadioGroup>
+        </Extra>
+        <ChildContent>
+            @if (FlowView == ConversationFlowView.Bar)
+            {
+                <ApexChart TItem="ConversationRoleViewModel" Height="@KillerReviverChartHeight" Options="@KillerReviverChartOptions">
+                    <ApexPointSeries TItem="ConversationRoleViewModel"
+                                     Items="@ConversationRoleChartViewModels"
+                                     SeriesType="SeriesType.Bar"
+                                     Name="Killer"
+                                     XValue="@(model => model.Username)"
+                                     YValue="@(model => model.KillerCount)"
+                                     ShowDataLabels="true" />
+                    <ApexPointSeries TItem="ConversationRoleViewModel"
+                                     Items="@ConversationRoleChartViewModels"
+                                     SeriesType="SeriesType.Bar"
+                                     Name="Reviver"
+                                     XValue="@(model => model.Username)"
+                                     YValue="@(model => model.ReviverCount)"
+                                     ShowDataLabels="true" />
+                </ApexChart>
+            }
+            else
+            {
+                <ConversationSankey Sessions="@SessionStatistics.Sessions"
+                                    UserNames="@MemberNamesById"
+                                    UserColors="@GetUserColorMap()"
+                                    ShownMemberIds="@SankeyMemberIds" />
+                <div class="stat-note">@SankeyReading</div>
+            }
+        </ChildContent>
+    </ChartWithTableCard>
+}
+else
+{
+    <p class="stat-note">Not enough sessions to analyze transitions.</p>
+}

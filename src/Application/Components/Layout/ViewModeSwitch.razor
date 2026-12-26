@@ -1,0 +1,9 @@
+@inherits ViewModeSwitchComponent
+
+<div class="view-mode-switch" role="radiogroup" aria-label="Statistics view" title="@Hint">
+    <span class="view-mode-switch__label" aria-hidden="true">View</span>
+    <RadioGroup TValue="bool" Name="view-mode" Value="@IsSimpleView" ValueChanged="@OnViewChangedAsync">
+        <Radio RadioButton Value="true">Simple</Radio>
+        <Radio RadioButton Value="false">Full</Radio>
+    </RadioGroup>
+</div>

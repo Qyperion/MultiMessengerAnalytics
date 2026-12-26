@@ -1,0 +1,27 @@
+@using MultiMessengerAnalytics.Application.Models.Global
+@using MultiMessengerAnalytics.Application.Utilities
+@inherits WhatChangedTableComponent
+
+@if (Rows.Count == 0)
+{
+    <Empty Description="@EmptyText" />
+}
+else
+{
+    <Table TItem="ChangedChatRow" DataSource="@Rows" PageSize="@Rows.Count" HidePagination="true" Bordered="true" Size="@TableSize.Small">
+        <Column Title="Chat" TData="string">
+            <a href="@DrillThrough(context.ChatKey)">@context.Name</a>
+        </Column>
+        <Column Title="Before" TData="int" Align="ColumnAlign.Right">@NumberFormat.Integer(context.Before)</Column>
+        <Column Title="Now" TData="int" Align="ColumnAlign.Right">@NumberFormat.Integer(context.Now)</Column>
+        <Column Title="Change" TData="string" Align="ColumnAlign.Right">@NumberFormat.SignedInteger(context.Delta)</Column>
+        <Column Title="%" TData="string" Align="ColumnAlign.Right">@PercentOf(context)</Column>
+        <Column Title="Note" TData="string">@NotesOf(context)</Column>
+        <Column Title="Before | now" TData="string" Width="@TrendColumnWidth">
+            <svg class="what-changed__trend" width="@TrendWidth" height="@TrendHeight" viewBox="@TrendViewBox" aria-hidden="true">
+                <line class="what-changed__start" x1="@WindowStartX(context)" x2="@WindowStartX(context)" y1="0" y2="@TrendHeight"></line>
+                <polyline class="what-changed__line" points="@TrendPoints(context)"></polyline>
+            </svg>
+        </Column>
+    </Table>
+}

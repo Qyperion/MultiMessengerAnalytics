@@ -1,0 +1,42 @@
+@using MultiMessengerAnalytics.Application.Models.MessagesSearching
+@inherits MediaSearchFormComponent
+
+<SearchFormShell SearchOptions="@SearchOptions"
+                 Authors="@Authors"
+                 Noun="@Noun"
+                 OnFinish="@OnFinish"
+                 OnReset="@OnReset">
+    @if (TellsMediaDetails)
+    {
+        <Row Gutter="16">
+            <AntDesign.Col Span="12">
+                <FormItem Label="Min media size, MB">
+                    <AntDesign.InputNumber TValue="double?"
+                                           @bind-Value="@SearchOptions.MinMediaSize"
+                                           Min="0"
+                                           Max="@MediaSearchOptions.MaxMediaSizeMegabytes"
+                                           Step="0.1"
+                                           PlaceHolder="@SearchPlaceholders.NoLimit"
+                                           Style="width: 100%" />
+                </FormItem>
+            </AntDesign.Col>
+            <AntDesign.Col Span="12">
+                <FormItem Label="Max media size, MB">
+                    <AntDesign.InputNumber TValue="double?"
+                                           @bind-Value="@SearchOptions.MaxMediaSize"
+                                           Min="0"
+                                           Max="@MediaSearchOptions.MaxMediaSizeMegabytes"
+                                           Step="0.1"
+                                           PlaceHolder="@SearchPlaceholders.NoLimit"
+                                           Style="width: 100%" />
+                </FormItem>
+            </AntDesign.Col>
+        </Row>
+    }
+
+    <Row Gutter="16">
+        <Col Span="12">
+            <SearchMediaTypesField SelectedMediaTypes="@SelectedMediaTypes" SelectedMediaTypesChanged="@SelectedMediaTypesChanged" MediaTypes="@MediaTypes" />
+        </Col>
+    </Row>
+</SearchFormShell>

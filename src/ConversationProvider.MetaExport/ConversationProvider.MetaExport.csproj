@@ -1,0 +1,12 @@
+﻿<Project Sdk="Microsoft.NET.Sdk">
+
+  <ItemGroup>
+    <ProjectReference Include="..\ConversationProvider.FileImport\ConversationProvider.FileImport.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <InternalsVisibleTo Include="MultiMessengerAnalytics.ConversationProvider.Instagram" />
+    <InternalsVisibleTo Include="MultiMessengerAnalytics.ConversationProvider.Messenger" />
+  </ItemGroup>
+
+</Project>

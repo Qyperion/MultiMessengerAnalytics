@@ -1,0 +1,17 @@
+@using MultiMessengerAnalytics.Application.Utilities
+@inherits StaleChatListComponent
+
+@if (Names.Count > 0)
+{
+    <div><Text Strong="true">@Title</Text>@if (Hint is not null) { <HelpHint Text="@Hint" /> }</div>
+    <ul>
+        @foreach (var name in Names.Take(Cap))
+        {
+            <li>@name</li>
+        }
+        @if (Names.Count > Cap)
+        {
+            <li>…and @NumberFormat.Integer(Names.Count - Cap) more</li>
+        }
+    </ul>
+}

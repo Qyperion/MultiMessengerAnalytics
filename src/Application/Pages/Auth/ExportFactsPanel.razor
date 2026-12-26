@@ -1,0 +1,49 @@
+@inherits ExportFactsPanelComponent
+
+<div class="@ToneClass">
+    <div class="export-facts__head">
+        <span class="export-facts__icon"><FaIcon Icon="@Icon" /></span>
+        <span>@Title</span>
+    </div>
+    <dl class="export-facts__facts">
+        @if (Parts is { } parts)
+        {
+            <dt>Archives</dt>
+            <dd>
+                @foreach (var title in parts.Titles)
+                {
+                    <div>@title</div>
+                }
+                @if (parts.Note.Length > 0)
+                {
+                    <div class="stat-note export-facts__why">@parts.Note</div>
+                }
+            </dd>
+        }
+        @ChildContent
+        @if (LeftOut.Count > 0)
+        {
+            <dt>Not taken</dt>
+            <dd>
+                @foreach (var file in LeftOut)
+                {
+                    <div class="export-facts__file">
+                        <div>@file.FileName</div>
+                        <div class="stat-note export-facts__why">@file.Reason</div>
+                    </div>
+                }
+            </dd>
+        }
+    </dl>
+    @if (Note is { } note)
+    {
+        <div class="stat-note export-facts__note">@note</div>
+    }
+</div>
+
+@if (Error is { } error)
+{
+    <div class="stat-alert" role="alert">
+        <Alert Type="@AlertType.Error" ShowIcon Message="@error" />
+    </div>
+}

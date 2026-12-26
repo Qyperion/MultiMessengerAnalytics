@@ -1,0 +1,7 @@
+﻿<Project Sdk="Microsoft.NET.Sdk">
+
+  <ItemGroup>
+    <ProjectReference Include="..\ConversationProvider.FileImport\ConversationProvider.FileImport.csproj" />
+  </ItemGroup>
+
+</Project>

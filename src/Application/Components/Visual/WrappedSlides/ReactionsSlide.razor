@@ -1,0 +1,8 @@
+@inherits ReactionsSlideComponent
+
+<WrappedSlideFrame Slide="@Slide">
+    <SplitBar Left="@Mine" Right="@Theirs" />
+    <div class="wrapped-reactions__top">
+        <EmojiRow Title="Both of you, most used" Reactions="@Slide.Data.TopReactions" />
+    </div>
+</WrappedSlideFrame>

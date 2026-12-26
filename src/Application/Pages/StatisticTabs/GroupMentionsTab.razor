@@ -1,0 +1,33 @@
+@inherits GroupMentionsTabComponent
+
+@if (!HasMentionEdges)
+{
+    <Empty Description="@("No @mentions in this period match a member.")" />
+}
+else
+{
+    <Card Title="Mentions by member">
+        @if (UnresolvedMentions > 0)
+        {
+            <Alert Type="@AlertType.Warning"
+                   ShowIcon="true"
+                   Message="@UnresolvedMentionsMessage"
+                   Class="stat-alert" />
+        }
+        <GroupBreakdownTable Breakdown="@MentionBreakdown" EmptyText="@($"No @mentions of members {InChatOrPeriod}.")"
+                             BarValueAxisTitle="Mentions (sent + received)"
+                             BarSeriesName="Mentions" />
+    </Card>
+
+    <br />
+
+    <InteractionNetworkView Title="Mention network"
+                            Edges="@MentionEdges"
+                            NodeWeights="@MessagesCountByMemberId"
+                            UserNames="@MemberNamesById"
+                            UserColors="@GetUserColorMap()"
+                            CountText="@MentionsText"
+                            ChordReading="@MentionChordReading"
+                            GraphReading="@MentionNetworkReading"
+                            EmptyText="No mentions between members to build the network from." />
+}

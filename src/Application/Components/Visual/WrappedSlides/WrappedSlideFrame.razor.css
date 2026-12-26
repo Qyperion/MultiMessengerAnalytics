@@ -1,0 +1,127 @@
+.wrapped-frame {
+    height: 100%;
+    display: flex;
+    flex-direction: column;
+}
+
+.wrapped-frame--split {
+    display: grid;
+    grid-template-columns: minmax(0, 680px) minmax(0, 1fr);
+    column-gap: 90px;
+    align-items: center;
+}
+
+.wrapped-frame__eyebrow {
+    font-size: 22px;
+    font-weight: 600;
+    letter-spacing: 0.22em;
+    text-transform: uppercase;
+    color: var(--wr-muted);
+}
+
+.wrapped-frame__headline {
+    margin-top: 18px;
+    font-size: 88px;
+    font-weight: 800;
+    line-height: 1.02;
+    letter-spacing: -0.02em;
+}
+
+.wrapped-frame__headline--large {
+    font-size: 120px;
+}
+
+.wrapped-frame__headline--compact {
+    font-size: 72px;
+}
+
+.wrapped-frame__lead {
+    max-width: 1300px;
+    margin-top: 18px;
+    font-size: 34px;
+    line-height: 1.35;
+    color: var(--wr-muted);
+}
+
+.wrapped-frame__extra {
+    margin-top: 44px;
+}
+
+.wrapped-frame__visual {
+    margin-top: 56px;
+    min-width: 0;
+}
+
+.wrapped-frame__visual--fitted {
+    display: flex;
+    flex-direction: column;
+    min-height: 0;
+}
+
+.wrapped-frame--split .wrapped-frame__visual {
+    margin-top: 0;
+    display: flex;
+    justify-content: center;
+}
+
+.wrapped-frame__links {
+    position: absolute;
+    right: 160px;
+    bottom: 56px;
+    z-index: 16;
+    display: flex;
+    gap: 36px;
+    font-size: 18px;
+}
+
+.wrapped-frame__link {
+    padding: 0;
+    border: 0;
+    background: none;
+    font: inherit;
+    color: var(--wr-faint);
+    text-decoration: none;
+    cursor: pointer;
+}
+
+.wrapped-frame__link u {
+    text-decoration: none;
+    color: var(--wr-muted);
+    border-bottom: 1px dashed var(--wr-faint);
+}
+
+.wrapped-frame__link:hover,
+.wrapped-frame__link:hover u {
+    color: var(--wr-text);
+}
+
+.wrapped-frame__chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 14px;
+    margin-top: 44px;
+}
+
+.wrapped-frame__chip {
+    padding: 12px 22px;
+    border: 1px solid var(--wr-line);
+    border-radius: 40px;
+    background: var(--wr-surface);
+    font-size: 22px;
+    color: var(--wr-muted);
+}
+
+.wrapped-frame__headline--small {
+    font-size: 46px;
+    letter-spacing: 0;
+}
+
+.wrapped-frame__headline:has(.wrapped-frame__badge) {
+    display: flex;
+    align-items: center;
+    gap: 22px;
+}
+
+.wrapped-frame__hero {
+    margin-top: 18px;
+}

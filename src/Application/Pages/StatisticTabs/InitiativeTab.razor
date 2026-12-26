@@ -1,0 +1,58 @@
+@using MultiMessengerAnalytics.Application.Charting
+@inherits InitiativeTabComponent
+
+<p class="stat-note">Silence threshold: @FormatThreshold(InitiativeStatistics.GapThreshold) — author of the first message after such a silence earns +1 initiative. <SettingsLink /></p>
+
+@{
+    RenderFragment donut =
+        @<ApexChart TItem="InitiativeViewModel" Height="@ChartHeights.Pie" Options="@InitiativeChartOptions">
+            <ApexPointSeries TItem="InitiativeViewModel"
+                             Items="@InitiativeViewModels"
+                             SeriesType="SeriesType.Donut"
+                             XValue="@(model => model.Username)"
+                             YValue="@(model => model.InitiativesCount)"
+                             ShowDataLabels="true" />
+        </ApexChart>;
+
+    RenderFragment initiativesTable =
+        @<Table TItem="InitiativeViewModel"
+                DataSource="@InitiativeViewModels"
+                PageSize="@InitiativeViewModels.Count"
+                HidePagination="true"
+                Bordered="true" Size="@TableSize.Small"
+                RowKey="row => row.UserId ?? row.Username">
+            <PropertyColumn Title="@ParticipantNoun" Property="@(row => row.Username)"><MemberLink MemberId="@context.UserId" Name="@context.Username" /></PropertyColumn>
+            <PropertyColumn Title="Initiatives" Property="@(row => row.InitiativesCount)" Align="ColumnAlign.Right">@Integer(context.InitiativesCount)</PropertyColumn>
+            <PropertyColumn Title="Share %" Property="@(row => row.PercentageText)" Align="ColumnAlign.Right" />
+        </Table>;
+}
+
+@if (IsGroup)
+{
+    <Row Gutter="16" Class="equal-height-row">
+        <AntDesign.Col Span="12">
+            <Card Title="Initiative distribution">
+                @donut
+            </Card>
+        </AntDesign.Col>
+        <AntDesign.Col Span="12">
+            <Card Title="Initiatives">
+                <p class="stat-note">@TotalInitiativesCaption</p>
+                @initiativesTable
+            </Card>
+        </AntDesign.Col>
+    </Row>
+}
+else
+{
+    <ChartWithTableCard Title="Initiative distribution" TableTitle="Initiatives" TableNote="@TotalInitiativesCaption" Table="@initiativesTable">
+        @donut
+    </ChartWithTableCard>
+}
+
+@if (HasInitiativeTrend && InitiativeTrendLink is { } relationship)
+{
+    <br />
+
+    <MovedChartLink Title="Initiative share over time" Link="@relationship" After="by month, quarter or year" />
+}

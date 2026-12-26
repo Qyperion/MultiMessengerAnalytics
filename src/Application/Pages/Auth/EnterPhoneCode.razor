@@ -1,0 +1,99 @@
+@using MultiMessengerAnalytics.Application.Utilities
+@using MultiMessengerAnalytics.ConversationProvider.AuthProviders
+@inherits EnterPhoneCodeComponent
+
+<div class="code-step">
+    <div class="code-sent">
+        <span class="code-sent__icon @(Delivery?.Channel == CodeChannel.App ? "code-sent__icon--brand" : null)">
+            @switch (Delivery?.Channel)
+            {
+                case CodeChannel.App:
+                    <FaIcon Icon="@FaBrands.Telegram" />
+                    break;
+                case CodeChannel.Sms:
+                case CodeChannel.Fragment:
+                    <FaIcon Icon="@Fas.CommentSms" />
+                    break;
+                case CodeChannel.Call:
+                    <FaIcon Icon="@Fas.Phone" />
+                    break;
+                case CodeChannel.Email:
+                    <FaIcon Icon="@Fas.Envelope" />
+                    break;
+                default:
+                    <FaIcon Icon="@Fas.Key" />
+                    break;
+            }
+        </span>
+        <div>
+            <div>
+                @switch (Delivery?.Channel)
+                {
+                    case CodeChannel.App:
+                        <text>We sent the code to <b>your @Messenger app</b> on another device — look for a message from <b>@Messenger</b> there, not for an SMS.</text>
+                        break;
+                    case CodeChannel.Sms:
+                        <text>We sent the code <b>by SMS</b>.</text>
+                        break;
+                    case CodeChannel.Call:
+                        <text>@Messenger is <b>calling</b> this number to tell you the code.</text>
+                        break;
+                    case CodeChannel.Fragment:
+                        <text>We sent the code to your anonymous number on <b>Fragment</b> — read it at fragment.com.</text>
+                        break;
+                    case CodeChannel.Email:
+                        <text>We sent the code to <b>your email</b>.</text>
+                        break;
+                    default:
+                        <text>@Messenger sends the code to your @Messenger app on another device, or by SMS.</text>
+                        break;
+                }
+            </div>
+            <div class="code-sent__phone">@MaskedPhone</div>
+        </div>
+    </div>
+
+    <Form @ref="Form"
+          Model="@Model"
+          OnFinish="OnProceed"
+          Layout="@FormLayout.Vertical"
+          RequiredMark="@FormRequiredMark.None"
+          Size="@FormSize.Large">
+        <FormItem Label="Code" Rules="@CodeRules">
+            <AntDesign.Input Size="@InputSize.Large" AutoFocus="true" Type="@CodeInputType" Class="sign-in-code"
+                             AdditionalAttributes="@CodeInputAttributes"
+                             @bind-Value="@context.Code" OnInput="@OnCodeInput" />
+            <div class="stat-note sign-in-field-hint">
+                @if (IsProceeding)
+                {
+                    <Icon Type="loading" /> <text>Checking the code</text>
+                }
+                else
+                {
+                    @Rule.Hint
+                }
+            </div>
+        </FormItem>
+    </Form>
+
+    <div class="sign-in-links">
+        <SignInBackLink Text="Use another number" Disabled="@IsBusy" OnClick="@OnBack" />
+        @if (Delivery?.ResendChannel is { } resendChannel)
+        {
+            @if (Resending)
+            {
+                <span class="sign-in-links__end"><Icon Type="loading" /> Sending the code</span>
+            }
+            else if (ResendWait > TimeSpan.Zero)
+            {
+                <span class="sign-in-links__end sign-in-links__wait">@CodeResendText.Label(resendChannel, ResendWait, Messenger)</span>
+            }
+            else
+            {
+                <button type="button" class="link-button sign-in-links__end" disabled="@IsBusy" @onclick="Resend">
+                    @CodeResendText.Label(resendChannel, TimeSpan.Zero, Messenger)
+                </button>
+            }
+        }
+    </div>
+</div>

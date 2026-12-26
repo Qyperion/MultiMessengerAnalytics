@@ -1,0 +1,47 @@
+@inherits SessionCompanionsTabComponent
+
+<p class="stat-note">
+    Each session credits all of its speakers as companions of one another, so this measures shared conversations — not who replied to whom.<HelpHint Text="@CompanionsHint" />
+</p>
+
+@if (HasCoAttendance)
+{
+    <MemberMatrix Title="Co-attendance matrix — shared sessions"
+                  TitleHint="@HintOf(MetricKey.CoAttendance)"
+                  Model="@CompanionMatrix"
+                  CornerLabel="Member"
+                  Caption="@CompanionMatrixCaption" />
+
+    <br />
+
+    <InteractionNetworkView Title="Companion network"
+                            Undirected="true"
+                            Edges="@CompanionEdges"
+                            NodeWeights="@MessagesCountByMemberId"
+                            UserNames="@MemberNamesById"
+                            UserColors="@GetUserColorMap()"
+                            CountText="@SharedSessionsText"
+                            ChordReading="@CompanionChordReading"
+                            GraphReading="@CompanionNetworkReading"
+                            EmptyText="No two members shared a session." />
+
+    <br />
+
+    <Card Title="@($"Top companions of {CompanionFocalName}")">
+        <GroupBreakdownTable Breakdown="@CompanionBreakdown" EmptyText="@($"{CompanionFocalName} shared no sessions with other members.")"
+                             BarValueAxisTitle="Shared sessions"
+                             BarSeriesName="Shared sessions" />
+    </Card>
+}
+
+@if (HasSessionParticipation)
+{
+    <br />
+
+    <Card Title="Who shows up">
+        <GroupBreakdownTable EmptyText="@($"No sessions {InChatOrPeriod}.")" Caption="@SessionParticipationCaption"
+                             Breakdown="@SessionParticipation"
+                             BarValueAxisTitle="Sessions attended"
+                             BarSeriesName="Sessions" />
+    </Card>
+}

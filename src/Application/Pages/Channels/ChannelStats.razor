@@ -1,0 +1,46 @@
+@page "/channels/{ChannelId}/statistics"
+@inherits ChannelStatsComponent
+
+<PageCrumbs PageName="@Title" Trail="@([PageCrumb.Of(ConversationLists.Channels)])" />
+
+<ConversationHeader PhotoSrc="@Channel?.Photo?.PhotoSrc" FallbackIcon="@ConversationLists.Channels.AvatarIcon" Facts="@HeaderFactLabels">
+    <TitleContent>@Title</TitleContent>
+    <Actions>
+        <GlossaryLink Scope="@GlossaryScope.Channels" />
+    </Actions>
+</ConversationHeader>
+
+@if (Statistics is not null)
+{
+    var statParameters = new Dictionary<string, object> { ["Statistics"] = Statistics };
+
+    @if (HasPostCounters)
+    {
+        <div class="stat-note">
+            <span class="channel-counters__icon"><FaIcon Icon="@Fas.Clock" /></span>Counters as of @(CountersAsOf)<HelpHint Text="@CountersHint" />
+        </div>
+    }
+
+    <CascadingValue Name="@CascadeNames.StatTabFlips" Value="@TabFlips" IsFixed="true">
+    <CascadingValue Name="@CascadeNames.CardViews" Value="@CardViews" IsFixed="true">
+    <CascadingValue Name="@CascadeNames.PageTabs" Value="@PageTabs">
+    @if (IsSimpleView)
+    {
+        <StatTabRowStrip @key="TabsKey" Items="@RowTabs" ActiveKey="@ActiveRowTabKey" ActiveKeyChanged="RowTabChanged" TabParametersOf="@(_ => statParameters)" />
+    }
+    else
+    {
+        <StatTabTreeStrip @key="TabsKey" Items="@VisibleStatTabs" ActiveKey="@ActiveTabKey" ActiveKeyChanged="TabChanged" TabParametersOf="@(_ => statParameters)" />
+    }
+    </CascadingValue>
+    </CascadingValue>
+    </CascadingValue>
+}
+else if (IsEmptyConversation)
+{
+    <Empty Description="@("This channel has no posts yet, so there are no statistics to show.")" />
+}
+else
+{
+    <Skeleton Active />
+}

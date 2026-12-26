@@ -1,0 +1,69 @@
+@inherits QuestionsTabComponent
+
+<MissingDataNote Text="@AnsweredNote" />
+
+@if (!HasData)
+{
+    <Empty Description="@($"No questions {InChatOrPeriod}.")" />
+}
+else
+{
+    <KpiGrid>
+        <KpiCard Title="Total questions" Hint="@HintOf(MetricKey.Question)" Value="@TotalQuestionsText" />
+        @if (ShowsAnswers)
+        {
+            <KpiCard Title="@AnsweredCardTitle" Hint="@HintOf(AnsweredMetric)" HintSettingsHref="@SettingsHrefOf(AnsweredMetric)" Value="@AnsweredPercentageText" />
+        }
+        <KpiCard Title="Question rate (of text messages)" Value="@QuestionRateText" />
+    </KpiGrid>
+
+    <br />
+
+    <Row Gutter="(16, 16)" Class="@CardRowClass">
+        @if (!HasOneParticipant)
+        {
+            <AntDesign.Col Span="@CardSpan">
+                <Card Title="@UsersCardTitle">
+                    <CappedRows TItem="QuestionUserRow" Items="@UserRows" InvolvesMember="@((row, memberId) => row.UserId == memberId)" Context="capped">
+                        <Table TItem="QuestionUserRow" DataSource="@capped.Rows" PageSize="@capped.Rows.Count"
+                               HidePagination="true" Bordered="true" Size="@TableSize.Small" RowKey="row => row.Username"
+                               RowClassName="@capped.RowClass">
+                            <Column Title="@ParticipantNoun" TData="string" DataIndex="Username">
+                                <UserNameWithBullet Color="@context.Color" Name="@context.Username" MemberId="@context.UserId" />
+                            </Column>
+                            <PropertyColumn Title="Questions asked" Property="@(row => row.QuestionsAsked)" Align="ColumnAlign.Right">@Integer(context.QuestionsAsked)</PropertyColumn>
+                            <PropertyColumn Property="@(row => row.QuestionsPercentageText)" Align="ColumnAlign.Right">
+                                <TitleTemplate>Question rate<HelpHint Text="@HintOf(MetricKey.QuestionRate)" /></TitleTemplate>
+                            </PropertyColumn>
+                            @if (ShowsAnswers)
+                            {
+                                <PropertyColumn Title="Answers given" Property="@(row => row.AnswersGiven)" Align="ColumnAlign.Right">@Integer(context.AnswersGiven)</PropertyColumn>
+                            }
+                        </Table>
+                    </CappedRows>
+                    @if (ShowsAnswers)
+                    {
+                        <div class="stat-note">@AnswersGivenExplanation</div>
+                    }
+                </Card>
+            </AntDesign.Col>
+        }
+        <AntDesign.Col Span="@CardSpan">
+            @if (HasMonthly)
+            {
+                <Card Title="Questions by month">
+                    <ApexChart TItem="DateViewModel" Height="@MonthlyChartHeight" Options="@MonthlyChartOptions">
+                        <ApexPointSeries TItem="DateViewModel"
+                                         Items="@MonthlyQuestions"
+                                         Name="Questions"
+                                         SeriesType="SeriesType.Bar"
+                                         XValue="@(point => point.Name)"
+                                         YValue="@(point => point.Value)"
+                                         ShowDataLabels="false" />
+                    </ApexChart>
+                    <PartialPeriodNote Marks="@MonthlyPartialPeriodMarks" />
+                </Card>
+            }
+        </AntDesign.Col>
+    </Row>
+}

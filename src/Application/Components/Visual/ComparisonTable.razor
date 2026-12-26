@@ -1,0 +1,31 @@
+@inherits ComparisonTableComponent
+
+<div class="comparison-table">
+    <Table @key="@ColumnsKey" TItem="ComparisonRow" DataSource="@Model.Rows" PageSize="@Math.Max(1, Model.Rows.Count)" HidePagination="true"
+           Size="@TableSize.Small" RowKey="row => row.Name">
+        <Column Title="@NameColumnTitle" TData="string">
+            @context.Name
+            <HelpHint Text="@context.Tooltip" />
+        </Column>
+        @for (var i = 0; i < Model.Columns.Count; i++)
+        {
+            var index = i;
+            var column = Model.Columns[index];
+            @if (column.Kind == ComparisonColumnKind.Ratio)
+            {
+                <Column TData="string" Align="ColumnAlign.Right">
+                    <TitleTemplate>@column.Title<HelpHint Text="@column.Hint" /></TitleTemplate>
+                    <ChildContent>
+                        <span class="stat-ratio">@context.Cells[index]</span>
+                    </ChildContent>
+                </Column>
+            }
+            else
+            {
+                <Column Title="@column.Title" TData="string" Align="ColumnAlign.Right">
+                    @context.Cells[index]
+                </Column>
+            }
+        }
+    </Table>
+</div>

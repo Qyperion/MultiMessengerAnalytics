@@ -1,0 +1,43 @@
+@using MultiMessengerAnalytics.Application.Charting
+@inherits ChannelTrendsTabComponent
+
+<TrendGroupingBar @bind-Value="SelectedGrouping" />
+
+<MissingDataNote Text="@PostCountersNote" />
+
+@if (HasPostCounters)
+{
+    <div class="stat-note">
+        A post's views and engagement count toward the period it was <strong>published</strong> in.<HelpHint Text="@CreditedToPublishingDetails" />
+    </div>
+}
+
+<Card Title="Channel over time">
+    <div class="trends-metric-switch">
+        <RadioGroup @bind-Value="SelectedMetric" ButtonStyle="@RadioButtonStyle.Solid">
+            @foreach (var metric in Metrics)
+            {
+                <Radio RadioButton Value="@metric">@MetricLabel(metric)</Radio>
+            }
+        </RadioGroup>
+    </div>
+    <div class="stat-note">@MetricDescriptionText</div>
+    @if (HasMetricValues)
+    {
+        <ApexChart TItem="TrendChartPoint" @key="@($"metric-{SelectedGrouping}-{SelectedMetric}")" Height="@ChartHeights.FullWidth" Options="MetricChartOptions">
+            <ApexPointSeries TItem="TrendChartPoint" Name="@MetricLabelText" Items="MetricSeries" SeriesType="SeriesType.Line"
+                             XValue="@(point => point.Period)" YValue="@(point => point.Value)" ShowDataLabels="false" />
+        </ApexChart>
+        <PartialPeriodNote Marks="@MetricPartialPeriods" />
+    }
+    else
+    {
+        <Empty Description="@NoMetricValuesText" />
+    }
+</Card>
+
+<br />
+
+<CompositionTrendCard Title="Content composition over time" Unit="post" Buckets="@CompositionPriority"
+                      @bind-Mode="CompositionMode" Grouping="@SelectedGrouping" Series="@CompositionSeriesList" Options="@CompositionChartOptions"
+                      PartialPeriods="@CompositionPartialPeriods" />

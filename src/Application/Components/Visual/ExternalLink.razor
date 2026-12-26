@@ -1,0 +1,4 @@
+@inherits ExternalLinkComponent
+
+<a href="@Href" target="_blank" rel="noopener noreferrer"
+   @onclick="OpenAsync" @onclick:preventDefault="@LinkOpener.OpensInSystemBrowser">@ChildContent</a>

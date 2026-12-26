@@ -1,0 +1,60 @@
+.wrapped-year-words {
+    display: flex;
+    border-top: 2px solid var(--wr-line);
+}
+
+.wrapped-year-words__year {
+    position: relative;
+    flex: 1;
+    min-width: 0;
+    padding-top: 22px;
+    text-align: center;
+}
+
+.wrapped-year-words__year::before {
+    content: "";
+    position: absolute;
+    top: -9px;
+    left: 50%;
+    width: 16px;
+    height: 16px;
+    margin-left: -8px;
+    border-radius: 50%;
+    background: var(--wr-faint);
+}
+
+.wrapped-year-words__label {
+    display: block;
+    font-size: 22px;
+    color: var(--wr-faint);
+}
+
+.wrapped-year-words__word {
+    display: block;
+    margin-top: 6px;
+    font-size: 30px;
+    font-weight: 700;
+    color: var(--wr-muted);
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.wrapped-year-words__year.is-current::before {
+    top: -13px;
+    width: 24px;
+    height: 24px;
+    margin-left: -12px;
+    background: var(--wr-peak);
+}
+
+.wrapped-year-words__year.is-current .wrapped-year-words__label {
+    font-weight: 700;
+    color: var(--wr-text);
+}
+
+.wrapped-year-words__year.is-current .wrapped-year-words__word {
+    font-size: 48px;
+    color: var(--wr-peak);
+    overflow: visible;
+}

@@ -1,0 +1,13 @@
+@using MultiMessengerAnalytics.Application.Utilities
+@inherits MembersCountCellComponent
+
+@if (Count is { } count)
+{
+    @NumberFormat.Integer(count)
+}
+else
+{
+    <Tooltip Title="@(UnreportedHint ?? GroupTableRowViewModel.UnreportedMembersHint(AppState.Services.MessengerName))">
+        <span class="calculating-text">@Placeholder.Missing</span>
+    </Tooltip>
+}

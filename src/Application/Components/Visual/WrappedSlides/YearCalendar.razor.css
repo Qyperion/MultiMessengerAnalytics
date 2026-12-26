@@ -1,0 +1,28 @@
+.wrapped-calendar {
+    display: block;
+    width: 100%;
+    height: auto;
+    overflow: visible;
+}
+
+.wrapped-calendar__day {
+    fill: var(--wr-track);
+}
+
+.wrapped-calendar__day.is-level-1 { fill: var(--wr-calendar); fill-opacity: 0.35; }
+.wrapped-calendar__day.is-level-2 { fill: var(--wr-calendar); fill-opacity: 0.55; }
+.wrapped-calendar__day.is-level-3 { fill: var(--wr-calendar); fill-opacity: 0.78; }
+.wrapped-calendar__day.is-level-4 { fill: var(--wr-calendar); }
+.wrapped-calendar__day.is-peak    { fill: var(--wr-peak); }
+
+.wrapped-calendar__outline {
+    fill: none;
+    stroke: var(--wr-calendar-outline);
+    stroke-width: 2;
+    pointer-events: none;
+}
+
+.wrapped-calendar__month {
+    fill: var(--wr-faint);
+    font-size: 16px;
+}

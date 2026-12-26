@@ -1,0 +1,21 @@
+@inherits YearCalendarComponent
+
+<svg class="wrapped-calendar" viewBox="@ViewBox" style="@CalendarStyle" role="img" aria-label="@AriaLabel">
+    @foreach (var cell in Cells)
+    {
+        <rect class="wrapped-calendar__day @cell.Class" x="@cell.X" y="@cell.Y" width="@CellSize" height="@CellSize" rx="3">
+            @if (cell.Title is { } title)
+            {
+                <title>@title</title>
+            }
+        </rect>
+    }
+    @foreach (var cell in Cells.Where(cell => cell.IsOutlined))
+    {
+        <rect class="wrapped-calendar__outline" x="@cell.OutlineX" y="@cell.OutlineY" width="@OutlineSize" height="@OutlineSize" rx="4"></rect>
+    }
+    @foreach (var month in Months)
+    {
+        <g><text class="wrapped-calendar__month" x="@month.X" y="@MonthLabelY">@month.Label</text></g>
+    }
+</svg>

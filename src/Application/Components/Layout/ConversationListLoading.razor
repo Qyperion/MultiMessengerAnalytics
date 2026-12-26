@@ -1,0 +1,10 @@
+@inherits ConversationListLoadingComponent
+
+@if (AppState is { IsConversationListLoaded: false, DashboardFailure: { } reason })
+{
+    <FailureAlert Heading="@FailureHeading" Reason="@reason" OnRetry="RetryAsync" SessionEnded="@AppState.Services.SessionEnded" />
+}
+else
+{
+    @ChildContent
+}

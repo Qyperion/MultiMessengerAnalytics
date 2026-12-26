@@ -1,0 +1,80 @@
+@attribute [Route(AppRoutes.Login)]
+@layout LoginLayout
+@using MultiMessengerAnalytics.ConversationProvider.AuthProviders
+@inherits LoginComponent
+
+<h2 class="login-step-title">@StepTitle</h2>
+@if (CurrentDataProvider is null && !IsOpeningAnotherAccount)
+{
+    @if (OffersSavedAccounts)
+    {
+        <SavedAccountsList OffersFileImport="@OffersFileImport" OnSignInAgain="@SelectDataProvider" />
+    }
+
+    <SelectDataProvider Messengers="@Messengers" Ways="@ShownWays" OnOpenMessenger="@OpenMessenger"
+                        Proceed="@SelectDataProvider"/>
+
+    <div class="data-stays-here">
+        <span class="data-stays-here__icon"><FaIcon Icon="@Fas.Lock" /></span>
+        <span><b>Your data stays on this computer.</b> @WhatTheAppConnectsTo</span>
+    </div>
+
+    @if (OffersOwnApiId)
+    {
+        <OwnApiIdFields @ref="OwnApiIdFields" Input="@OwnApiId" ProviderName="@OwnApiIdProviderName" />
+    }
+
+    @if (OpenedMessenger is not null)
+    {
+        <div class="sign-in-links">
+            <SignInBackLink Text="All messengers" OnClick="@CloseMessenger" />
+        </div>
+    }
+    else if (AsksForAnotherAccount)
+    {
+        <div class="sign-in-links">
+            <SignInBackLink Text="Back" OnClick="@BackToStart" />
+        </div>
+    }
+}
+else
+{
+    @if (IsOpeningAnotherAccount)
+    {
+        <div class="sign-in-opening"><Spin Size="@SpinSize.Large" /></div>
+    }
+    @if (CurrentStep is { } step)
+    {
+        <Steps Current="@step" Size="@StepsSize.Small" Class="sign-in-steps">
+            <Step Title="Phone number" />
+            <Step Title="Code" />
+            <Step Title="Password" Subtitle="(if set)" />
+        </Steps>
+    }
+
+    switch (CurrentAuthProvider)
+    {
+        case PhoneAuthProvider _:
+            <EnterPhone Messenger="@SigningInMessenger" @bind-Error="StepError" OnBack="@BackToStart" Proceed="@Proceed"/>
+            break;
+        case PhoneCodeAuthProvider phoneCodeAuthProvider:
+            <EnterPhoneCode Phone="@phoneCodeAuthProvider.Phone" Messenger="@SigningInMessenger" Delivery="@phoneCodeAuthProvider.Delivery" Resending="@IsResending"
+                            OnBack="@UseAnotherNumber" OnResend="@ResendCode" @bind-Error="StepError" Proceed="@Proceed"/>
+            break;
+        case PasswordAuthProvider passwordAuthProvider:
+            <EnterPassword Phone="@passwordAuthProvider.Phone" Messenger="@SigningInMessenger" Hint="@passwordAuthProvider.Hint" OnBack="@UseAnotherNumber" @bind-Error="StepError" Proceed="@Proceed"/>
+            break;
+        case FileImportAuthProvider _ when ImportGuide is { } guide && AddedPart is { } part:
+            <ChooseExportFile Guide="@guide.ForWay(part)" @bind-Error="StepError" BackText="Back to the summary" OnBack="@BackToSummary" Proceed="@Proceed"/>
+            break;
+        case FileImportAuthProvider _ when ImportGuide is { } guide:
+            <ChooseExportFile Guide="@guide" @bind-Error="StepError" OnBack="@BackToStart" Proceed="@Proceed"/>
+            break;
+        case FileImportOwnerAuthProvider ownerQuestion:
+            <ChooseExportOwner Step="@ownerQuestion" @bind-Error="StepError" OnBack="@BackToStart" Proceed="@Proceed"/>
+            break;
+        case FileImportedAuthProvider imported:
+            <ExportImported Step="@imported" Guide="@ImportGuide" @bind-Error="StepError" OnBack="@BackToStart" OnAddPart="@AddPart" Proceed="@Proceed"/>
+            break;
+    }
+}

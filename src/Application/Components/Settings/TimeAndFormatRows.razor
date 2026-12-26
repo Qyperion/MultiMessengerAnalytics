@@ -1,0 +1,96 @@
+@inherits TimeAndFormatRowsComponent
+
+<SettingRow Icon="@Fas.Clock" Title="Time zone">
+    <TitleTag>
+        @if (Choices.IsDetectedTimeZone)
+        {
+            <Tag Color="@TagColor.Blue">Detected on this computer</Tag>
+        }
+    </TitleTag>
+    <Control>
+        <Select TItem="UserTimeZone"
+                TItemValue="string"
+                DataSource="@TimeZones"
+                @bind-Value="@Choices.TimeZoneId"
+                @bind-Value:after="OnTimeZoneChanged"
+                LabelName="@nameof(UserTimeZone.DisplayName)"
+                ValueName="@nameof(UserTimeZone.TimeZoneId)"
+                EnableSearch
+                DropdownMatchSelectWidth="false"
+                Style="width: 400px" />
+    </Control>
+    <Description>
+        Every message time is shown in this zone, and it decides the hour, weekday and date each message falls on —
+        activity by hour and weekday, streaks, silences, the calendar.
+        @if (Choices.ZonePeriods is null)
+        {
+            <span>Pick the zone you lived in for most of your chats.</span>
+        }
+        else
+        {
+            <span>Pick the zone you live in; days you spent in another zone go into “Other zones by period”.</span>
+        }
+    </Description>
+    <Example>
+        Now in this zone: <b>@Choices.NowInTimeZone</b>
+    </Example>
+</SettingRow>
+
+@if (Choices.ZonePeriods is { } zonePeriods)
+{
+    <ZonePeriodsRow Choices="@zonePeriods" Changed="@ZonePeriodsChanged" />
+}
+
+<SettingRow Icon="@Fas.Globe" Title="Regional format">
+    <Control>
+        <Select TItem="RegionalFormatOption"
+                TItemValue="string"
+                DataSource="@Choices.RegionalFormats"
+                @bind-Value="@Choices.CultureName"
+                @bind-Value:after="OnRegionalFormatChanged"
+                LabelName="@nameof(RegionalFormatOption.DisplayName)"
+                ValueName="@nameof(RegionalFormatOption.CultureName)"
+                EnableSearch
+                DropdownMatchSelectWidth="false"
+                Style="width: 400px" />
+    </Control>
+    <Description>
+        How numbers, dates and times are written across the app: digit grouping, decimal mark, date order, a 12- or
+        24-hour clock. The interface stays in English.
+    </Description>
+    <Example>
+        <b>@Choices.RegionalFormatPreview</b>
+    </Example>
+</SettingRow>
+
+<SettingRow Icon="@Fas.Moon" Title="Day starts at">
+    <Control>
+        <Select TItem="int"
+                TItemValue="int"
+                @bind-Value="@Choices.DayStartHour"
+                @bind-Value:after="OnDayStartHourChanged"
+                Style="width: 110px">
+            <SelectOptions>
+                @foreach (var hour in DayStartHours)
+                {
+                    <SelectOption TItem="int" TItemValue="int" Value="@hour" Label="@FormatHour(hour)" />
+                }
+            </SelectOptions>
+        </Select>
+    </Control>
+    <Description>
+        Messages before this hour count toward the previous day, so a talk that runs past midnight stays with the evening
+        it started. Used wherever days are counted: day starters, active days, streaks, silences, the calendar, Year
+        Wrapped. Hours and weekdays keep to the clock.
+    </Description>
+    <Example>
+        @if (Choices.DayStartSample.CountsTowardThePreviousDay)
+        {
+            <span>A message at <b>@Choices.DayStartMoment</b> counts toward <b>@Choices.DayStartDay</b>.</span>
+        }
+        else
+        {
+            <span>Days follow the clock: a message at <b>@Choices.DayStartMoment</b> counts toward that day.</span>
+        }
+    </Example>
+</SettingRow>

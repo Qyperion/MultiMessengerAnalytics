@@ -1,0 +1,40 @@
+.code-sent {
+    display: flex;
+    gap: 12px;
+    margin-bottom: 16px;
+    padding: 12px 16px;
+    border-radius: 6px;
+    background: var(--info-bg);
+    font-size: 14px;
+    line-height: 1.55;
+}
+
+.code-sent__icon {
+    flex: none;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 32px;
+    height: 32px;
+    border-radius: 50%;
+    background: #2aabee;
+    color: #fff;
+    font-size: 16px;
+}
+
+.code-sent__icon--brand {
+    background: none;
+    color: #2aabee;
+    font-size: 32px;
+}
+
+.code-sent__phone {
+    margin-top: 2px;
+    color: var(--text-secondary);
+}
+
+.code-step ::deep .sign-in-code {
+    font-size: 22px;
+    letter-spacing: 0.3em;
+    text-align: center;
+}

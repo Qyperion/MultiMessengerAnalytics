@@ -1,0 +1,146 @@
+@using MultiMessengerAnalytics.Application.Models.Global
+@using MultiMessengerAnalytics.Application.Styling
+@using static MultiMessengerAnalytics.Application.Charting.ApexChartOptionsFactory
+@using MultiMessengerAnalytics.Application.Charting
+@inherits ComparedChatsCardComponent
+
+@if (Comparison is { } comparison)
+{
+    <div class="compared-chats">
+        <Card Title="@("Compare chats")">
+            <Extra>
+                <div class="compared-chats__pickers">
+                    @for (var i = 0; i < comparison.Chats.Count; i++)
+                    {
+                        var chatIndex = i;
+                        var chat = comparison.Chats[chatIndex];
+                        @if (chatIndex > 0 && !CanRemoveChats(comparison))
+                        {
+                            <span class="compared-chats__vs">vs</span>
+                        }
+                        <Select @key="@PickerKey(comparison, chatIndex)"
+                                TItem="ComparedChatOption"
+                                TItemValue="string"
+                                DataSource="@OptionsFor(comparison, chatIndex)"
+                                ItemValue="@(option => option.Key)"
+                                ItemLabel="@(option => option.Name)"
+                                Value="@chat.Key"
+                                ValueChanged="@((string key) => ChooseAsync(chatIndex, key))"
+                                EnableSearch
+                                Style="@PickerStyle(comparison)">
+                            <ItemTemplate>
+                                <span class="compared-chats__option"><span class="compared-chats__dot" style="background-color: @context.Color"></span><span class="compared-chats__name">@context.Name</span></span>
+                            </ItemTemplate>
+                            <LabelTemplate>
+                                <span class="compared-chats__option compared-chats__option--label"><span class="compared-chats__dot" style="background-color: @chat.Color"></span><span class="compared-chats__name">@context.Name</span></span>
+                            </LabelTemplate>
+                        </Select>
+                        @if (CanRemoveChats(comparison))
+                        {
+                            <Tooltip Title="@("Remove from the comparison")">
+                                <Button Type="@ButtonType.Text" Size="@ButtonSize.Small" Icon="@IconType.Outline.Close"
+                                        Class="compared-chats__remove" OnClick="@(() => RemoveChatAsync(chatIndex))" />
+                            </Tooltip>
+                        }
+                    }
+                    <Button Icon="@IconType.Outline.Plus" Disabled="@(!CanAddChat)" OnClick="AddChatAsync">Add chat</Button>
+                </div>
+            </Extra>
+            <ChildContent>
+                <Table @key="@comparison.Chats.Count" TItem="ComparedChatsRow" DataSource="@comparison.Rows" PageSize="@comparison.Rows.Count"
+                       HidePagination="true" Size="@TableSize.Small" RowKey="row => row.Key">
+                    <Column Title="" TData="string" DataIndex="Title">
+                        @context.Title
+                        <HelpHint Text="@context.HintIn(Help)" SettingsHref="@context.HintSettingsHref" />
+                    </Column>
+                    @for (var i = 0; i < comparison.Chats.Count; i++)
+                    {
+                        var chat = comparison.Chats[i];
+                        var chatIndex = i;
+                        <Column TData="string" Align="ColumnAlign.Right">
+                            <TitleTemplate>
+                                <a href="@AppRoutes.DialogStatistics(chat.DialogId)" style="color: @chat.Color">@chat.Name</a>
+                            </TitleTemplate>
+                            <ChildContent>
+                                @{ var cell = context.Cells[chatIndex]; }
+                                @if (cell.Hint is { } hint)
+                                {
+                                    <Tooltip Title="@hint"><span class="compared-chats__hinted @LargestClass(cell)">@cell.Text</span></Tooltip>
+                                }
+                                else if (cell.IsLargest)
+                                {
+                                    <span class="@LargestClass(cell)">@cell.Text</span>
+                                }
+                                else
+                                {
+                                    @cell.Text
+                                }
+                                @if (cell.Recency is { } recency)
+                                {
+                                    <Tag Class="compared-chats__tag" Color="@RecencyStyle.TagColor(recency)">@RecencyStyle.Label(recency)</Tag>
+                                }
+                            </ChildContent>
+                        </Column>
+                    }
+                    @if (comparison.HasRatio)
+                    {
+                        <Column TData="string" DataIndex="Ratio" Align="ColumnAlign.Right" Width="@ParticipantRatio.ColumnWidth">
+                            <TitleTemplate>@ParticipantRatio.ColumnTitle<HelpHint Text="@comparison.RatioHint" /></TitleTemplate>
+                            <ChildContent>
+                                <span class="stat-ratio">@context.Ratio</span>
+                            </ChildContent>
+                        </Column>
+                    }
+                </Table>
+
+                @if (comparison.Months.Count > 0)
+                {
+                    <div class="compared-chats__chart-title">Messages per month</div>
+                    @if (HasChatRows(comparison))
+                    {
+                        <div>
+                            @for (var i = 0; i < comparison.Chats.Count; i++)
+                            {
+                                var chatIndex = i;
+                                var chat = comparison.Chats[chatIndex];
+                                var namesPeriods = NamesPeriods(comparison, chatIndex);
+                                <div class="compared-chats__row">
+                                    <span class="compared-chats__row-name" style="color: @chat.Color" title="@chat.Name">@chat.Name</span>
+                                    <div class="compared-chats__row-chart">
+                                        <ApexChart @key="@RowKey(comparison, chatIndex)" TItem="ComparedChatsMonth"
+                                                   Options="@RowOptionsFor(comparison, chatIndex)" Height="@PeriodRowHeight(namesPeriods)">
+                                            <ApexPointSeries TItem="ComparedChatsMonth"
+                                                             Items="comparison.Months"
+                                                             Name="@chat.Name"
+                                                             SeriesType="SeriesType.Area"
+                                                             XValue="@(month => month.Label)"
+                                                             YValue="@(month => (decimal)month.Messages[chatIndex])"
+                                                             ShowDataLabels="false" />
+                                        </ApexChart>
+                                    </div>
+                                </div>
+                            }
+                        </div>
+                    }
+                    else
+                    {
+                        <ApexChart @key="@ChartKey(comparison)" TItem="ComparedChatsMonth" Options="@ChartOptionsFor(comparison)" Height="@ChartHeights.FullWidth">
+                            @for (var i = 0; i < comparison.Chats.Count; i++)
+                            {
+                                var chatIndex = i;
+                                <ApexPointSeries TItem="ComparedChatsMonth"
+                                                 Items="comparison.Months"
+                                                 Name="@comparison.Chats[chatIndex].Name"
+                                                 SeriesType="SeriesType.Line"
+                                                 XValue="@(month => month.Label)"
+                                                 YValue="@(month => (decimal)month.Messages[chatIndex])"
+                                                 ShowDataLabels="false" />
+                            }
+                        </ApexChart>
+                    }
+                    <PartialPeriodNote Marks="@comparison.PartialMonths" />
+                }
+            </ChildContent>
+        </Card>
+    </div>
+}

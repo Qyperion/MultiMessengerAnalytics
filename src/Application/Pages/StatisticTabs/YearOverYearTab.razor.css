@@ -1,0 +1,12 @@
+.yoy-words-header {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    width: 100%;
+}
+
+.yoy-words-header ::deep .hide-common-words {
+    margin-left: auto;
+    font-size: 14px;
+    font-weight: 400;
+}

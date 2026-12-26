@@ -1,0 +1,3 @@
+﻿namespace MultiMessengerAnalytics.ConversationProvider.Instagram;
+
+public class InstagramConversationProvider : ConversationProviderBase<InstagramConversationProviderInfo, InstagramProviderFactory>;

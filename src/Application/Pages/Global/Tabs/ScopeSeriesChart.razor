@@ -1,0 +1,14 @@
+@inherits ScopeSeriesChartComponent
+
+<ApexChart @key="@Key" TItem="DateViewModel" Height="@Height" Options="@Options">
+    @foreach (var series in Series)
+    {
+        <ApexPointSeries TItem="DateViewModel"
+                         Name="@series.Name"
+                         Items="series.Cells"
+                         SeriesType="SeriesType.Heatmap"
+                         XValue="@(cell => cell.Name)"
+                         YValue="@(cell => cell.Value)"
+                         ShowDataLabels="false" />
+    }
+</ApexChart>

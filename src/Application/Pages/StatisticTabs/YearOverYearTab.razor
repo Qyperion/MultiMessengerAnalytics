@@ -1,0 +1,151 @@
+@using MultiMessengerAnalytics.Application.Utilities
+@using MultiMessengerAnalytics.Application.Charting
+@inherits YearOverYearTabComponent
+
+@if (!HasEnoughData)
+{
+    <Empty Description="@NotEnoughYearsText">
+        @if (!ShownPeriod.IsAllTime)
+        {
+            <Button Type="@ButtonType.Primary" OnClick="ShowAllTime">All time</Button>
+        }
+    </Empty>
+}
+else
+{
+    <Card Title="Months compared across years">
+        <ApexChart TItem="MonthCountViewModel" Height="@ChartHeights.FullWidth" Options="@LineChartOptions">
+            @foreach (var seriesName in YearSeriesNames)
+            {
+                var captured = seriesName;
+                <ApexPointSeries TItem="MonthCountViewModel"
+                                 Items="@LineSeriesByYear[captured]"
+                                 SeriesType="SeriesType.Line"
+                                 Name="@captured"
+                                 XValue="@(model => model.Name)"
+                                 YValue="@(model => model.Value)"
+                                 ShowDataLabels="false" />
+            }
+        </ApexChart>
+        <PartialPeriodNote Marks="@PartialMonths" />
+    </Card>
+
+    <br />
+
+    <Card>
+        <TitleTemplate>
+            <div class="yoy-calendar-header">
+                <span>Activity calendar</span>
+                <RadioGroup @bind-Value="CalendarView" ButtonStyle="@RadioButtonStyle.Solid">
+                    <Radio RadioButton Value="@ActivityCalendarView.YearMonth">Year × month</Radio>
+                    <Radio RadioButton Value="@ActivityCalendarView.DayLevel">Day calendar</Radio>
+                </RadioGroup>
+            </div>
+        </TitleTemplate>
+        <ChildContent>
+            @if (CalendarView == ActivityCalendarView.YearMonth)
+            {
+                <YearMonthHeatmap Activity="@MonthsByYear" />
+            }
+            else
+            {
+                <CalendarHeatmap Messages="@Statistics.Messages" DayBoundary="@Statistics.Configuration.DayBoundary" />
+            }
+        </ChildContent>
+    </Card>
+
+    @if (ShowsAnnualDeltas)
+    {
+        <br />
+
+        <Card>
+            <TitleTemplate>Annual deltas<HelpHint Text="@AnnualDeltasHint" /></TitleTemplate>
+            <ChildContent>
+                @if (DeltaRows.Count == 0)
+                {
+                    <Empty Description="@("No two whole years to compare.")" />
+                }
+                else
+                {
+                    <AnnualWaterfallChart Waterfall="@Waterfall" />
+                    <Table TItem="DeltaRow" DataSource="@DeltaRows" PageSize="@DeltaRows.Count" HidePagination="true" Bordered="true" Size="@TableSize.Small" TableLayout="fixed" RowKey="@(row => row.ToYear.ToString())">
+                        <PropertyColumn Title="From" Property="@(row => row.FromYear)" Align="ColumnAlign.Right">
+                            @context.FromYear
+                            @if (context.FromNote is { } fromNote)
+                            {
+                                <span class="partial-year-note">@($" ({fromNote})")</span>
+                            }
+                        </PropertyColumn>
+                        <PropertyColumn Title="To" Property="@(row => row.ToYear)" Align="ColumnAlign.Right">
+                            @context.ToYear
+                            @if (context.ToNote is { } toNote)
+                            {
+                                <span class="partial-year-note">@($" ({toNote})")</span>
+                            }
+                        </PropertyColumn>
+                        <PropertyColumn Title="Difference" Property="@(row => row.Difference)" Align="ColumnAlign.Right">
+                            @if (context.ChangeNote is null)
+                            {
+                                @NumberFormat.SignedInteger(context.Difference)
+                            }
+                            else
+                            {
+                                <span class="partial-year-change">@NumberFormat.SignedInteger(context.Difference)</span>
+                            }
+                        </PropertyColumn>
+                        <PropertyColumn Title="Change" Property="@(row => row.PercentageText)" Align="ColumnAlign.Right">
+                            @if (context.ChangeNote is { } changeNote)
+                            {
+                                <Tooltip Title="@changeNote">
+                                    <span class="partial-year-change hinted-text">@context.PercentageText</span>
+                                </Tooltip>
+                            }
+                            else
+                            {
+                                @context.PercentageText
+                            }
+                        </PropertyColumn>
+                    </Table>
+                }
+            </ChildContent>
+        </Card>
+    }
+
+    @if (HasAnyWordsByYear)
+    {
+        <br />
+
+        <Card>
+            <TitleTemplate>
+                <div class="yoy-words-header">
+                    <span>Word of the year</span>
+                    <MemberScopePicker Statistics="@Statistics" @bind-Value="SelectedWordsUserId" />
+                    <HideCommonWordsSwitch />
+                    <RadioGroup @bind-Value="WordsView" ButtonStyle="@RadioButtonStyle.Solid">
+                        <Radio RadioButton Value="@YearlyWordsView.Flow">Flow</Radio>
+                        <Radio RadioButton Value="@YearlyWordsView.Table">Table</Radio>
+                    </RadioGroup>
+                </div>
+            </TitleTemplate>
+            <ChildContent>
+                @if (!HasWordsByYear)
+                {
+                    <Empty Description="@NoYearlyWordsText" />
+                }
+                else if (WordsView == YearlyWordsView.Flow)
+                {
+                    <WordFlowChart Flow="@YearlyWordFlow" EmptyText="@NoYearlyWordsText" />
+                }
+                else
+                {
+                    <Table TItem="YearlyWordsRow" DataSource="@YearlyWords" PageSize="@YearlyWords.Count" HidePagination="true" Bordered="true" Size="@TableSize.Small" RowKey="@(row => row.YearText)">
+                        <PropertyColumn Title="Year" Property="@(row => row.Year)" Align="ColumnAlign.Right" />
+                        <PropertyColumn Title="Word of the year" Property="@(row => row.WordOfTheYear)" />
+                        <PropertyColumn Title="Top words" Property="@(row => row.TopWordsText)" />
+                        <Column Title="Top emoji" TData="string" DataIndex="TopEmojisText"><span class="table-emoji">@context.TopEmojisText</span></Column>
+                    </Table>
+                }
+            </ChildContent>
+        </Card>
+    }
+}

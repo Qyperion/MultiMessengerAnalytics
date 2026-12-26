@@ -1,0 +1,13 @@
+@inherits PosterSlideComponent
+
+<Poster Title="@Slide.Eyebrow"
+        Year="@Slide.Data.Year"
+        Facts="@Slide.Tiles"
+        BackHref="@Links?.StatisticsHref"
+        OnReplay="@(Links?.Replay ?? default)"
+        OtherYearHref="@Links?.OtherYear?.Href"
+        OtherYearLabel="@Links?.OtherYear?.Label">
+    <Badge>
+        <Avatars Avatars="@WrappedAvatar.OfConversation(Slide.Data)" />
+    </Badge>
+</Poster>

@@ -1,0 +1,11 @@
+.eras-toolbar {
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 12px;
+}
+
+/* The long names in the share columns' titles would take the width the dates and lengths need. */
+.eras-table ::deep .eras-table__one-line {
+    white-space: nowrap;
+}

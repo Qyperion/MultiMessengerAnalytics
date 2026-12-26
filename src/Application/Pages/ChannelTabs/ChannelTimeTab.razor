@@ -1,0 +1,63 @@
+@using MultiMessengerAnalytics.Application.Charting
+@inherits ChannelTimeTabComponent
+
+<MissingDataNote Text="@PostCountersNote" />
+
+<Card Title="@PostingScheduleTitle">
+    <div class="stat-note">@PostingScheduleNote</div>
+    <Row Gutter="16">
+        <AntDesign.Col Span="12">
+            <ApexChart @key="@ByHour" TItem="PostTimingPoint" Height="@PostTimingChartHeightPx" Options="@ByHourOptions">
+                <ApexPointSeries TItem="PostTimingPoint" Items="@ByHour" Name="@PostsSeriesName" SeriesType="SeriesType.Bar"
+                                 XValue="@(point => point.Label)" YValue="@(point => point.PostCount)" ShowDataLabels="false" />
+                @if (HasPostCounters)
+                {
+                    <ApexPointSeries TItem="PostTimingPoint" Items="@ByHour" Name="@MeanViewsSeriesName" SeriesType="SeriesType.Line"
+                                     XValue="@(point => point.Label)" YValue="@(point => point.MeanViews)" ShowDataLabels="false" />
+                }
+            </ApexChart>
+        </AntDesign.Col>
+        <AntDesign.Col Span="12">
+            <ApexChart @key="@ByWeekday" TItem="PostTimingPoint" Height="@PostTimingChartHeightPx" Options="@ByWeekdayOptions">
+                <ApexPointSeries TItem="PostTimingPoint" Items="@ByWeekday" Name="@PostsSeriesName" SeriesType="SeriesType.Bar"
+                                 XValue="@(point => point.Label)" YValue="@(point => point.PostCount)" ShowDataLabels="false" />
+                @if (HasPostCounters)
+                {
+                    <ApexPointSeries TItem="PostTimingPoint" Items="@ByWeekday" Name="@MeanViewsSeriesName" SeriesType="SeriesType.Line"
+                                     XValue="@(point => point.Label)" YValue="@(point => point.MeanViews)" ShowDataLabels="false" />
+                }
+            </ApexChart>
+        </AntDesign.Col>
+    </Row>
+</Card>
+
+<br />
+
+<Card Title="Cadence">
+    @if (HasCadence)
+    {
+        <div class="stat-note">An album counts as one post here, while “Posts” on Overview counts each photo or video in it.</div>
+        <Row Gutter="16">
+            <AntDesign.Col Span="8">
+                <KpiCard Variant="@KpiCardVariant.Plain" Title="Median gap between posts" Value="@MedianGapValue" />
+            </AntDesign.Col>
+            <AntDesign.Col Span="8">
+                <KpiCard Variant="@KpiCardVariant.Plain" Title="Average gap between posts" Value="@MeanGapValue" />
+            </AntDesign.Col>
+            <AntDesign.Col Span="8">
+                <KpiCard Variant="@KpiCardVariant.Plain" Title="Longest gap between posts" Value="@LongestSilenceValue" Caption="@LongestSilenceCaption" />
+            </AntDesign.Col>
+        </Row>
+
+        <br />
+
+        <ApexChart TItem="ChartPoint" Height="@ChartHeights.FullWidth" Options="@GapOptions">
+            <ApexPointSeries TItem="ChartPoint" Items="@GapDistributionSeries" Name="Gaps" SeriesType="SeriesType.Bar"
+                             XValue="@(point => point.X)" YValue="@(point => point.Y)" ShowDataLabels="true" />
+        </ApexChart>
+    }
+    else
+    {
+        <Empty Description="@("Need at least two posts to measure posting cadence.")" />
+    }
+</Card>

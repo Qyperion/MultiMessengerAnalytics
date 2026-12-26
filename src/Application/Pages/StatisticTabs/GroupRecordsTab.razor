@@ -1,0 +1,23 @@
+@inherits GroupRecordsTabComponent
+
+<KpiGrid TileWidth="@KpiTileWidth.Wide">
+    @if (TellsReplies)
+    {
+        <KpiCard Title="Fastest replier" Value="@FastestReplier.Value" Icon="@Fas.Bolt" Caption="@FastestReplier.Caption" />
+    }
+    <KpiCard Title="Most mentioned" Value="@MostMentioned.Value" Icon="@Fas.At" Caption="@MostMentioned.Caption" />
+    <KpiCard Title="Biggest session" Value="@BiggestSession.Value" Icon="@Fas.Users" Caption="@BiggestSession.Caption" />
+    @if (EarlyBird is { } earlyBird)
+    {
+        <KpiCard Title="Early bird" Hint="@EarlyBirdHint" Value="@earlyBird.Value" Icon="@Fas.Sun" Caption="@earlyBird.Caption" />
+    }
+    @if (NightOwl is { } nightOwl)
+    {
+        <KpiCard Title="Night owl" Hint="@NightOwlHint" Value="@nightOwl.Value" Icon="@Fas.Moon" Caption="@nightOwl.Caption" />
+    }
+    @if (TellsReplies)
+    {
+        <KpiCard Title="Most replied-to message" Value="@MostReplied.Value" Icon="@Fas.Reply" Caption="@MostReplied.Caption" Quote="@MostReplied.Quote" Action="@MostRepliedLink" />
+        <KpiCard Title="Longest thread" Value="@LongestThread.Value" Icon="@Fas.CommentDots" Caption="@LongestThread.Caption" Quote="@LongestThread.Quote" Action="@LongestThreadLink" />
+    }
+</KpiGrid>

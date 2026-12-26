@@ -1,0 +1,19 @@
+@inherits DiagnosticsLogActionsComponent
+
+<Space>
+    <SpaceItem>
+        <span class="diag-switch-label">Auto-refresh</span>
+        <Switch Checked="@AutoRefresh" CheckedChanged="@AutoRefreshChanged" />
+    </SpaceItem>
+    <SpaceItem>
+        <Button Type="@ButtonType.Primary" OnClick="@OnRefresh">Refresh</Button>
+    </SpaceItem>
+    <SpaceItem>
+        <Popconfirm Title="@ClearConfirmTitle"
+                    OkText="Clear"
+                    CancelText="Cancel"
+                    OnConfirm="@OnClear">
+            <Button Danger="true">Clear</Button>
+        </Popconfirm>
+    </SpaceItem>
+</Space>

@@ -1,0 +1,46 @@
+@using MultiMessengerAnalytics.Application.Pages.Auth
+@inherits ExportUpdateDialogComponent
+
+<Modal Title="@("Update from a new export")"
+       Visible="@Visible"
+       Footer="null"
+       Width="560"
+       Closable="false"
+       MaskClosable="false"
+       Keyboard="false"
+       DestroyOnClose>
+    @if (Review is null)
+    {
+        <div class="stat-note export-update__rule">
+            @Guide?.UpdateRule Nothing changes before you apply what it shows.
+        </div>
+        @if (Guide is { } guide)
+        {
+            <ChooseExportFile Guide="@guide" @bind-Error="Error" BackText="Cancel" OnBack="@CloseAsync" Proceed="@ReadAsync" TimeZone="@SessionTimeZone" />
+        }
+    }
+    else
+    {
+        <ExportFactsPanel Tone="@ExportFactsTone.Review" Icon="@Fas.FileImport"
+                          Title="@(ChangesNothing ? "The new export changes no chat" : "What the new export changes")"
+                          Parts="@Parts" LeftOut="@LeftOut" Note="@Rule" Error="@Error">
+            <ExportFact Term="Updated" Value="@Updated" Why="@KeptTwice" />
+            <ExportFact Term="Added" Value="@Added" Why="@KeptTwice" />
+            <ExportFact Term="Removed" Value="@Removed" />
+            <ExportFact Term="Unchanged" Value="@Unchanged" />
+            <ExportFact Term="Messages up to" Value="@MessagesUpTo" />
+        </ExportFactsPanel>
+
+        <div class="export-update__actions">
+            @if (ChangesNothing)
+            {
+                <Button Type="@ButtonType.Primary" Shape="@ButtonShape.Round" OnClick="@CloseAsync">Close</Button>
+            }
+            else
+            {
+                <Button Shape="@ButtonShape.Round" Disabled="@IsApplying" OnClick="@CloseAsync">Cancel</Button>
+                <Button Type="@ButtonType.Primary" Shape="@ButtonShape.Round" Loading="@IsApplying" OnClick="@ApplyAsync">Apply</Button>
+            }
+        </div>
+    }
+</Modal>

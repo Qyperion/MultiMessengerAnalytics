@@ -1,0 +1,12 @@
+@inherits GlobalRunChipComponent
+
+@if (ShownRun is { } run)
+{
+    <a class="global-run-chip" href="@AppRoutes.GlobalLoadingOf(run)" title="@Hint(run)">
+        <Icon Type="loading" Theme="@IconThemeType.Outline" Spin />
+        <span>Summarizing <strong>@PercentLabel(run)</strong></span>
+        <span class="global-run-chip__bar">
+            <span class="global-run-chip__fill" style="width: @BarWidth(run);"></span>
+        </span>
+    </a>
+}

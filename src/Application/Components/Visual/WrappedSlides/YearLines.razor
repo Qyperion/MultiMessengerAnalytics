@@ -1,0 +1,34 @@
+@using MultiMessengerAnalytics.Application.Utilities
+@inherits YearLinesComponent
+
+<svg class="wrapped-lines" viewBox="@ViewBox" role="img" aria-label="@AriaLabel">
+    @foreach (var line in GridLines)
+    {
+        <g>
+            <line class="wrapped-lines__grid" x1="@line.X1" x2="@line.X2" y1="@line.Y" y2="@line.Y"></line>
+            <text class="wrapped-lines__axis" x="@line.LabelX" y="@line.Y" text-anchor="end">@line.Label</text>
+        </g>
+    }
+    <path class="wrapped-lines__previous" d="@PathOf(Previous)" style="@StrokeStyle(Previous)"></path>
+    @if (PointsOf(Previous) is [var lone])
+    {
+        <circle cx="@XOf(lone.Month)" cy="@YOf(lone.Messages)" r="6" style="@FillStyle(Previous)"></circle>
+    }
+    <path class="wrapped-lines__current" d="@PathOf(Current)" style="@StrokeStyle(Current)"></path>
+    @foreach (var (month, messages) in PointsOf(Current))
+    {
+        <circle cx="@XOf(month)" cy="@YOf(messages)" r="@(month == PeakIndex ? "11" : "6")" style="@FillStyle(Current)"></circle>
+        @if (month == PeakIndex)
+        {
+            <g><text class="wrapped-lines__peak" x="@XOf(month)" y="@PeakLabelY(messages)">@NumberFormat.Integer(messages)</text></g>
+        }
+    }
+    @for (int index = 0; index < Current.Months.Count; index++)
+    {
+        <g><text class="wrapped-lines__axis" x="@XOf(index)" y="@AxisLabelY" text-anchor="middle">@LabelOf(index)</text></g>
+    }
+    <rect x="@LegendX" y="@LegendSwatchY" width="20" height="6" style="@FillStyle(Current)"></rect>
+    <text class="wrapped-lines__legend" x="@LegendTextX(0)" y="@LegendY">@Current.Name</text>
+    <rect x="@PreviousLegendX" y="@LegendSwatchY" width="20" height="6" style="@FillStyle(Previous)"></rect>
+    <text class="wrapped-lines__legend" x="@LegendTextX(1)" y="@LegendY">@Previous.Name</text>
+</svg>

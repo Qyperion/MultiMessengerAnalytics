@@ -1,0 +1,10 @@
+@inherits DemoStripComponent
+
+@if (DemoMode.IsOn)
+{
+    <div class="demo-strip">
+        <span class="demo-strip__icon"><FaIcon Icon="@Fas.CircleInfo" /></span>
+        <span><strong>Demo</strong> on made-up chats. Nothing you change here is saved.</span>
+        <ExternalLink Href="@ExternalSites.GitHub">Get the app →</ExternalLink>
+    </div>
+}

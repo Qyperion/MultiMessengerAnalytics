@@ -1,0 +1,18 @@
+@inherits ListPhotoCellComponent
+
+@if (IsSavedMessages)
+{
+    <SavedMessagesAvatar Pixels="@SavedMessagesPixels" />
+}
+else if (!string.IsNullOrEmpty(PhotoSrc))
+{
+    <Avatar Src="@PhotoSrc" Size="@AvatarSizeName"/>
+}
+else if (IsLoading)
+{
+    <SkeletonElement Type="@SkeletonElementType.Avatar" Active="true" Size="@SkeletonSizeName" Shape="@SkeletonElementShape.Circle"/>
+}
+else
+{
+    <Avatar Icon="@FallbackIcon" Size="@AvatarSizeName"/>
+}

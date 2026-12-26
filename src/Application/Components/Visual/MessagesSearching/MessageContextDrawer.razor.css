@@ -1,0 +1,19 @@
+/* Pinned over the drawer body's 24px top padding, so the conversation scrolls beneath it. */
+.ctx-navigation {
+    position: sticky;
+    top: -24px;
+    z-index: 2;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    min-height: var(--ctx-navigation-height);
+    margin: -12px 0 4px;
+    padding: 12px 0 10px;
+    border-bottom: 1px solid var(--border-split);
+    background: #fff;
+    color: var(--text-muted);
+}
+
+.ctx-navigation__position {
+    margin-right: auto;
+}

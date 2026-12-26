@@ -1,0 +1,8 @@
+@typeparam TItem
+@inherits CappedRowsComponent<TItem>
+
+@ChildContent(View)
+@if (HasHiddenRows)
+{
+    <ShowAllToggle @bind-Expanded="ShowAll" TotalCount="@Items.Count" CollapsedCount="@Limit" Noun="@Noun" />
+}

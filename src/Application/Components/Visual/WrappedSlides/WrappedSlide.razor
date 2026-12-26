@@ -1,0 +1,93 @@
+@using MultiMessengerAnalytics.Application.Models.Wrapped
+@inherits WrappedSlideComponent
+
+<div class="wrapped-slide wrapped-slide-@(Slide.Kind.ToString().ToLowerInvariant())">
+    @switch (Slide.Kind)
+    {
+        case WrappedSlideKind.Cover:
+            <CoverSlide Slide="@Slide" />
+            break;
+        case WrappedSlideKind.BetweenYou:
+            <BetweenYouSlide Slide="@Slide" />
+            break;
+        case WrappedSlideKind.YearVsLast:
+            <YearVsLastSlide Slide="@Slide" />
+            break;
+        case WrappedSlideKind.FirstMessage:
+            <QuotedMessageSlide Slide="@Slide" ReadHeading="First message" ReadsFromStart="true" />
+            break;
+        case WrappedSlideKind.LongestConversation:
+            <LongestConversationSlide Slide="@Slide" />
+            break;
+        case WrappedSlideKind.PhotoDay:
+            <PhotoDaySlide Slide="@Slide" />
+            break;
+        case WrappedSlideKind.LateNight:
+            <LateNightSlide Slide="@Slide" />
+            break;
+        case WrappedSlideKind.Shape:
+        case WrappedSlideKind.GroupYear:
+            <ShapeSlide Slide="@Slide" />
+            break;
+        case WrappedSlideKind.BiggestDay:
+            <BiggestDaySlide Slide="@Slide" />
+            break;
+        case WrappedSlideKind.WhenYouTalk:
+            <WhenYouTalkSlide Slide="@Slide" />
+            break;
+        case WrappedSlideKind.WhoLeads:
+            <WhoLeadsSlide Slide="@Slide" />
+            break;
+        case WrappedSlideKind.RepliesFaster:
+            <RepliesFasterSlide Slide="@Slide" />
+            break;
+        case WrappedSlideKind.GoodMorning:
+            <GoodMorningSlide Slide="@Slide" />
+            break;
+        case WrappedSlideKind.Reactions:
+            <ReactionsSlide Slide="@Slide" />
+            break;
+        case WrappedSlideKind.Words:
+            <WordsSlide Slide="@Slide" />
+            break;
+        case WrappedSlideKind.WordsOfTheYears:
+            <WordsOfTheYearsSlide Slide="@Slide" />
+            break;
+        case WrappedSlideKind.LongestMessage:
+            <QuotedMessageSlide Slide="@Slide" ReadHeading="Longest message" />
+            break;
+        case WrappedSlideKind.CornerOfTheInternet:
+            <CornerOfTheInternetSlide Slide="@Slide" />
+            break;
+        case WrappedSlideKind.Podium:
+            <PodiumSlide Slide="@Slide" />
+            break;
+        case WrappedSlideKind.GroupBiggestDay:
+            <GroupBiggestDaySlide Slide="@Slide" />
+            break;
+        case WrappedSlideKind.MessageOfTheYear:
+            <QuotedMessageSlide Slide="@Slide" ReadHeading="Message of the year" />
+            break;
+        case WrappedSlideKind.WhenGroupTalks:
+            <WhenGroupTalksSlide Slide="@Slide" />
+            break;
+        case WrappedSlideKind.GroupWord:
+            <GroupWordSlide Slide="@Slide" />
+            break;
+        case WrappedSlideKind.WhoYouTalkedWith:
+            <WhoYouTalkedWithSlide Slide="@Slide" />
+            break;
+        case WrappedSlideKind.YourWords:
+            <YourWordsSlide Slide="@Slide" />
+            break;
+        case WrappedSlideKind.Milestones:
+            <MilestonesSlide Slide="@Slide" />
+            break;
+        case WrappedSlideKind.Poster:
+            <PosterSlide Slide="@Slide" />
+            break;
+        default:
+            <HeadlineSlide Slide="@Slide" />
+            break;
+    }
+</div>

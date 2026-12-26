@@ -1,0 +1,21 @@
+@inherits SplitBarComponent
+
+<div class="wrapped-split @(Compact ? "wrapped-split--compact" : null)">
+    <div class="wrapped-split__bar">
+        @if (LeftShare > 0)
+        {
+            <div class="wrapped-split__side wr-grow-x" style="@SideStyle(Left, LeftShare)">@Left.Text</div>
+        }
+        @if (RightShare > 0)
+        {
+            <div class="wrapped-split__side wrapped-split__side--end wr-grow-x wr-from-end" style="@SideStyle(Right, RightShare)">@Right.Text</div>
+        }
+    </div>
+    @if (Left.Caption is not null || Right.Caption is not null)
+    {
+        <div class="wrapped-split__legend">
+            <span style="@CaptionStyle(Left)">@Left.Caption</span>
+            <span style="@CaptionStyle(Right)">@Right.Caption</span>
+        </div>
+    }
+</div>

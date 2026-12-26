@@ -1,0 +1,74 @@
+@using MultiMessengerAnalytics.Application.Models.Global
+@using MultiMessengerAnalytics.Application.Utilities
+@inherits GlobalRelationshipsLeaguesTabComponent
+
+<div class="global-tab">
+
+    @* Balance weighs one side against the other, and a group has no single other side. *@
+    @if (!IsGroup)
+    {
+        <Card Title="@("Balance league")">
+            <div class="stat-note">
+                Balance is how evenly the two sides carry a conversation (100% = perfectly reciprocal); one-sidedness is
+                100% minus balance. @LeaguesLeftOutNote <SettingsLink />
+            </div>
+            <ChatLeagueGrid Leagues="@BalanceLeagues" Breakdown="@LeagueBreakdown" />
+        </Card>
+    }
+
+    <Card Title="@("Initiative league")">
+        <div class="stat-note">
+            @InitiativeLeagueNote @LeaguesLeftOutNote <SettingsLink />
+        </div>
+        <ChatLeagueGrid Leagues="@InitiativeLeagues" Breakdown="@LeagueBreakdown" />
+    </Card>
+
+    @if (HasRhythmLeague)
+    {
+        <Card Title="@("Steadiest and burstiest chats")">
+            <div class="stat-note">@RhythmLeagueNote</div>
+            <Row Gutter="16">
+                @foreach (var (title, rows) in new[] { ("Least bursty", SteadiestChats), ("Most bursty", BurstiestChats) })
+                {
+                    <AntDesign.Col Span="12">
+                        <div class="global-relationships__section-label">@title</div>
+                        <Table TItem="RhythmLeagueRow" DataSource="@rows" PageSize="@rows.Count" HidePagination="true" Bordered="true" Size="@TableSize.Small">
+                            <Column Title="#" TData="int" Align="ColumnAlign.Right">@context.Rank</Column>
+                            <Column Title="Chat" TData="string">
+                                <a href="@DrillThrough(context.ChatKey)">@context.Name</a>
+                            </Column>
+                            <Column TData="double" Align="ColumnAlign.Right">
+                                <TitleTemplate>Burstiness within a day<HelpHint Text="@BurstinessHint" /></TitleTemplate>
+                                <ChildContent>@RhythmText.Labeled(context.WithinDay)</ChildContent>
+                            </Column>
+                            <Column Title="Messages" TData="int" Align="ColumnAlign.Right">@NumberFormat.Integer(context.MessagesCount)</Column>
+                        </Table>
+                    </AntDesign.Col>
+                }
+            </Row>
+        </Card>
+    }
+
+    <Card Title="@("Response-time league")">
+        <div class="stat-note">
+            Median response — how long, typically, one side takes to answer the other. Chats with too few answers
+            to time show “—” and rank last. @LeaguesLeftOutNote <SettingsLink />
+        </div>
+        @if (!HasResponseData)
+        {
+            <Empty Description="@("No chats have enough back-and-forth to time a response yet.")" />
+        }
+        else
+        {
+            <Row Gutter="16">
+                <AntDesign.Col Span="12">
+                    <ResponseLeagueTable Title="@(IsGroup ? "Where I answer fastest" : "Whom I answer fastest")" ResponseTitle="My response" Rows="@IAnswerFastest" PageSize="@PageSize" ToTheSecond="@TellsSeconds" />
+                </AntDesign.Col>
+                <AntDesign.Col Span="12">
+                    <ResponseLeagueTable Title="@(IsGroup ? "Where I am answered fastest" : "Who answers me fastest")" ResponseTitle="@(IsGroup ? "Other members' response" : "Their response")" Rows="@TheyAnswerFastest" PageSize="@PageSize" ToTheSecond="@TellsSeconds" />
+                </AntDesign.Col>
+            </Row>
+        }
+    </Card>
+
+</div>

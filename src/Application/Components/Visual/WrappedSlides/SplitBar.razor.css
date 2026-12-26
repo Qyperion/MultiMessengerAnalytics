@@ -1,0 +1,40 @@
+.wrapped-split__bar {
+    display: flex;
+    height: 92px;
+    border-radius: 14px;
+    overflow: hidden;
+}
+
+.wrapped-split--compact .wrapped-split__bar {
+    height: 64px;
+    border-radius: 12px;
+}
+
+/* However small its share, a side is as wide as its text; the other one gives way. */
+.wrapped-split__side {
+    display: flex;
+    align-items: center;
+    min-width: max-content;
+    padding: 0 26px;
+    font-size: 30px;
+    font-weight: 700;
+    color: var(--wr-on-fill);
+    white-space: nowrap;
+}
+
+.wrapped-split--compact .wrapped-split__side {
+    padding: 0 22px;
+    font-size: 26px;
+}
+
+.wrapped-split__side--end {
+    justify-content: flex-end;
+}
+
+.wrapped-split__legend {
+    display: flex;
+    justify-content: space-between;
+    gap: 40px;
+    margin-top: 16px;
+    font-size: 24px;
+}

@@ -1,0 +1,59 @@
+@inherits SelectDataProviderComponent
+
+@if (Ways is [var provider])
+{
+    <div class="sign-in-provider">
+        <Button Type="@ButtonType.Primary" Shape="@ButtonShape.Round" Size="@ButtonSize.Large" Block
+                Loading="@IsProceeding" OnClick="@(_ => ProceedWith(provider.ProviderName))">
+            <MessengerMark ImageSrc="@provider.ImageSrc" />
+            @provider.SignInTitle
+        </Button>
+        <div class="stat-note sign-in-provider__hint">@provider.SignInHint</div>
+    </div>
+}
+else if (Ways.Count > 0)
+{
+    <div class="sign-in-ways">
+        @foreach (var way in Ways)
+        {
+            <button type="button" class="@WayClass(way)" disabled="@IsProceeding"
+                    @onclick="@(() => ProceedWith(way.ProviderName))">
+                <span class="sign-in-way__icon">
+                    @if (ProceedingWith == way.ProviderName)
+                    {
+                        <Icon Type="loading" />
+                    }
+                    else
+                    {
+                        <MessengerMark ImageSrc="@way.ImageSrc" />
+                    }
+                </span>
+                <span class="sign-in-way__title">@way.SignInTitle</span>
+                <span class="sign-in-way__hint">@way.SignInHint</span>
+            </button>
+        }
+    </div>
+}
+else
+{
+    <div class="sign-in-ways">
+        @foreach (var messenger in Messengers)
+        {
+            <button type="button" class="choice-card sign-in-way" disabled="@IsProceeding"
+                    @onclick="@(() => Choose(messenger))">
+                <span class="sign-in-way__icon">
+                    @if (IsEntering(messenger))
+                    {
+                        <Icon Type="loading" />
+                    }
+                    else
+                    {
+                        <MessengerMark ImageSrc="@messenger.LogoSrc" />
+                    }
+                </span>
+                <span class="sign-in-way__title">@messenger.Name</span>
+                <span class="sign-in-way__source">@messenger.ReadFrom</span>
+            </button>
+        }
+    </div>
+}

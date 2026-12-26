@@ -1,0 +1,46 @@
+.wrapped-clock {
+    display: block;
+    width: 100%;
+    max-width: 700px;
+    height: auto;
+}
+
+.wrapped-clock__face {
+    fill: rgba(255, 255, 255, 0.03);
+    stroke: rgba(255, 255, 255, 0.08);
+}
+
+.wrapped-clock__sector {
+    transform-box: view-box;
+    transform-origin: center;
+    animation: wrapped-clock-open 0.9s var(--wr-ease) both;
+    animation-delay: calc(2 * var(--wr-step));
+}
+
+.wrapped-clock__sector.is-empty {
+    opacity: 0.15;
+}
+
+@keyframes wrapped-clock-open {
+    from { opacity: 0; transform: scale(0.4); }
+}
+
+.wrapped-clock__hour {
+    fill: var(--wr-faint);
+    font-size: 22px;
+    text-anchor: middle;
+    dominant-baseline: middle;
+}
+
+.wrapped-clock__caption {
+    fill: var(--wr-text);
+    font-size: 30px;
+    font-weight: 700;
+    text-anchor: middle;
+}
+
+.wrapped-clock__name {
+    font-size: 24px;
+    font-weight: 600;
+    text-anchor: middle;
+}

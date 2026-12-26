@@ -1,0 +1,44 @@
+/* A saved deck comes without AntDesign's sheet: these are the rules of its reset that the slides stand on. */
+*,
+*::before,
+*::after {
+    box-sizing: border-box;
+}
+
+body {
+    margin: 0;
+    font-size: 14px;
+    font-variant: tabular-nums;
+    font-feature-settings: 'tnum';
+    line-height: 1.5715;
+}
+
+button {
+    margin: 0;
+    font: inherit;
+    color: inherit;
+}
+
+[hidden] {
+    display: none !important;
+}
+
+/* Where a slide has its links in the app, above the zones that turn the slides: every slide ends higher. */
+.wrapped-file-footer {
+    position: absolute;
+    right: 160px;
+    bottom: 56px;
+    z-index: 16;
+    font-size: 18px;
+    color: var(--wr-faint);
+}
+
+.wrapped-file-footer a {
+    color: var(--wr-muted);
+    text-decoration: none;
+    border-bottom: 1px dashed var(--wr-faint);
+}
+
+.wrapped-file-footer a:hover {
+    color: var(--wr-text);
+}

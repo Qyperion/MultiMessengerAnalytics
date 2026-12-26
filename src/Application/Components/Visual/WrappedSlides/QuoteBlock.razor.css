@@ -1,0 +1,28 @@
+.wrapped-quote {
+    max-width: 1400px;
+    margin: 0;
+    padding-left: 44px;
+    border-left: 8px solid;
+    font-size: 50px;
+    font-weight: 600;
+    line-height: 1.28;
+}
+
+.wrapped-quote--long {
+    font-size: 40px;
+}
+
+.wrapped-quote__text {
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 5;
+    overflow: hidden;
+    overflow-wrap: anywhere;
+}
+
+.wrapped-quote__by {
+    margin-top: 22px;
+    font-size: 26px;
+    font-weight: 400;
+    color: var(--wr-muted);
+}

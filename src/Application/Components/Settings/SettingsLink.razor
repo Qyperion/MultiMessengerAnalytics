@@ -1,0 +1,6 @@
+@inherits SettingsLinkComponent
+
+@if (!DemoMode.IsOn)
+{
+    @Before<a class="settings-link" href="@Href">@Text</a>
+}

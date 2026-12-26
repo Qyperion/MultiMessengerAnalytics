@@ -1,0 +1,20 @@
+@inherits MemberPickerComponent
+
+<div class="member-picker">
+    <span class="member-picker__label">@Label</span>
+    <Select TItem="string"
+            TItemValue="string"
+            Value="@SelectedId"
+            ValueChanged="OnPicked"
+            EnableSearch
+            Placeholder="@Placeholder"
+            Style="@SelectStyle">
+        <SelectOptions>
+            @foreach (var option in Options)
+            {
+                <SelectOption TItem="string" TItemValue="string" Value="@option.Id" Label="@option.Label"
+                              Disabled="@(option.Id == DisabledId)" />
+            }
+        </SelectOptions>
+    </Select>
+</div>

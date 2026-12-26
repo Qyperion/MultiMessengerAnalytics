@@ -1,0 +1,145 @@
+@using MultiMessengerAnalytics.Application.Utilities
+@using MultiMessengerAnalytics.ConversationProvider
+@attribute [Route(AppRoutes.About)]
+@layout PublicLayout
+@inherits AboutComponent
+
+<PageTitle>@BrowserTitle.Of("About")</PageTitle>
+
+<main class="about-page">
+    <article class="about-card">
+        <a href="@BackHref" class="about-back">@BackText</a>
+
+        <div class="about-brand">
+            <img src="icon.png" alt="" class="about-brand__logo" />
+            <h1 class="about-brand__title">About @BrowserTitle.AppName</h1>
+        </div>
+        <p class="about-intro">
+            @BrowserTitle.AppName is a free, open-source app that turns your @MessengerNames history into statistics: how you talk with each person, how your groups
+            live, what your channels publish, and how all your chats compare. It runs on your own computer — there is no
+            server and no account to create.
+        </p>
+
+        <section id="@AboutAnchors.HowItWorks" class="about-section">
+            <h2 class="about-section__title">How it works</h2>
+            <div class="about-steps">
+                <div class="about-step">
+                    <div class="about-step__title">1 · Sign in</div>
+                    <div class="about-step__text">
+                        Enter your phone number, like on a new Telegram device — or import an export file of any
+                        messenger on the sign-in page. The app only reads your chats.
+                    </div>
+                </div>
+                <div class="about-step">
+                    <div class="about-step__title">2 · Pick chats</div>
+                    <div class="about-step__text">
+                        Open any chat, group or channel — or summarize all your chats and groups for Global statistics. The first
+                        download takes a while; an imported export is read in seconds.
+                    </div>
+                </div>
+                <div class="about-step">
+                    <div class="about-step__title">3 · Explore</div>
+                    <div class="about-step__text">
+                        Tabs, charts and tables per chat, a period filter, a year in Wrapped. Later visits download only
+                        new messages; an export stays as it was on the day it was made.
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section id="@AboutAnchors.Privacy" class="about-section">
+            <h2 class="about-section__title">Your data and privacy</h2>
+            <p class="about-text">
+                Messages, the chat list and photos are stored encrypted
+                @if (!DemoMode.IsOn)
+                {
+                    <text>in <code>@DataFolder.Path</code></text>
+                }
+                on this computer, with a key of the account that downloaded or imported them. @StoredKeyText.Protection
+                @if (!DemoMode.IsOn)
+                {
+                    <text>What the sign-in page shows of an account and the chat names in the app's log lie there unencrypted.</text>
+                }
+                Nothing is uploaded anywhere: messages come from Telegram or from the export file straight to this
+                computer, and Telegram is the only server the app talks to. The app only reads — it never sends,
+                edits, deletes or marks messages as read. Settings → Storage &amp; privacy shows the folder, its size and
+                clears what is stored for an account.
+            </p>
+        </section>
+
+        <section id="@AboutAnchors.Faq" class="about-section">
+            <h2 class="about-section__title">Questions</h2>
+            <Collapse Class="about-faq" Bordered="false" DefaultActiveKey="@OpenQuestions">
+                <AboutQuestion Id="import" Question="Can I use it without signing in?">
+                    Yes: every messenger on the sign-in page is read from an export file, and for all but Telegram
+                    this is the only way. The file step shows where the messenger keeps its export and what to choose
+                    there. The file is read on this computer: the app keeps the chats it imports, encrypted, and never the
+                    file itself. The chats stay as they were on the day of the export.
+                </AboutQuestion>
+                <AboutQuestion Id="supported-chats" Question="Which chats are supported?">
+                    Private chats, your chat with yourself and groups of up to @ProviderLimits.MaxGroupMembers members from every messenger; from
+                    Telegram also bots and channels. Larger groups are not analyzed. Global statistics
+                    combines private chats and groups.
+                </AboutQuestion>
+                <AboutQuestion Id="sign-out" Question="How do I sign out — and clear what is stored here?">
+                    “Sign out” in the account menu keeps the downloaded or imported data, so “Continue as” brings you back
+                    with one click. “@(AccountDeletionPrompt.ActionName)…” — in the same menu or in Settings → Storage &amp; privacy —
+                    removes the account's chats, summaries, log entries and sign-in from this computer; nothing changes in the
+                    messenger itself, and signing in or importing the file again brings the statistics back.
+                </AboutQuestion>
+                <AboutQuestion Id="day-start" Question="@($"What does “Day starts at {DefaultDayStart}” mean?")">
+                    A message sent at 01:30 still counts toward the evening before, so a talk past midnight is not split
+                    between two days. Hours and weekdays keep to the clock. Change it in Settings.
+                </AboutQuestion>
+                <AboutQuestion Id="report-bug" Question="Where do I report a bug or ask for a feature?">
+                    <ExternalLink Href="@ExternalSites.GitHubIssues">GitHub → Issues</ExternalLink>.
+                </AboutQuestion>
+            </Collapse>
+        </section>
+
+        <section id="@AboutAnchors.TelegramAccount" class="about-section">
+            <h2 class="about-section__title">Signing in with a Telegram account</h2>
+            <Collapse Class="about-faq" Bordered="false" DefaultActiveKey="@OpenQuestions">
+                <AboutQuestion Id="@AboutAnchors.WhySignIn" Question="Why does it ask for my phone number and a code?">
+                    It signs in to Telegram the way Telegram Desktop does — through Telegram's official API. The code
+                    arrives in your Telegram app on another device, or by SMS. If you use two-step verification, Telegram
+                    also asks for that password. The new session appears in Telegram → Settings → Devices as
+                    “@(BrowserTitle.AppName)”; end it there to sign the app out of Telegram itself.
+                </AboutQuestion>
+                <AboutQuestion Id="@AboutAnchors.ForgotPassword" Question="I forgot my two-step verification password.">
+                    @BrowserTitle.AppName cannot reset it. In the Telegram app on a device where you are signed in, open
+                    Settings → Privacy and Security → Two-Step Verification → Forgot password: Telegram sends a code to
+                    your recovery email or, without one, resets the password after a waiting period.
+                </AboutQuestion>
+                <AboutQuestion Id="changes" Question="Can the app change anything in my Telegram — or get my account limited?">
+                    It only reads: it never sends, edits, forwards or deletes messages, does not mark chats as read and
+                    does not add views to channel posts. It also waits whenever Telegram asks it to slow down (flood
+                    wait). Use it on your own account, like any Telegram client.
+                </AboutQuestion>
+                <AboutQuestion Id="first-load" Question="How long does the first load take?">
+                    Telegram hands out messages in pages and limits how fast an app may ask, so the first download runs at
+                    roughly @DownloadRate messages a minute: a @(ExampleChatSize)-message chat takes about @ExampleChatTime, all chats of
+                    a typical account 20–30 minutes. Global statistics shows its own estimate before it starts. Later
+                    openings download only what is new.
+                </AboutQuestion>
+                <AboutQuestion Id="@AboutAnchors.OwnApiId" Question="Do I need my own API ID?">
+                    No. Every Telegram app introduces itself with an API ID, and @BrowserTitle.AppName comes with its own. If
+                    you prefer yours, or Telegram ever refuses the built-in one, create it at
+                    <ExternalLink Href="@ExternalSites.TelegramApiDevelopment">my.telegram.org</ExternalLink> → API
+                    development tools (it takes a few minutes and is free). On the sign-in page choose Telegram and enter it
+                    under the “Advanced” link that ends in “your own API ID”. It is kept on this computer with your session and used
+                    whenever you continue as that account.
+                </AboutQuestion>
+            </Collapse>
+        </section>
+
+        <section class="about-section">
+            <h2 class="about-section__title">Credits</h2>
+            <p class="about-text">
+                Flags are drawn with the Twemoji Country Flags font by TalkJS, a subset of the
+                <ExternalLink Href="@ExternalSites.Twemoji">Twemoji</ExternalLink> graphics © Twitter, Inc and other
+                contributors, licensed under <ExternalLink Href="@ExternalSites.CreativeCommonsAttribution">CC BY 4.0</ExternalLink>.
+            </p>
+        </section>
+    </article>
+</main>

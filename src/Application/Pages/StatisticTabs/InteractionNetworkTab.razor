@@ -1,0 +1,36 @@
+@inherits InteractionNetworkTabComponent
+
+<p class="stat-note">@IntroMessage</p>
+
+@if (!HasReplyEdges)
+{
+    <Empty Description="@($"No explicit replies between members {InPeriodOrYet} — the reply network needs reply-to links.")" />
+}
+else
+{
+    <MemberMatrix Title="Reply matrix — who replies to whom"
+                  Model="@ReplyMatrix"
+                  CornerLabel="From \ To"
+                  RowTotalTitle="Sent"
+                  Caption="@ReplyMatrixCaption" />
+
+    <br />
+
+    <InteractionNetworkView Title="Reply network"
+                            Edges="@ReplyEdges"
+                            NodeWeights="@MessagesCountByMemberId"
+                            UserNames="@MemberNamesById"
+                            UserColors="@GetUserColorMap()"
+                            CountText="@RepliesText"
+                            ChordReading="@ReplyChordReading"
+                            GraphReading="@ReplyNetworkReading"
+                            EmptyText="No replies between members to build the network from." />
+
+    <br />
+
+    <Card Title="Reply traffic by member">
+        <GroupBreakdownTable Breakdown="@ReplyDegreeBreakdown" EmptyText="@($"No replies between members {InPeriodOrYet}.")"
+                             BarValueAxisTitle="Replies (sent + received)"
+                             BarSplit="@SentAndReceived" />
+    </Card>
+}

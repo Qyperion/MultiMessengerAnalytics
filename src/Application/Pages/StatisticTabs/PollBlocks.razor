@@ -1,0 +1,19 @@
+@using MultiMessengerAnalytics.Application.Components.Visual.MessagesSearching
+@inherits PollBlocksComponent
+
+<div class="poll-blocks">
+    @foreach (var block in Polls)
+    {
+        <div class="poll-block" @key="block.MessageId">
+            <div class="poll-block__question">@block.Poll.Question</div>
+            <div class="poll-block__meta">
+                <span>@block.Meta</span>
+                @if (block.Target is { } target)
+                {
+                    <MessageContextLink Text="@MessageContextLinkComponent.ShowInChatText" OnClick="@(() => OnShow.InvokeAsync(target))" />
+                }
+            </div>
+            <PollOptions Poll="@block.Poll" />
+        </div>
+    }
+</div>

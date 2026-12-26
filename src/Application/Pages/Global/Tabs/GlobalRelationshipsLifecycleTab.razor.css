@@ -1,0 +1,14 @@
+.global-relationships__recency {
+    margin-top: 16px;
+}
+
+.global-relationships__muted {
+    color: var(--text-informative);
+}
+
+.global-relationships__counted-layers {
+    display: flex;
+    flex-wrap: wrap;
+    column-gap: 10px;
+    margin-top: 12px;
+}

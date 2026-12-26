@@ -1,0 +1,14 @@
+@using MultiMessengerAnalytics.Application.Components.Visual.MessagesSearching;
+@using MultiMessengerAnalytics.Application.Models.MessagesSearching
+
+@inherits ChannelMessagesTabComponent
+
+<MessageSearchTabs Search="@Search"
+                   Messages="@Statistics.Messages"
+                   Configuration="@Statistics.Configuration"
+                   ToView="@ToView"
+                   ContextSource="@ContextSource"
+                   Authors="@SearchAuthors"
+                   Noun="@SearchNoun.Post"
+                   ContextLinkText="@MessageContextLinkComponent.ShowInChannelText"
+                   SendersAreSignatures="true" />

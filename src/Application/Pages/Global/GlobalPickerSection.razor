@@ -1,0 +1,91 @@
+@using MultiMessengerAnalytics.Application.Extensions
+@using MultiMessengerAnalytics.Application.Models.Global
+@using MultiMessengerAnalytics.Application.Utilities
+@inherits GlobalPickerSectionComponent
+
+<section class="global-picker-section">
+    <div class="global-picker-section-head">
+        @if (TitleExtra is null)
+        {
+            <Title Level="4">@Title</Title>
+        }
+        else
+        {
+            <div class="global-picker-section-title">
+                <Title Level="4">@Title</Title>
+                @TitleExtra
+            </div>
+        }
+        <div class="global-picker-section-controls">
+            <Search Placeholder="Filter by name…"
+                    Class="global-picker-filter"
+                    AllowClear
+                    Value="@Filter"
+                    OnInput="@(e => FilterChanged.InvokeAsync(e.Value?.ToString()))"
+                    ValueChanged="@((string value) => FilterChanged.InvokeAsync(value))" />
+            <span class="global-picker-selected-count">@NumberFormat.Integer(Selection.SelectedCount(VisibleRows)) / @NumberFormat.Integer(VisibleRows.Count) selected</span>
+            <Checkbox Checked="Selection.AllSelected(VisibleRows)"
+                      Indeterminate="AnySelected && !Selection.AllSelected(VisibleRows)"
+                      Disabled="VisibleRows.Count == 0"
+                      CheckedChanged="@((bool value) => OnToggle.InvokeAsync((VisibleRows, value)))">
+                Select all
+            </Checkbox>
+        </div>
+    </div>
+
+    @if (Rows.Count == 0)
+    {
+        <Empty Description="@NoChatsText" />
+    }
+    else if (VisibleRows.Count == 0)
+    {
+        <Empty Description="@("No chats match the filter.")" />
+    }
+    else
+    {
+        <Table TItem="GlobalChatPickerRow" DataSource="VisibleRows" PageSize="@StatisticsDisplayConstants.Tables.PageSize" Size="@TableSize.Small">
+            <ChildContent>
+                <ActionColumn Title="">
+                    <Checkbox Checked="Selection.IsSelected(context)"
+                              CheckedChanged="@((bool value) => OnToggle.InvokeAsync(([context], value)))" />
+                </ActionColumn>
+                <Column Title="Photo" TData="string" DataIndex="PhotoSrc">
+                    <ConversationAvatar PhotoSrc="@context.PhotoSrc" IsSavedMessages="@context.IsSavedMessages" FallbackIcon="@FallbackIcon" />
+                </Column>
+                <PropertyColumn Property="@(c => c.Name)" Title="Chat" Sortable />
+                @if (ShowsMembers)
+                {
+                    <Column Title="Members" TData="int?" DataIndex="ParticipantsCount"
+                            SorterCompare="ColumnSort.NullsLast" Sortable Align="ColumnAlign.Right">
+                        <MembersCountCell Count="@context.ParticipantsCount" />
+                    </Column>
+                }
+                <Column Title="Messages" TData="int?" DataIndex="PeopleMessagesCount"
+                        SorterCompare="ColumnSort.NullsLast" Sortable Align="ColumnAlign.Right">
+                    <ConversationCountCell Count="@context.PeopleMessagesCount" IsCounting="@IsCounting" />
+                </Column>
+                <Column Title="Last message" TData="DateTime?" DataIndex="LastMessageDate"
+                        SorterCompare="@((a, b) => Nullable.Compare(a, b))" Sortable Align="ColumnAlign.Right">
+                    <LastMessageCell Date="@context.LastMessageDate" />
+                </Column>
+                <Column Title="Summary" TData="GlobalSummaryState" DataIndex="SummaryState" Sortable>
+                    <Tooltip Title="@SummaryStateTooltip(context.SummaryState)">
+                        @if (ShowsAsCheck(context.SummaryState))
+                        {
+                            <span class="global-picker-summary-check" role="img" aria-label="@SummaryStateLabel(context.SummaryState)">
+                                <FaIcon Icon="@Fas.Check" />
+                            </span>
+                        }
+                        else
+                        {
+                            <Tag Color="@SummaryStateColor(context.SummaryState)">@SummaryStateLabel(context.SummaryState)</Tag>
+                        }
+                    </Tooltip>
+                </Column>
+            </ChildContent>
+            <PaginationTemplate Context="pager">
+                <TablePagination Total="@pager.Total" PageSize="@pager.PageSize" Current="@pager.PageIndex" OnChange="@pager.HandlePageChange" Unit="@PaginationUnit" />
+            </PaginationTemplate>
+        </Table>
+    }
+</section>

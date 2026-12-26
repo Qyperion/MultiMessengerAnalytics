@@ -1,0 +1,261 @@
+@using MultiMessengerAnalytics.Application.Extensions
+@using MultiMessengerAnalytics.Application.Models.Global
+@using MultiMessengerAnalytics.Application.Styling
+@using MultiMessengerAnalytics.Application.Utilities
+@using MultiMessengerAnalytics.Domain.DataAnalysis.Modules.Membership
+@inherits GlobalChatsComparisonTabComponent
+
+<div class="global-tab global-chats">
+    <ComparedChatsCard Presentation="@Presentation" Help="@HelpContext" Today="@AppState.CalendarToday" CompareKeys="@CompareKeys" CompareKeysChanged="@CompareKeysChanged" />
+
+    <Card Title="@("All chats")">
+        <Extra>
+            <Popover Placement="@Placement.BottomRight" Trigger="@([Trigger.Click])">
+                <ContentTemplate>
+                    <div class="global-chats__columns">
+                        @foreach (var column in OfferedColumns)
+                        {
+                            <Checkbox Checked="@IsColumnShown(column.Key)"
+                                      CheckedChanged="@((bool shown) => ToggleColumnAsync(column.Key, shown))">
+                                @column.Title
+                            </Checkbox>
+                        }
+                        <Button Type="@ButtonType.Link" Size="@ButtonSize.Small" Disabled="@IsDefaultColumnSet"
+                                OnClick="ResetColumnsAsync">
+                            Reset to default
+                        </Button>
+                    </div>
+                </ContentTemplate>
+                <ChildContent>
+                    <Button Icon="@IconType.Outline.Table">Columns</Button>
+                </ChildContent>
+            </Popover>
+        </Extra>
+        <ChildContent>
+            @if (HasFloored)
+            {
+                <div class="global-chats__floor">
+                    <Checkbox Checked="ShowFloored" CheckedChanged="@((bool value) => ShowFloored = value)">
+                        Show all (@NumberFormat.Integer(BelowFloorCount) below the @NumberFormat.Integer(Result.Options.MinMessagesPerChat)-message ranking floor)<HelpHint Text="@HintOf(MetricKey.RankingFloor)" SettingsHref="@SettingsHrefOf(MetricKey.RankingFloor)" />
+                    </Checkbox>
+                </div>
+            }
+
+            @* The component orders and pages the rows, so a "—" cell stays last under either sort. *@
+            <Table @key="@TableLayout" TItem="ChatRowVm" DataSource="@TablePageRows" RemoteDataSource="true"
+                   Total="@VisibleRows.Count" PageIndex="@TablePageIndex" PageSize="@ChatsPerPage" OnChange="@OnTableChange"
+                   Size="@TableSize.Small" Bordered="true"
+                   RowKey="row => row.ChatKey" RowClassName="@RowClassName" ScrollX="@TableScrollX">
+                <ChildContent>
+                    <Column Title="Chat" TData="string" DataIndex="Name" Sortable ShowSorterTooltip="false"
+                            Fixed="ColumnFixPlacement.Left" Width="@ChatColumnWidth">
+                        <a href="@AppRoutes.DialogStatistics(context.DialogId)">@context.Name</a>
+                    </Column>
+                    <Column Title="@ColumnOf(ChatTableColumns.Messages).Title" TData="int" DataIndex="MessagesCount"
+                            Sortable ShowSorterTooltip="false" Align="ColumnAlign.Right"
+                            Width="@ColumnOf(ChatTableColumns.Messages).Width" Hidden="@IsColumnHidden(ChatTableColumns.Messages)">
+                        <div>@NumberFormat.Integer(context.MessagesCount)</div>
+                        <div class="global-chats__muted">@NumberFormat.PercentValue(context.MessagesSharePercentage)</div>
+                    </Column>
+                    <Column TData="double" DataIndex="CharsSharePercentage"
+                            Sortable ShowSorterTooltip="false" Align="ColumnAlign.Right"
+                            Width="@ColumnOf(ChatTableColumns.CharsShare).Width" Hidden="@IsColumnHidden(ChatTableColumns.CharsShare)">
+                        <TitleTemplate>@ColumnOf(ChatTableColumns.CharsShare).Title<HelpHint Text="@HintOf(ChatTableColumns.CharsShare)" /></TitleTemplate>
+                        <ChildContent>
+                            @NumberFormat.PercentValue(context.CharsSharePercentage)
+                        </ChildContent>
+                    </Column>
+                    <Column TData="double" DataIndex="MyMessagesSharePercentage"
+                            Sortable ShowSorterTooltip="false" Align="ColumnAlign.Right"
+                            Width="@ColumnOf(ChatTableColumns.MyShare).Width" Hidden="@IsColumnHidden(ChatTableColumns.MyShare)">
+                        <TitleTemplate>@ColumnOf(ChatTableColumns.MyShare).Title<HelpHint Text="@HintOf(ChatTableColumns.MyShare)" /></TitleTemplate>
+                        <ChildContent>
+                            @NumberFormat.PercentValue(context.MyMessagesSharePercentage)
+                        </ChildContent>
+                    </Column>
+                    <Column TData="int?" DataIndex="ParticipantsCount"
+                            Sortable ShowSorterTooltip="false" Align="ColumnAlign.Right"
+                            Width="@ColumnOf(ChatTableColumns.Participants).Width" Hidden="@IsColumnHidden(ChatTableColumns.Participants)">
+                        <TitleTemplate>@ColumnOf(ChatTableColumns.Participants).Title<HelpHint Text="@HintOf(ChatTableColumns.Participants)" /></TitleTemplate>
+                        <ChildContent>
+                            @(context.ParticipantsCount is { } participants ? NumberFormat.Integer(participants) : Placeholder.Missing)
+                        </ChildContent>
+                    </Column>
+                    <Column Title="@ColumnOf(ChatTableColumns.MyRank).Title" TData="int?" DataIndex="OwnerMessagesRank"
+                            Sortable ShowSorterTooltip="false" Align="ColumnAlign.Right"
+                            Width="@ColumnOf(ChatTableColumns.MyRank).Width" Hidden="@IsColumnHidden(ChatTableColumns.MyRank)">
+                        @(context.OwnerMessagesRank is { } rank ? $"#{rank}" : Placeholder.Missing)
+                    </Column>
+                    <Column TData="double?" DataIndex="GroupGini"
+                            Sortable ShowSorterTooltip="false" Align="ColumnAlign.Right"
+                            Width="@ColumnOf(ChatTableColumns.GroupGini).Width" Hidden="@IsColumnHidden(ChatTableColumns.GroupGini)">
+                        <TitleTemplate>@ColumnOf(ChatTableColumns.GroupGini).Title<HelpHint Text="@HintOf(ChatTableColumns.GroupGini)" /></TitleTemplate>
+                        <ChildContent>
+                            @(context.GroupGini is { } gini ? NumberFormat.Decimal2(gini) : Placeholder.Missing)
+                        </ChildContent>
+                    </Column>
+                    <Column TData="double?" DataIndex="MyAverageMessageLength"
+                            Sortable ShowSorterTooltip="false" Align="ColumnAlign.Right"
+                            Width="@ColumnOf(ChatTableColumns.AverageLength).Width" Hidden="@IsColumnHidden(ChatTableColumns.AverageLength)">
+                        <TitleTemplate>@ColumnOf(ChatTableColumns.AverageLength).Title<HelpHint Text="@HintOf(ChatTableColumns.AverageLength)" /></TitleTemplate>
+                        <ChildContent>
+                            @FormatLength(context.MyAverageMessageLength) / @FormatLength(context.TheirAverageMessageLength)
+                        </ChildContent>
+                    </Column>
+                    <Column TData="double?" DataIndex="MyVocabularyRichness"
+                            Sortable ShowSorterTooltip="false" Align="ColumnAlign.Right"
+                            Width="@ColumnOf(ChatTableColumns.VocabularyRichness).Width" Hidden="@IsColumnHidden(ChatTableColumns.VocabularyRichness)">
+                        <TitleTemplate>@ColumnOf(ChatTableColumns.VocabularyRichness).Title<HelpHint Text="@HintOf(ChatTableColumns.VocabularyRichness)" /></TitleTemplate>
+                        <ChildContent>
+                            @FormatRichness(context.MyVocabularyRichness) / @FormatRichness(context.TheirVocabularyRichness)
+                        </ChildContent>
+                    </Column>
+                    <Column TData="double" DataIndex="MessagesPerActiveDay"
+                            Sortable ShowSorterTooltip="false" Align="ColumnAlign.Right"
+                            Width="@ColumnOf(ChatTableColumns.MessagesPerActiveDay).Width" Hidden="@IsColumnHidden(ChatTableColumns.MessagesPerActiveDay)">
+                        <TitleTemplate>@ColumnOf(ChatTableColumns.MessagesPerActiveDay).Title<HelpHint Text="@HintOf(ChatTableColumns.MessagesPerActiveDay)" SettingsHref="@AppRoutes.DayStartSetting" /></TitleTemplate>
+                        <ChildContent>
+                            @NumberFormat.Average(context.MessagesPerActiveDay)
+                        </ChildContent>
+                    </Column>
+                    <Column TData="double?" DataIndex="BurstinessWithinDay"
+                            Sortable ShowSorterTooltip="false" Align="ColumnAlign.Right"
+                            Width="@ColumnOf(ChatTableColumns.Burstiness).Width" Hidden="@IsColumnHidden(ChatTableColumns.Burstiness)">
+                        <TitleTemplate>@ColumnOf(ChatTableColumns.Burstiness).Title<HelpHint Text="@HintOf(ChatTableColumns.Burstiness)" /></TitleTemplate>
+                        <ChildContent>
+                            @RhythmText.Burstiness(context.BurstinessWithinDay)
+                        </ChildContent>
+                    </Column>
+                    <Column Title="@ColumnOf(ChatTableColumns.Media).Title" TData="int" DataIndex="MediaCount"
+                            Sortable ShowSorterTooltip="false" Align="ColumnAlign.Right"
+                            Width="@ColumnOf(ChatTableColumns.Media).Width" Hidden="@IsColumnHidden(ChatTableColumns.Media)">
+                        @NumberFormat.Integer(context.MediaCount)
+                    </Column>
+                    @if (TellsCallDurations)
+                    {
+                        <Column Title="@ColumnOf(ChatTableColumns.Calls).Title" TData="long?" DataIndex="CallSeconds"
+                                Sortable ShowSorterTooltip="false" Align="ColumnAlign.Right"
+                                Width="@ColumnOf(ChatTableColumns.Calls).Width" Hidden="@IsColumnHidden(ChatTableColumns.Calls)">
+                            @if (context.CallsCount > 0)
+                            {
+                                <div>@NumberFormat.Integer(context.CallsCount)</div>
+                                <div class="global-chats__muted">@(context.CallSeconds is { } seconds ? DurationFormat.FromSeconds(seconds) : Placeholder.Missing)</div>
+                            }
+                            else
+                            {
+                                <span>@Placeholder.Missing</span>
+                            }
+                        </Column>
+                    }
+                    else
+                    {
+                        <Column Title="@ColumnOf(ChatTableColumns.Calls).Title" TData="int" DataIndex="CallsCount"
+                                Sortable ShowSorterTooltip="false" Align="ColumnAlign.Right"
+                                Width="@ColumnOf(ChatTableColumns.Calls).Width" Hidden="@IsColumnHidden(ChatTableColumns.Calls)">
+                            @(context.CallsCount > 0 ? NumberFormat.Integer(context.CallsCount) : Placeholder.Missing)
+                        </Column>
+                    }
+                    <Column Title="@ColumnOf(ChatTableColumns.VoiceAndVideo).Title" TData="long" DataIndex="VoiceTalkSeconds"
+                            Sortable ShowSorterTooltip="false" Align="ColumnAlign.Right"
+                            Width="@ColumnOf(ChatTableColumns.VoiceAndVideo).Width" Hidden="@IsColumnHidden(ChatTableColumns.VoiceAndVideo)">
+                        @if (context.VoiceNotesCount > 0)
+                        {
+                            <div>@NumberFormat.Integer(context.VoiceNotesCount)</div>
+                            <div class="global-chats__muted">@DurationFormat.FromSeconds(context.VoiceTalkSeconds)</div>
+                        }
+                        else
+                        {
+                            <span>@Placeholder.Missing</span>
+                        }
+                    </Column>
+                    <Column Title="@ColumnOf(ChatTableColumns.Reactions).Title" TData="int" DataIndex="ReactionsCount"
+                            Sortable ShowSorterTooltip="false" Align="ColumnAlign.Right"
+                            Width="@ColumnOf(ChatTableColumns.Reactions).Width" Hidden="@IsColumnHidden(ChatTableColumns.Reactions)">
+                        @NumberFormat.Integer(context.ReactionsCount)
+                    </Column>
+                    <Column TData="int?" DataIndex="SharedGroupsCount"
+                            Sortable ShowSorterTooltip="false" Align="ColumnAlign.Right"
+                            Width="@ColumnOf(ChatTableColumns.SharedGroups).Width" Hidden="@IsColumnHidden(ChatTableColumns.SharedGroups)">
+                        <TitleTemplate>@ColumnOf(ChatTableColumns.SharedGroups).Title<HelpHint Text="@HintOf(ChatTableColumns.SharedGroups)" /></TitleTemplate>
+                        <ChildContent>
+                            @if (context.SharedGroupsCount is { } sharedGroups)
+                            {
+                                <div class="global-chats__shared-groups">
+                                    <Tooltip Title="@AllSharedGroups(context)">
+                                        <div>@NumberFormat.Integer(sharedGroups)</div>
+                                        <div class="global-chats__muted global-chats__clip">@BusiestSharedGroups(context)</div>
+                                    </Tooltip>
+                                </div>
+                            }
+                            else
+                            {
+                                <span>@Placeholder.Missing</span>
+                            }
+                        </ChildContent>
+                    </Column>
+                    <Column TData="double" DataIndex="BalanceScore"
+                            Sortable ShowSorterTooltip="false" Align="ColumnAlign.Right"
+                            Width="@ColumnOf(ChatTableColumns.Balance).Width" Hidden="@IsColumnHidden(ChatTableColumns.Balance)">
+                        <TitleTemplate>@ColumnOf(ChatTableColumns.Balance).Title<HelpHint Text="@HintOf(ChatTableColumns.Balance)" /></TitleTemplate>
+                        <ChildContent>
+                            @NumberFormat.Percent(context.BalanceScore)
+                        </ChildContent>
+                    </Column>
+                    <Column TData="double?" DataIndex="InitiativeSharePercentage"
+                            Sortable ShowSorterTooltip="false" Align="ColumnAlign.Right"
+                            Width="@ColumnOf(ChatTableColumns.Initiative).Width" Hidden="@IsColumnHidden(ChatTableColumns.Initiative)">
+                        <TitleTemplate>@ColumnOf(ChatTableColumns.Initiative).Title<HelpHint Text="@HintOf(ChatTableColumns.Initiative)" SettingsHref="@AppRoutes.StatisticsSettings" /></TitleTemplate>
+                        <ChildContent>
+                            @(context.InitiativeSharePercentage is { } initiative ? NumberFormat.PercentValue(initiative) : Placeholder.Missing)
+                        </ChildContent>
+                    </Column>
+                    <Column TData="TimeSpan?" DataIndex="MyTurnGapMedian"
+                            Sortable ShowSorterTooltip="false" Align="ColumnAlign.Right"
+                            Width="@ColumnOf(ChatTableColumns.Response).Width" Hidden="@IsColumnHidden(ChatTableColumns.Response)">
+                        <TitleTemplate>@ColumnOf(ChatTableColumns.Response).Title<HelpHint Text="@HintOf(ChatTableColumns.Response)" SettingsHref="@AppRoutes.StatisticsSettings" /></TitleTemplate>
+                        <ChildContent>
+                            @FormatGap(context.MyTurnGapMedian) / @FormatGap(context.TheirTurnGapMedian)
+                        </ChildContent>
+                    </Column>
+                    <Column TData="double?" DataIndex="QuestionRatePercentage"
+                            Sortable ShowSorterTooltip="false" Align="ColumnAlign.Right"
+                            Width="@ColumnOf(ChatTableColumns.Questions).Width" Hidden="@IsColumnHidden(ChatTableColumns.Questions)">
+                        <TitleTemplate>@ColumnOf(ChatTableColumns.Questions).Title<HelpHint Text="@HintOf(ChatTableColumns.Questions)" /></TitleTemplate>
+                        <ChildContent>
+                            @(context.QuestionRatePercentage is { } questions ? NumberFormat.PercentValue(questions) : Placeholder.Missing)
+                        </ChildContent>
+                    </Column>
+                    <Column TData="int" DataIndex="LongestStreakDays"
+                            Sortable ShowSorterTooltip="false" Align="ColumnAlign.Right"
+                            Width="@ColumnOf(ChatTableColumns.Streak).Width" Hidden="@IsColumnHidden(ChatTableColumns.Streak)">
+                        <TitleTemplate>@ColumnOf(ChatTableColumns.Streak).Title<HelpHint Text="@HintOf(ChatTableColumns.Streak)" /></TitleTemplate>
+                        <ChildContent>
+                            @NumberFormat.Integer(context.LongestStreakDays)
+                        </ChildContent>
+                    </Column>
+                    <Column Title="@ColumnOf(ChatTableColumns.First).Title" TData="DateTime" DataIndex="FirstMessageDate"
+                            Sortable ShowSorterTooltip="false" Align="ColumnAlign.Right"
+                            Width="@ColumnOf(ChatTableColumns.First).Width" Hidden="@IsColumnHidden(ChatTableColumns.First)">
+                        @(context.MessagesCount > 0 ? DayLabel(context.FirstMessageDate) : Placeholder.Missing)
+                    </Column>
+                    <Column Title="@ColumnOf(ChatTableColumns.Last).Title" TData="DateTime" DataIndex="LastMessageDate"
+                            Sortable ShowSorterTooltip="false" Align="ColumnAlign.Right"
+                            Width="@ColumnOf(ChatTableColumns.Last).Width" Hidden="@IsColumnHidden(ChatTableColumns.Last)">
+                        @(context.MessagesCount > 0 ? DayLabel(context.LastMessageDate) : Placeholder.Missing)
+                    </Column>
+                    <Column TData="RecencyClass" DataIndex="Recency"
+                            Sortable ShowSorterTooltip="false"
+                            Width="@ColumnOf(ChatTableColumns.Recency).Width" Hidden="@IsColumnHidden(ChatTableColumns.Recency)">
+                        <TitleTemplate>@ColumnOf(ChatTableColumns.Recency).Title<HelpHint Text="@HintOf(ChatTableColumns.Recency)" /></TitleTemplate>
+                        <ChildContent>
+                            <Tag Color="@RecencyStyle.TagColor(context.Recency)">@RecencyStyle.Label(context.Recency)</Tag>
+                        </ChildContent>
+                    </Column>
+                </ChildContent>
+                <PaginationTemplate Context="pager">
+                    <TablePagination Total="@pager.Total" PageSize="@pager.PageSize" Current="@pager.PageIndex" OnChange="@pager.HandlePageChange" Unit="chat" />
+                </PaginationTemplate>
+            </Table>
+        </ChildContent>
+    </Card>
+</div>

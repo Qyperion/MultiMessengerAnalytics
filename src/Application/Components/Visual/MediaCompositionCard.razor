@@ -1,0 +1,19 @@
+@inherits MediaCompositionCardComponent
+
+<Card Title="@Title">
+    @if (Slices.Count > 0)
+    {
+        <ApexChart TItem="MediaTypesViewModel" Height="@DonutHeight" Options="@DonutOptions">
+            <ApexPointSeries TItem="MediaTypesViewModel"
+                             Items="Slices"
+                             SeriesType="SeriesType.Donut"
+                             XValue="@((MediaTypesViewModel slice) => slice.Name)"
+                             YValue="@((MediaTypesViewModel slice) => slice.Value)"
+                             ShowDataLabels="true" />
+        </ApexChart>
+    }
+    else
+    {
+        <Empty Description="@EmptyText" />
+    }
+</Card>

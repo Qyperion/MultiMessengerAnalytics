@@ -1,0 +1,20 @@
+@inherits SearchOutcomeComponent
+
+@if (!Results.Performed)
+{
+    <div class="search-prompt">
+        <Empty Simple Description="@Noun.Prompt" />
+    </div>
+}
+else if (Results.Total == 0)
+{
+    <Empty Image="images/nothing-found.gif" ImageStyle='@("height: 120px")'>
+        <DescriptionTemplate>
+            <h3>@Noun.NotFound</h3>
+        </DescriptionTemplate>
+    </Empty>
+}
+else
+{
+    @ChildContent
+}

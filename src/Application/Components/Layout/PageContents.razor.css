@@ -1,0 +1,85 @@
+.page-contents {
+    position: sticky;
+    top: 0;
+    z-index: 30;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 4px 20px;
+    margin: 0 0 8px;
+    padding: 5px 18px;
+    background: #fff;
+    border: 1px solid transparent;
+    border-radius: var(--radius-card);
+    box-shadow: var(--shadow-card);
+    font-size: 14px;
+}
+
+.page-contents[hidden] {
+    display: none;
+}
+
+.page-contents--stuck {
+    border-top-left-radius: 0;
+    border-top-right-radius: 0;
+    box-shadow: 0 6px 16px rgba(0, 0, 0, 0.10);
+}
+
+/* The strip's content is drawn by page-contents.js, so it carries no scope attribute. */
+.page-contents ::deep .page-contents__label {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    color: var(--text-secondary);
+}
+
+.page-contents ::deep .page-contents__path {
+    display: none;
+    align-items: center;
+    gap: 8px;
+    padding: 3px 10px;
+    background: #fff;
+    border: 1px solid var(--border);
+    border-radius: var(--radius-control);
+    font: inherit;
+    font-weight: 600;
+    color: var(--text-heading);
+    cursor: pointer;
+}
+
+.page-contents ::deep .page-contents__path:hover,
+.page-contents ::deep .page-contents__path[aria-expanded="true"] {
+    border-color: var(--primary);
+}
+
+.page-contents ::deep .page-contents__path-arrow {
+    color: var(--text-secondary);
+}
+
+.page-contents--stuck ::deep .page-contents__path {
+    display: inline-flex;
+}
+
+/* A page without tabs has no tab name to stand in for the label. */
+.page-contents--stuck ::deep .page-contents__path + .page-contents__label {
+    display: none;
+}
+
+.page-contents ::deep .page-contents__link {
+    padding: 2px 0;
+    background: none;
+    border: 0;
+    border-bottom: 2px solid transparent;
+    font: inherit;
+    color: rgba(0, 0, 0, 0.70);
+    cursor: pointer;
+}
+
+.page-contents ::deep .page-contents__link:hover {
+    color: var(--primary);
+}
+
+.page-contents ::deep .page-contents__link--current {
+    color: var(--primary);
+    border-bottom-color: var(--primary);
+}

@@ -1,0 +1,10 @@
+@inherits HideCommonWordsSwitchComponent
+
+<SettingRow Icon="@Fas.Filter" Title="Hide common words" ControlAfterTitle>
+    <TitleTag>
+        <HelpHint Text="@Hint" />
+    </TitleTag>
+    <Control>
+        <PreferenceSwitch Value="@HideCommonWords" ValueChanged="@OnHideCommonWordsChanged" />
+    </Control>
+</SettingRow>

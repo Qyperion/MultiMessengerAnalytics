@@ -1,0 +1,65 @@
+.debug-toolbar {
+    margin-bottom: 16px;
+}
+
+.debug-text-secondary {
+    color: var(--text-detail);
+    font-size: 11px;
+    margin-top: 4px;
+}
+
+.debug-count {
+    display: inline-block;
+    font-weight: 600;
+    color: var(--primary);
+}
+
+.debug-chip {
+    background: color-mix(in srgb, var(--primary) 10%, transparent);
+    border-radius: 4px;
+    padding: 0 4px;
+    font-size: 11px;
+}
+
+.debug-sentences {
+    margin: 4px 0 0;
+    padding-left: 18px;
+    max-width: 320px;
+}
+
+.debug-sentences li {
+    font-size: 12px;
+    word-break: break-word;
+}
+
+.debug-emojis {
+    font-size: 16px;
+}
+
+.debug-links {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    max-width: 320px;
+}
+
+.debug-link code {
+    word-break: break-all;
+    font-size: 11px;
+}
+
+.debug-categories {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+    margin-bottom: 16px;
+}
+
+.debug-case-summary {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+    margin-bottom: 16px;
+}

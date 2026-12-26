@@ -1,0 +1,33 @@
+@using MultiMessengerAnalytics.Application.Services
+@using MultiMessengerAnalytics.Application.Pages
+@inherits RoutesComponent
+
+<Router AppAssembly="@typeof(IDataProviderLocator).Assembly" NotFoundPage="typeof(NotFound)">
+    <Found Context="routeData">
+        @if (IsClosed(routeData.PageType))
+        {
+            <LayoutView Layout="@typeof(EmptyLayout)">
+                <RedirectToHome />
+            </LayoutView>
+        }
+        else
+        {
+            <AuthorizeRouteView RouteData="@routeData" DefaultLayout="@typeof(MainLayout)">
+                <NotAuthorized>
+                    <LayoutView Layout="@typeof(LoginLayout)">
+                        <RedirectToLogin />
+                    </LayoutView>
+                </NotAuthorized>
+                <Authorizing>
+                    <LayoutView Layout="@typeof(LoginLayout)">
+                        <p>Checking authorization…</p>
+                    </LayoutView>
+                </Authorizing>
+            </AuthorizeRouteView>
+        }
+    </Found>
+</Router>
+
+<RecoveringErrorBoundary>
+    <AntContainer />
+</RecoveringErrorBoundary>

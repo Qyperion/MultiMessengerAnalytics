@@ -1,0 +1,10 @@
+@inherits StatSectionComponent
+
+@if (HasData)
+{
+    @ChildContent
+}
+else
+{
+    <Empty Description="@EmptyDescription" />
+}

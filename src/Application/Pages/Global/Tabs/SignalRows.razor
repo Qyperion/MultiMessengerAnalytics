@@ -1,0 +1,7 @@
+@inherits SignalRowsComponent
+
+<SentenceRows Sentences="@Sentences" IconOf="@(sentence => IconOf(sentence.Signal.Kind))">
+    <Subject>
+        <a class="sentence-rows__subject" href="@AppRoutes.DialogStatistics(context.Sentence.Signal.Chat.DialogId)">@context.Fragment.Text</a>
+    </Subject>
+</SentenceRows>

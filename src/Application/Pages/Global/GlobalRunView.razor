@@ -1,0 +1,296 @@
+@using MultiMessengerAnalytics.Application.Models.Global
+@using MultiMessengerAnalytics.Application.Styling
+@using MultiMessengerAnalytics.Application.Utilities
+@inherits GlobalRunViewComponent
+
+@{
+    var chats = Run.SnapshotChats();
+}
+
+<div class="global-run" style="@CssTokens">
+    <div class="global-run-head">
+        <div>
+            <Title Level="2">
+                @Heading
+            </Title>
+            <div class="global-run-subtitle">@RunSubtitle</div>
+            @if (KeptChatsText is { } keptChats)
+            {
+                <div class="global-run-kept">
+                    <FaIcon Icon="@Fas.CircleCheck" />
+                    <span>@keptChats</span>
+                </div>
+            }
+        </div>
+        <div class="global-run-head-actions">
+            @if (IsRunningView)
+            {
+                <Checkbox Checked="OpenStatisticsWhenDone" CheckedChanged="@((bool value) => OpenStatisticsWhenDoneChanged.InvokeAsync(value))">
+                    Open statistics when done
+                </Checkbox>
+                @if (Run.IsStopping)
+                {
+                    <Button Danger="true" Disabled="true">Stop</Button>
+                }
+                else
+                {
+                    <Popconfirm Title="Stop the run? Chats already summarized are kept; a later run resumes the rest."
+                                OkText="Stop"
+                                CancelText="Keep going"
+                                OnConfirm="Stop">
+                        <Button Danger="true">Stop</Button>
+                    </Popconfirm>
+                }
+            }
+            else
+            {
+                <Button OnClick="@(() => OnBackToSelection.InvokeAsync())">Back to chats</Button>
+                @if (AppState.Services.SessionEnded)
+                {
+                    <SignInAgainButton />
+                }
+                else
+                {
+                    @if (Run.HasFailures)
+                    {
+                        <Button Icon="@IconType.Outline.Reload" OnClick="RetryFailedAsync">
+                            @RetryFailedLabel
+                        </Button>
+                    }
+                    @if (Run.WasCancelled)
+                    {
+                        <Button Type="@ButtonType.Primary" Icon="@IconType.Outline.CaretRight" OnClick="ResumeAsync">
+                            Resume run
+                        </Button>
+                    }
+                    else
+                    {
+                        <Button Type="@ButtonType.Primary" Icon="@IconType.Outline.BarChart" OnClick="GoToStatistics">
+                            Open statistics
+                        </Button>
+                    }
+                }
+            }
+        </div>
+    </div>
+
+    @if (SessionEndedReason is { } sessionEnded)
+    {
+        <Alert Type="@AlertType.Error" ShowIcon="true" Message="@sessionEnded" />
+    }
+
+    @if (AutoOpenSecondsLeft is { } secondsLeft)
+    {
+        <Alert Type="@AlertType.Success" ShowIcon="true">
+            <MessageTemplate>
+                <div class="global-run-countdown-body">
+                    <span>Done — opening statistics in <b>@secondsLeft</b> s…</span>
+                    <Button Size="@ButtonSize.Small" OnClick="@(() => OnStopAutoOpen.InvokeAsync())">Stay here</Button>
+                </div>
+            </MessageTemplate>
+        </Alert>
+    }
+
+    <Card Title="Progress">
+        <Extra>
+            @if (IsRunningView)
+            {
+                <LoadingSoundSwitch />
+            }
+        </Extra>
+        <ChildContent>
+            <div class="global-run-progress">
+                <div class="global-run-ring">
+                    @* Keyed by the view: the circle reads its color and line cap only when it is created. *@
+                    <Progress @key="IsRunningView"
+                              Type="@ProgressType.Circle"
+                              Percent="Run.OverallPercent"
+                              Width="RingSizePx"
+                              StrokeWidth="7"
+                              ShowInfo="false"
+                              StrokeColor="@RingColor"
+                              StrokeLinecap="@RingLinecap" />
+                    <div class="global-run-ring-text">
+                        <span class="global-run-ring-percent">@((int)Run.OverallPercent)%</span>
+                        <span class="global-run-ring-caption">@RingCaption</span>
+                    </div>
+                </div>
+                <div class="global-run-stats">
+                    <div class="global-run-stat">
+                        <span class="global-run-stat-value">@NumberFormat.Integer(Run.DoneChats) <small>/ @NumberFormat.Integer(Run.TotalChats)</small></span>
+                        <span class="global-run-stat-label">chats done</span>
+                    </div>
+                    @if (IsRunningView)
+                    {
+                        @if (Run.HasMessageWeights)
+                        {
+                            <div class="global-run-stat">
+                                <span class="global-run-stat-value">≈ @NumberFormat.Integer(Run.ApproxProcessedMessages) <small>/ @NumberFormat.Integer(Run.TotalWeight)</small></span>
+                                <span class="global-run-stat-label">messages processed</span>
+                            </div>
+                        }
+                        @if (Run.ApproxDownloadedMessagesPerMinute is { } pace)
+                        {
+                            <div class="global-run-stat">
+                                <span class="global-run-stat-value">@NumberFormat.Integer((long)pace)</span>
+                                <span class="global-run-stat-label">messages per minute</span>
+                            </div>
+                        }
+                    }
+                    else
+                    {
+                        <div class="global-run-stat @(Run.SummarizedCount > 0 ? "global-run-stat-summarized" : null)">
+                            <span class="global-run-stat-value">@NumberFormat.Integer(Run.SummarizedCount)</span>
+                            <Tooltip Title="@SummarizedHint">
+                                <span class="global-run-stat-label hinted-text">@GlobalRunLabels.StateLabel(GlobalRunChatState.Summarized)</span>
+                            </Tooltip>
+                        </div>
+                        <div class="global-run-stat">
+                            <span class="global-run-stat-value">@NumberFormat.Integer(Run.SkippedCount)</span>
+                            <Tooltip Title="@SkippedHint">
+                                <span class="global-run-stat-label hinted-text">@GlobalRunLabels.StateLabel(GlobalRunChatState.Skipped)</span>
+                            </Tooltip>
+                        </div>
+                        @if (Run.EmptyCount > 0)
+                        {
+                            <div class="global-run-stat">
+                                <span class="global-run-stat-value">@NumberFormat.Integer(Run.EmptyCount)</span>
+                                <Tooltip Title="@EmptyHint">
+                                    <span class="global-run-stat-label hinted-text">@GlobalRunLabels.StateLabel(GlobalRunChatState.Empty)</span>
+                                </Tooltip>
+                            </div>
+                        }
+                        @if (Run.RemovedCount > 0)
+                        {
+                            <div class="global-run-stat">
+                                <span class="global-run-stat-value">@NumberFormat.Integer(Run.RemovedCount)</span>
+                                <Tooltip Title="@RemovedHint">
+                                    <span class="global-run-stat-label hinted-text">@GlobalRunLabels.StateLabel(GlobalRunChatState.Removed)</span>
+                                </Tooltip>
+                            </div>
+                        }
+                    }
+                    <div class="global-run-stat @(Run.HasFailures ? "global-run-stat-failed" : null)">
+                        <span class="global-run-stat-value">@NumberFormat.Integer(Run.FailedCount)</span>
+                        <Tooltip Title="@("Chats that could not be summarized — the list below shows the reason. A later run retries them.")">
+                            <span class="global-run-stat-label hinted-text">@GlobalRunLabels.StateLabel(GlobalRunChatState.Failed)</span>
+                        </Tooltip>
+                    </div>
+                </div>
+                @if (IsRunningView && ShowsLoadingAnimation)
+                {
+                    <div class="global-run-animation"></div>
+                }
+            </div>
+        </ChildContent>
+    </Card>
+
+    @* Stays for the whole run, so the cards below do not jump in the gaps between chats. *@
+    @if (IsRunningView)
+    {
+        var current = Run.CurrentChat;
+        <Card Title="Now">
+            <div class="global-run-now">
+                @if (current is null)
+                {
+                    <ConversationAvatar Pixels="64" />
+                }
+                else
+                {
+                    <ConversationAvatar PhotoSrc="@PhotoOf(current)" IsSavedMessages="@IsSavedMessages(current)" FallbackIcon="@AvatarIconOf(current)" Pixels="64" />
+                }
+                <div class="global-run-now-main">
+                    @if (current is null)
+                    {
+                        <div class="global-run-now-top">
+                            <span class="global-run-now-name global-run-now-name-pending">Preparing the next chat…</span>
+                        </div>
+                        <Progress Percent="0" StrokeWidth="10" ShowInfo="false" />
+                        <div class="global-run-now-stage">@WaitLine</div>
+                    }
+                    else
+                    {
+                        <div class="global-run-now-top">
+                            <span class="global-run-now-name">@current.Name</span>
+                            <span class="global-run-now-count">@CurrentChatCountLabel</span>
+                        </div>
+                        <Progress Percent="Run.CurrentChatPercent" StrokeWidth="10" ShowInfo="false" Status="@ProgressStatus.Active" />
+                        <div class="global-run-now-stage">@CurrentStageLine</div>
+                    }
+                </div>
+                <img class="@NowGifClass(current)" src="@LoadingAnimation.ProcessingGifUrl" alt="" />
+            </div>
+        </Card>
+    }
+
+    <Card>
+        <TitleTemplate>
+            <span class="global-run-tiles-title">All chats</span>
+            <span class="global-run-legend">
+                @foreach (var entry in TileLegend(chats))
+                {
+                    <span class="global-run-legend-item">
+                        <i class="@GlobalRunLabels.TileClass(entry.State)"></i>@entry.Label · @NumberFormat.Integer(entry.Count)
+                    </span>
+                }
+            </span>
+        </TitleTemplate>
+        <ChildContent>
+            <div class="global-run-tiles">
+                @foreach (var status in chats)
+                {
+                    <span class="@GlobalRunLabels.TileClass(status.State)" title="@GlobalRunLabels.TileTitle(status)"></span>
+                }
+            </div>
+        </ChildContent>
+    </Card>
+
+    @if (RecentlyFinished is { Count: > 0 } finishedChats)
+    {
+        <Card Title="Recently finished">
+            <div class="global-run-finished">
+                @foreach (var status in finishedChats)
+                {
+                    <div class="global-run-finished-row">
+                        <span class="@GlobalRunLabels.FinishedIconClass(status.State)">@GlobalRunLabels.FinishedIcon(status.State)</span>
+                        <ConversationAvatar PhotoSrc="@PhotoOf(status.Chat)" IsSavedMessages="@IsSavedMessages(status.Chat)" FallbackIcon="@AvatarIconOf(status.Chat)" Pixels="28" />
+                        <span class="global-run-finished-name">
+                            @if (IsListed(status.Chat))
+                            {
+                                <a class="global-run-finished-link" href="@ChatRoute(status.Chat)">
+                                    <span class="global-run-finished-link-text">@status.Chat.Name</span>
+                                    <FaIcon Icon="@Fas.ArrowRight" />
+                                </a>
+                            }
+                            else
+                            {
+                                <span class="global-run-finished-link-text">@status.Chat.Name</span>
+                            }
+                        </span>
+                        <span class="global-run-finished-count">
+                            @MessagesOf(status.Chat)
+                        </span>
+                        <span class="global-run-finished-result" title="@status.Reason">@GlobalRunLabels.FinishedResult(status)</span>
+                    </div>
+                }
+            </div>
+        </Card>
+    }
+
+    @foreach (var group in ToldChats(chats))
+    {
+        <Collapse @key="group.State">
+            <Panel Header="@group.Header" Key="@group.Key">
+                <ul class="global-run-failure-list">
+                    @foreach (var status in group.Chats)
+                    {
+                        <li>
+                            <span class="global-run-failure-name">@status.Chat.Name</span>
+                            <span class="global-run-failure-reason">@status.Reason</span>
+                        </li>
+                    }
+                </ul>
+            </Panel>
+        </Collapse>
+    }
+</div>

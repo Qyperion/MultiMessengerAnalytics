@@ -1,0 +1,11 @@
+.glossary-link {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    margin-right: 16px;
+    white-space: nowrap;
+}
+
+.glossary-link:last-child {
+    margin-right: 0;
+}

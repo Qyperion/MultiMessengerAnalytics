@@ -1,0 +1,23 @@
+@inherits KeyTakeawaysCardComponent
+
+@if (Takeaways.Count > 0)
+{
+    <div class="key-takeaways">
+        <Card Title="Key takeaways">
+            <SentenceRows Sentences="@Takeaways" IconOf="@(sentence => IconOf(sentence.Takeaway))">
+                <Subject>
+                    <span class="sentence-rows__subject" style="color: @MemberColor(context.Fragment)">@context.Fragment.Text</span>
+                </Subject>
+                <TextEnd>
+                    <HelpHint Text="@context.Hint" SettingsHref="@AppRoutes.StatisticsSettings" />
+                </TextEnd>
+                <RowEnd>
+                    @if (EvidenceOf(context.Takeaway) is { } evidence)
+                    {
+                        <a class="key-takeaways__link" href="@evidence.Url">@evidence.Name <span aria-hidden="true">→</span></a>
+                    }
+                </RowEnd>
+            </SentenceRows>
+        </Card>
+    </div>
+}

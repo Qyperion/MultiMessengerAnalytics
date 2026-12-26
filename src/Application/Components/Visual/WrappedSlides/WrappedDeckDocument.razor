@@ -1,0 +1,39 @@
+@using System.Globalization
+@inherits WrappedDeckDocumentComponent
+
+<!DOCTYPE html>
+<html lang="en" data-regional-format="@CultureInfo.CurrentCulture.Name">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>@Title</title>
+    @foreach (var style in Styles)
+    {
+        <style>@((MarkupString)style)</style>
+    }
+</head>
+<body>
+    <div class="wrapped-page @WrappedColors.PageClassOf(Data.Kind)" style="@WrappedColors.PageStyleOf(Data)" tabindex="0">
+        <header class="wrapped-topbar">
+            <WrappedProgress Sections="@WrappedProgressSection.Of(Slides)" />
+        </header>
+        <div class="wrapped-deck">
+            <div class="wrapped-nav-zone wrapped-nav-zone--prev" title="Previous"></div>
+            <div class="wrapped-nav-zone wrapped-nav-zone--next" title="Next"></div>
+            <button type="button" class="wrapped-chevron wrapped-chevron--prev" aria-label="Previous slide">‹</button>
+            <button type="button" class="wrapped-chevron wrapped-chevron--next" aria-label="Next slide">›</button>
+            <footer class="wrapped-file-footer">
+                Made with @BrowserTitle.AppName · <a href="@ExternalSites.GitHub" target="_blank" rel="noopener noreferrer">@RepositoryName</a>
+            </footer>
+        </div>
+    </div>
+    @foreach (var slide in Slides)
+    {
+        <template><WrappedSlide Slide="@slide" /></template>
+    }
+    @foreach (var script in Scripts)
+    {
+        <script>@((MarkupString)script)</script>
+    }
+</body>
+</html>

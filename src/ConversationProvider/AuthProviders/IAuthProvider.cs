@@ -1,0 +1,3 @@
+﻿namespace MultiMessengerAnalytics.ConversationProvider.AuthProviders;
+
+public interface IAuthProvider;

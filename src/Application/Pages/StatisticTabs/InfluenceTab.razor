@@ -1,0 +1,32 @@
+@using MultiMessengerAnalytics.Application.Utilities
+@inherits InfluenceTabComponent
+
+<MissingDataNote Text="@EngagementNote" />
+
+<p class="stat-note">@IntroMessage<HelpHint Text="@IntroDetails" /></p>
+
+<KpiGrid>
+    @if (TellsReactions)
+    {
+        <KpiCard Title="Reactions received" Value="@NumberFormat.Integer(TotalReceivedReactions)" />
+    }
+    @if (TellsReplies)
+    {
+        <KpiCard Title="Replies received" Value="@NumberFormat.Integer(TotalReceivedReplies)" />
+    }
+    <KpiCard Title="Most influential" Hint="@HintOf(MetricKey.MostInfluential)" Value="@TopMemberName" />
+    <KpiCard Title="Most efficient" Hint="@HintOf(MetricKey.MostEfficient)" Value="@MostEfficientMemberName" Caption="@MostEfficientMemberRate" />
+</KpiGrid>
+
+<br />
+
+<Row>
+    <Col Span="24">
+        <Card Title="Influence by member">
+            <GroupBreakdownTable EmptyText="@NoEngagementText" Caption="@BreakdownCaption"
+                                 Breakdown="@InfluenceBreakdown"
+                                 BarValueAxisTitle="Engagement received"
+                                 BarSeriesName="Received" />
+        </Card>
+    </Col>
+</Row>

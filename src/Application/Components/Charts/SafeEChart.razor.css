@@ -1,0 +1,8 @@
+.safe-echart__failed {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    height: 100%;
+    padding: 24px;
+    color: var(--text-secondary);
+}

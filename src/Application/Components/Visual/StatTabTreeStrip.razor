@@ -1,0 +1,36 @@
+@inherits StatTabTreeStripComponent
+
+<Tabs ActiveKey="@ActiveKey" ActiveKeyChanged="ActiveKeyChanged" Size="@TabSize.Large" Type="@TabType.Card" Class="full-width-flex-tabs">
+    @foreach (var tab in Items)
+    {
+        <TabPane Key="@tab.Key">
+            <TabTemplate>
+                <TextWithIcon Text="@TitleOf(tab)" Icon="@tab.Icon" />
+            </TabTemplate>
+            <ChildContent>
+                @if (tab.Children.Count == 0)
+                {
+                    <PageContents />
+                    <DynamicComponent Type="@(tab.ComponentType!)" Parameters="@TabParametersOf(tab)" />
+                }
+                else
+                {
+                    <Tabs ActiveKey="@ActiveSubTabKeyOf(tab)" ActiveKeyChanged="@SubTabChangedOf(tab)" Class="nested-stats-tabs">
+                        @foreach (var child in tab.Children)
+                        {
+                            <TabPane Key="@child.Key">
+                                <TabTemplate>
+                                    <TextWithIcon Text="@TitleOf(child)" Icon="@child.Icon" />
+                                </TabTemplate>
+                                <ChildContent>
+                                    <PageContents />
+                                    <DynamicComponent Type="@(child.ComponentType!)" Parameters="@TabParametersOf(child)" />
+                                </ChildContent>
+                            </TabPane>
+                        }
+                    </Tabs>
+                }
+            </ChildContent>
+        </TabPane>
+    }
+</Tabs>

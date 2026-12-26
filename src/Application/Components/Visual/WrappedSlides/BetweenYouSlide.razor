@@ -1,0 +1,8 @@
+@inherits BetweenYouSlideComponent
+
+<WrappedSlideFrame Slide="@Slide" CountUp="@Slide.Data.TotalMessages">
+    @if (Sides is (var mine, var theirs))
+    {
+        <SplitBar Left="@mine" Right="@theirs" />
+    }
+</WrappedSlideFrame>

@@ -1,0 +1,25 @@
+/* A row takes as many tiles as fit at their minimum width, and the tiles spread evenly over the rows they need: eleven
+   that fit seven to a row stand six and five, not seven and four. Dividing a length by a length needs Chromium 140; an
+   older browser drops the columns and stands the tiles one under another. */
+.kpi-grid {
+    container: kpi-grid / inline-size;
+}
+
+.kpi-grid--standard {
+    --kpi-tile-min: 220px;
+}
+
+.kpi-grid--wide {
+    --kpi-tile-min: 300px;
+}
+
+.kpi-grid__tiles {
+    --kpi-gap: 16px;
+    /* 100cqw comes back a hair under the container's width, which would leave a width that holds N tiles exactly at
+       N − 1 of them. */
+    --kpi-fitting: clamp(1, round(down, (100cqw + var(--kpi-gap)) / (var(--kpi-tile-min) + var(--kpi-gap)) + 0.001), var(--kpi-tiles, 1));
+    --kpi-rows: round(up, var(--kpi-tiles, 1) / var(--kpi-fitting));
+    display: grid;
+    grid-template-columns: repeat(round(up, var(--kpi-tiles, 1) / var(--kpi-rows)), minmax(0, 1fr));
+    gap: var(--kpi-gap);
+}

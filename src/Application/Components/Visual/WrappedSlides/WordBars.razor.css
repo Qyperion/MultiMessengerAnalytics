@@ -1,0 +1,34 @@
+.wrapped-words__title {
+    margin: 0 0 22px;
+    font-size: 26px;
+    font-weight: 600;
+    color: var(--wr-muted);
+}
+
+.wrapped-words__row {
+    display: flex;
+    align-items: center;
+    gap: 20px;
+    margin: 10px 0;
+}
+
+.wrapped-words__bar {
+    display: flex;
+    align-items: center;
+    height: 54px;
+    padding: 0 22px;
+    border-radius: 12px;
+    box-sizing: border-box;
+    font-size: 32px;
+    font-weight: 700;
+    line-height: 1;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.wrapped-words__count {
+    font-size: 26px;
+    font-variant-numeric: tabular-nums;
+    color: var(--wr-muted);
+}

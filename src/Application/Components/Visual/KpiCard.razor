@@ -1,0 +1,48 @@
+@inherits KpiCardComponent
+@preservewhitespace true
+
+<div class="@RootClass">
+    <div class="@BodyClass">
+        <div class="ant-statistic">
+            @if (Action is not null)
+            {
+                <div class="ant-statistic-title kpi-card__title"><span>@Title<HelpHint Text="@Hint" SettingsHref="@HintSettingsHref" /></span><span class="kpi-card__action">@Action</span></div>
+            }
+            else
+            {
+                <div class="ant-statistic-title">@Title<HelpHint Text="@Hint" SettingsHref="@HintSettingsHref" /></div>
+            }
+            <div class="@ContentClass">
+                @if (PrefixTemplate is not null)
+                {
+                    <span class="ant-statistic-content-prefix">@PrefixTemplate</span>
+                }
+                else if (Icon is not null)
+                {
+                    <span class="ant-statistic-content-prefix kpi-card__icon"><FaIcon Icon="Icon" /></span>
+                }
+                <span class="kpi-card__figure">
+                    <span class="ant-statistic-content-value">
+                        <span class="ant-statistic-content-value-int">@Value</span>
+                    </span>
+                    @if (!string.IsNullOrEmpty(Unit))
+                    {
+                        <span class="ant-statistic-content-suffix">@Unit</span>
+                    }
+                </span>
+            </div>
+        </div>
+        @if (CaptionTemplate is not null)
+        {
+            <div class="kpi-card__caption">@CaptionTemplate</div>
+        }
+        else if (!string.IsNullOrEmpty(Caption))
+        {
+            <div class="kpi-card__caption">@Caption</div>
+        }
+        @if (!string.IsNullOrEmpty(Quote))
+        {
+            <div class="kpi-card__quote">“@Quote”</div>
+        }
+    </div>
+</div>

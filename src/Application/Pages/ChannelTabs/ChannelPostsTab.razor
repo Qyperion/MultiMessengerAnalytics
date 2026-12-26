@@ -1,0 +1,27 @@
+@inherits ChannelPostsTabComponent
+
+<MissingDataNote Text="@PostCountersNote" />
+
+<Card Title="Top posts">
+    <Extra>
+        @if (Rankings.Count > 1)
+        {
+            <RadioGroup @bind-Value="Ranking" ButtonStyle="@RadioButtonStyle.Solid">
+                @foreach (var ranking in Rankings)
+                {
+                    <Radio RadioButton Value="@ranking">@RankingLabel(ranking)</Radio>
+                }
+            </RadioGroup>
+        }
+    </Extra>
+    <ChildContent>
+        @if (Ranking == PostRanking.Virality)
+        {
+            <div class="stat-note">
+                The shareable outliers: posts forwarded most relative to their reach (forwards ÷ views). Only
+                @PostsAboveViewFloor are ranked, so a handful of views cannot inflate the ratio. <SettingsLink />
+            </div>
+        }
+        <PostBreakdownTable Posts="@RankedPosts" RankedBy="@Ranking" EmptyDescription="@EmptyDescription" ShowComments="@HasComments" ShowCounters="@HasPostCounters" />
+    </ChildContent>
+</Card>

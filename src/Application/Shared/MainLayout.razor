@@ -1,0 +1,46 @@
+@using AntDesign.ProLayout
+@using Microsoft.AspNetCore.Components.Sections
+@inherits MainLayoutComponent
+@attribute [Authorize]
+
+<PageTitle>@BrowserTitle.AppName</PageTitle>
+
+<AuthorizeView>
+    <Authorized>
+        <AntDesign.ProLayout.BasicLayout Class="@BuildChromeClass()" Logo="@("icon.png")" MenuData="MenuData" SelectedKeys="SelectedMenuKeys">
+            <HeaderContentRender>
+                <SectionOutlet SectionName="@PageCrumbsComponent.HeaderSection" />
+            </HeaderContentRender>
+            <RightContentRender>
+                <RightContent />
+            </RightContentRender>
+            <ChildContent>
+                @Body
+            </ChildContent>
+            <FooterRender>
+                <AppFooter />
+                @if (!IsSidebarHidden)
+                {
+                    <DemoStrip />
+                }
+            </FooterRender>
+        </AntDesign.ProLayout.BasicLayout>
+        @if (IsSettingDrawerShown)
+        {
+            <SettingDrawer />
+        }
+        <SectionOutlet SectionName="@BackTopSection" />
+        <BackTop />
+        <GlobalRunNotifier />
+        @if (IsFirstRunSetupShown)
+        {
+            <FirstRunSetupDialog Completed="@OnFirstRunSetupCompleted" />
+        }
+    </Authorized>
+    <Authorizing>
+        @* Show nothing while checking auth - prevent flash of menu *@
+    </Authorizing>
+    <NotAuthorized>
+        <RedirectToLogin />
+    </NotAuthorized>
+</AuthorizeView>

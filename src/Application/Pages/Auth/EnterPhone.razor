@@ -1,0 +1,25 @@
+@inherits EnterPhoneComponent
+
+<Form @ref="Form"
+      Model="@Model"
+      OnFinish="OnProceed"
+      Layout="@FormLayout.Vertical"
+      RequiredMark="@FormRequiredMark.None"
+      Size="@FormSize.Large">
+    <FormItem Label="Phone number">
+        <AntDesign.Input Size="@InputSize.Large" AutoFocus="true" Placeholder="380 00 123 45 67" Type="@InputType.Tel"
+                         AdditionalAttributes="@SignInAutocomplete.Phone"
+                         @bind-Value="@context.PhoneNumber" OnInput="@(_ => ClearError())">
+            <AddOnBefore>+</AddOnBefore>
+        </AntDesign.Input>
+        <div class="stat-note sign-in-field-hint">
+            The number of your @Messenger account, in international format. Spaces, dashes and brackets are fine.
+        </div>
+    </FormItem>
+    <SignInSubmitButton Text="Send code" Loading="@IsProceeding" OnSubmit="@(() => Form?.Submit())" />
+</Form>
+
+<div class="sign-in-links">
+    <SignInBackLink Text="Back" Disabled="@IsProceeding" OnClick="@OnBack" />
+    <a href="@AppRoutes.AboutAt(AboutAnchors.WhySignIn)" class="sign-in-links__end">Why do I need to sign in?</a>
+</div>

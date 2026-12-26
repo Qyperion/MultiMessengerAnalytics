@@ -1,0 +1,17 @@
+.member-search {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.member-search__label {
+    color: var(--text-informative);
+    font-size: 13px;
+    white-space: nowrap;
+}
+
+.member-search__summary {
+    color: var(--text-informative);
+    font-size: 13px;
+    white-space: nowrap;
+}

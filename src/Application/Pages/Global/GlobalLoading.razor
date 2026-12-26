@@ -1,0 +1,19 @@
+@attribute [Route(AppRoutes.GlobalLoading)]
+@inherits GlobalLoadingComponent
+
+<PageCrumbs PageName="@PageName" Trail="@([new("Global statistics")])" />
+
+@if (IsPickerView)
+{
+    <GlobalChatPicker @bind-PrivateFilter="PrivateFilter" @bind-GroupFilter="GroupFilter" OnStart="StartRunAsync" StatisticsRoute="@StatisticsRoute" />
+}
+else if (RunProgress is { } run)
+{
+    <GlobalRunView Run="run"
+                   AutoOpenSecondsLeft="AutoOpenSecondsLeft"
+                   OpenStatisticsWhenDone="OpenStatisticsWhenDone"
+                   OpenStatisticsWhenDoneChanged="OnOpenStatisticsWhenDoneChanged"
+                   OnStopAutoOpen="StopAutoOpen"
+                   OnBackToSelection="BackToSelection"
+                   OnStartRun="StartRunAsync" />
+}

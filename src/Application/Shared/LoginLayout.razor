@@ -1,0 +1,41 @@
+@inherits LoginLayoutComponent
+@layout PublicLayout
+
+<main class="login-landing">
+    <section class="login-landing__about">
+        <div class="login-landing__brand">
+            <img src="icon.png" alt="" class="login-landing__logo" />
+            <h1 class="login-landing__name">@BrowserTitle.AppName</h1>
+        </div>
+        <p class="login-landing__tagline">
+            See how you talk on @MessengerNames — your chats in numbers, charts and a story of each year. Computed on
+            your own computer.
+        </p>
+        <div class="login-landing__features">
+            @foreach (var feature in Features)
+            {
+                <div class="login-feature">
+                    <span class="login-feature__icon"><FaIcon Icon="@feature.Icon" /></span>
+                    <div>
+                        <div class="login-feature__title">@feature.Title</div>
+                        <div class="login-feature__text">@feature.Text</div>
+                    </div>
+                </div>
+            }
+        </div>
+        <div class="login-landing__badges">
+            @foreach (var badge in Badges)
+            {
+                <span class="login-badge"><FaIcon Icon="@badge.Icon" /> @badge.Text</span>
+            }
+        </div>
+    </section>
+    <div class="login-landing__card-column">
+        <Card Class="login-card">
+            <ChildContent>
+                <img src="icon.png" alt="" class="login-card__logo" />
+                @Body
+            </ChildContent>
+        </Card>
+    </div>
+</main>

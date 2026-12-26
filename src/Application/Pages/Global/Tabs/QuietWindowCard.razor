@@ -1,0 +1,35 @@
+@using MultiMessengerAnalytics.Application.Utilities
+@inherits QuietWindowCardComponent
+
+@if (QuietWindow.AllTime is { } quietWindow)
+{
+    <Card>
+        <TitleTemplate>My quiet window<HelpHint Text="@QuietWindowHint" /></TitleTemplate>
+        <ChildContent>
+            <Row Gutter="16">
+                <AntDesign.Col Span="8">
+                    <KpiCard Variant="@KpiCardVariant.Plain" Title="Usually goes quiet" Value="@ClockOf(quietWindow.QuietFromMinute)" />
+                </AntDesign.Col>
+                <AntDesign.Col Span="8">
+                    <KpiCard Variant="@KpiCardVariant.Plain" Title="Usually writes again" Value="@ClockOf(quietWindow.WritesAgainMinute)" />
+                </AntDesign.Col>
+                <AntDesign.Col Span="8">
+                    <KpiCard Variant="@KpiCardVariant.Plain" Title="Typical length" Value="@LengthOf(quietWindow.DurationMinutes)" />
+                </AntDesign.Col>
+            </Row>
+            <div class="stat-note stat-note--below">@MediansNote</div>
+            @if (WeekLine is { } weekLine)
+            {
+                <div class="stat-note stat-note--below">@weekLine</div>
+            }
+            <br />
+            <Table TItem="QuietWindowRow" DataSource="@Rows" PageSize="@Rows.Count" HidePagination="true" Bordered="true" Size="@TableSize.Small" RowKey="row => row.Year">
+                <PropertyColumn Title="Year" Property="@(row => row.Year)" Align="ColumnAlign.Right" />
+                <Column Title="Nights" TData="int" Align="ColumnAlign.Right">@NumberFormat.Integer(context.Nights)</Column>
+                <PropertyColumn Title="Goes quiet" Property="@(row => row.QuietFrom)" Align="ColumnAlign.Right" />
+                <PropertyColumn Title="Writes again" Property="@(row => row.WritesAgain)" Align="ColumnAlign.Right" />
+                <PropertyColumn Title="Length" Property="@(row => row.Length)" Align="ColumnAlign.Right" />
+            </Table>
+        </ChildContent>
+    </Card>
+}

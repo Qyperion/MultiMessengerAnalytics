@@ -1,0 +1,38 @@
+@using MultiMessengerAnalytics.Application.Utilities
+@inherits GroupInvitesTabComponent
+
+<div class="stat-note">
+    Who invited whom, from the group's participant list. Current members only, whatever period this page shows —
+    members who left took their invitations with them. Longest invite chain: @LongestInviteChain members.
+</div>
+
+<br />
+
+<Card Title="Top inviters">
+    <Table TItem="TopInviterRow"
+           DataSource="@TopInviters"
+           PageSize="@TopInviters.Count"
+           HidePagination="true"
+           Bordered="true"
+           Size="@TableSize.Small"
+           RowKey="r => r.Rank">
+        <Column Title="#" TData="int" Align="ColumnAlign.Right">@context.Rank</Column>
+        <Column Title="Member" TData="string"><UserNameWithBullet Color="@ColorOfMember(context.UserId)" Name="@context.Name" MemberId="@context.UserId" /></Column>
+        <Column Title="Members invited" TData="int" Align="ColumnAlign.Right">@NumberFormat.Integer(context.InvitedCount)</Column>
+    </Table>
+</Card>
+
+<br />
+
+<Card Title="Invitations">
+    <Table TItem="InviteEdgeRow"
+           DataSource="@InviteEdges"
+           PageSize="@InviteEdges.Count"
+           HidePagination="true"
+           Bordered="true"
+           Size="@TableSize.Small">
+        <Column Title="Member" TData="string"><UserNameWithBullet Color="@ColorOfMember(context.InviteeId)" Name="@context.InviteeName" MemberId="@context.InviteeId" /></Column>
+        <Column Title="Invited by" TData="string"><UserNameWithBullet Color="@ColorOfMember(context.InviterId)" Name="@context.InviterName" MemberId="@context.InviterId" /></Column>
+        <Column Title="Joined" TData="DateTime?" Align="ColumnAlign.Right">@(DateFormat.Day(context.Joined) ?? Placeholder.Missing)</Column>
+    </Table>
+</Card>

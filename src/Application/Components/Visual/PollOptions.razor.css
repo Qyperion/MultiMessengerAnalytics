@@ -1,0 +1,33 @@
+.poll-option {
+    margin-top: 6px;
+}
+
+.poll-option__head {
+    display: flex;
+    justify-content: space-between;
+    gap: var(--space-sm);
+    font-size: 13px;
+}
+
+.poll-option__votes {
+    color: var(--text-secondary);
+    white-space: nowrap;
+}
+
+.poll-option__track {
+    height: 6px;
+    margin-top: 2px;
+    background: var(--neutral-light);
+    border-radius: 3px;
+}
+
+.poll-option__fill {
+    display: block;
+    height: 100%;
+    background: var(--border-strong);
+    border-radius: 3px;
+}
+
+.poll-option__fill--own {
+    background: var(--primary);
+}

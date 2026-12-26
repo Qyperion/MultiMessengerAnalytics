@@ -1,0 +1,79 @@
+@using MultiMessengerAnalytics.Application.Models.MessagesSearching
+@inherits MessageSearchTabsComponent
+
+<Tabs Class="nested-stats-tabs" OnChange="@OnSearchTabChanged">
+    <TabPane Key="@($"{Plural} With Text")">
+        <TabTemplate>
+            <TextWithIcon Text="@($"{Plural} with text")" Icon="@Fas.Italic" />
+        </TabTemplate>
+        <ChildContent>
+            <TextSearchForm SearchOptions="@Search.TextSearchOptions"
+                            Authors="@Authors"
+                            @bind-SelectedMediaTypes="Search.SelectedMediaTypes"
+                            MediaTypes="@Configuration.MediaTypes"
+                            DateRangeRevision="@Search.TextDateRangeRevision"
+                            Noun="@Noun"
+                            OnFinish="@OnFinishTextSearch"
+                            OnReset="@Search.ResetText" />
+
+            @TextResultsHeader
+
+            <SearchOutcome Results="@Search.TextResults" Noun="@Noun">
+                <MessagesTable Kind="MessagesTableKind.Text"
+                               Messages="@Search.TextResults.Page"
+                               Total="@Search.TextResults.Total"
+                               PageIndex="@Search.TextResults.PageIndex"
+                               PageSize="@Search.PageSize"
+                               OnQueryChange="@Search.TextResults.Apply"
+                               OnShowContext="@Search.ShowTextContext"
+                               ContextMessage="@Search.ContextPanel.MessageIn(Search.TextResults)"
+                               ContextLinkText="@ContextLinkText"
+                               ItemNoun="@Noun.Singular"
+                               ShowsSender="@ShowsSenders(Search.TextResults)"
+                               SenderTitle="@Noun.SenderTitle" />
+            </SearchOutcome>
+        </ChildContent>
+    </TabPane>
+
+    <TabPane Key="@($"{Plural} With Media")">
+        <TabTemplate>
+            <TextWithIcon Text="@($"{Plural} with media")" Icon="@Fas.Images" />
+        </TabTemplate>
+        <ChildContent>
+            <MediaSearchForm SearchOptions="@Search.MediaSearchOptions"
+                             Authors="@Authors"
+                             @bind-SelectedMediaTypes="Search.SelectedMediaTypes"
+                             MediaTypes="@Configuration.MediaTypes"
+                             KnownData="@Configuration.KnownData"
+                             Noun="@Noun"
+                             OnFinish="@OnFinishMediaSearch"
+                             OnReset="@Search.ResetMedia" />
+
+            <SearchOutcome Results="@Search.MediaResults" Noun="@Noun">
+                <MessagesTable Kind="MessagesTableKind.Media"
+                               KnownData="@Configuration.KnownData"
+                               Messages="@Search.MediaResults.Page"
+                               Total="@Search.MediaResults.Total"
+                               PageIndex="@Search.MediaResults.PageIndex"
+                               PageSize="@Search.PageSize"
+                               OnQueryChange="@Search.MediaResults.Apply"
+                               OnShowContext="@Search.ShowMediaContext"
+                               ContextMessage="@Search.ContextPanel.MessageIn(Search.MediaResults)"
+                               ContextLinkText="@ContextLinkText"
+                               ItemNoun="@Noun.Singular"
+                               ShowsSender="@ShowsSenders(Search.MediaResults)"
+                               SenderTitle="@Noun.SenderTitle" />
+            </SearchOutcome>
+        </ChildContent>
+    </TabPane>
+
+    @MorePanes
+</Tabs>
+
+<MessageContextDrawer Source="@ContextSource"
+                      Target="@Search.ContextPanel.Target"
+                      OnClose="@Search.ContextPanel.Close"
+                      MatchNumber="@Search.ContextPanel.MatchNumber"
+                      MatchCount="@Search.ContextPanel.MatchCount"
+                      OnPrevious="@Search.ContextPanel.Previous"
+                      OnNext="@Search.ContextPanel.Next" />

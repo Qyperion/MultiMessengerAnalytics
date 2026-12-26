@@ -1,0 +1,13 @@
+@inherits ChartWithTableCardComponent
+
+<Card Title="@Title" Extra="@Extra">
+    @ChildContent
+    <div class="chart-with-table__table">
+        <div class="chart-with-table__title">@TableTitle</div>
+        @if (TableNote is { } note)
+        {
+            <p class="stat-note">@note</p>
+        }
+        @Table
+    </div>
+</Card>

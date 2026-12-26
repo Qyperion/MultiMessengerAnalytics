@@ -1,0 +1,28 @@
+@using MultiMessengerAnalytics.ConversationProvider
+@inherits LoadingRowsComponent
+
+@if (Options.KeepsDownloadedData)
+{
+    <SettingRow Icon="@Fas.HardDrive" Title="@KeepDownloadedDataTitle" ControlAfterTitle Details="@KeptParts">
+        <Control>
+            <PreferenceSwitch Value="@KeepDownloadedData" ValueChanged="@KeepDownloadedDataChanged" />
+        </Control>
+        <Description>
+            Messages, the chat list and photos are stored encrypted on this computer, so reopening a chat downloads only
+            what is new. Off: every opening downloads the whole history from @Options.MessengerName again.
+        </Description>
+    </SettingRow>
+}
+
+@if (Options.FindsWhoReacted)
+{
+    <SettingRow Icon="@Fas.Heart" Title="@FindWhoReactedTitle" ControlAfterTitle>
+        <Control>
+            <PreferenceSwitch Value="@FetchWhoReacted" ValueChanged="@FetchWhoReactedChanged" />
+        </Control>
+        <Description>
+            Asks @Options.MessengerName who left each reaction in groups of up to @ProviderLimits.MaxGroupMembers members, so reaction statistics can name people.
+            One extra request per reacted message makes the first load of a busy group noticeably slower.
+        </Description>
+    </SettingRow>
+}

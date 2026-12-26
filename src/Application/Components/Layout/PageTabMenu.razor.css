@@ -1,0 +1,77 @@
+/* page-contents.js lays a copy of this list over the page under the stuck strip's tab name; the copy keeps this scope. */
+.page-tab-menu {
+    position: absolute;
+    min-width: 230px;
+    padding: 6px;
+    background: #fff;
+    border-radius: var(--radius-control);
+    box-shadow: var(--shadow-popup);
+    font-size: 14px;
+    font-weight: 400;
+}
+
+.page-tab-menu[hidden] {
+    display: none;
+}
+
+.page-tab-menu__link {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 7px 12px;
+    border-radius: var(--radius-control);
+    color: var(--text-heading);
+    white-space: nowrap;
+}
+
+.page-tab-menu__link:hover,
+.page-tab-menu__link:focus-visible,
+.page-tab-menu__tab--open > .page-tab-menu__link {
+    background: var(--surface-muted);
+    color: var(--text-heading);
+    outline: none;
+}
+
+.page-tab-menu__link.page-tab-menu__link--current {
+    background: var(--primary-bg);
+    color: var(--primary);
+}
+
+.page-tab-menu__icon {
+    flex: none;
+    width: 18px;
+    text-align: center;
+    color: var(--text-secondary);
+}
+
+.page-tab-menu__link--current .page-tab-menu__icon {
+    color: var(--primary);
+}
+
+.page-tab-menu__title {
+    flex: 1 1 auto;
+}
+
+.page-tab-menu__more {
+    flex: none;
+    margin-left: 12px;
+    color: var(--text-secondary);
+    font-size: 11px;
+}
+
+/* A tab's sub-tabs open beside the list, level with its top, as a second column. */
+.page-tab-menu__sub-tabs {
+    display: none;
+    position: absolute;
+    top: 0;
+    left: calc(100% + 4px);
+    min-width: 210px;
+    padding: 6px;
+    background: #fff;
+    border-radius: var(--radius-control);
+    box-shadow: var(--shadow-popup);
+}
+
+.page-tab-menu__tab--open > .page-tab-menu__sub-tabs {
+    display: block;
+}

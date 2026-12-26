@@ -1,0 +1,11 @@
+.wrapped-hour-ticks {
+    position: relative;
+    height: 24px;
+    font-size: 20px;
+    color: var(--wr-faint);
+}
+
+.wrapped-hour-ticks span {
+    position: absolute;
+    transform: translateX(-50%);
+}

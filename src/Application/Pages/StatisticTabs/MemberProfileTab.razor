@@ -1,0 +1,185 @@
+@using MultiMessengerAnalytics.Application.Components.Visual.MessagesSearching
+@using MultiMessengerAnalytics.Application.Utilities
+@inherits MemberProfileTabComponent
+
+<MissingDataNote Text="@EngagementNote" />
+
+<MemberPicker Label="Member"
+              Options="@MemberOptions"
+              Value="@SelectedMemberId"
+              ValueChanged="OnMemberPicked"
+              Placeholder="Type a name to inspect a member…" />
+
+@if (Profile is not null)
+{
+    <KpiGrid>
+        <KpiCard Title="Messages" Value="@NumberFormat.Integer(Profile.Messages)" Caption="@($"{NumberFormat.Percent(Profile.Share)} of all")" />
+        <KpiCard Title="Words" Value="@NumberFormat.Integer(Profile.Words)" />
+        <KpiCard Title="Media files" Value="@NumberFormat.Integer(Profile.MediaFiles)" />
+        <KpiCard Title="Active days" Value="@NumberFormat.Integer(Profile.ActiveDays)" />
+        <KpiCard Title="First message" Value="@DateFormat.Day(Profile.FirstMessage)" Action="@FirstMessageLink" />
+        <KpiCard Title="Last message" Value="@DateFormat.Day(Profile.LastMessage)" Action="@LastMessageLink" />
+    </KpiGrid>
+
+    <br />
+
+    @if (TellsReplies || TellsReactions)
+    {
+        <Card Title="Engagement received">
+            <Row Gutter="16">
+                @if (TellsReactions)
+                {
+                    <AntDesign.Col Span="8">
+                        <KpiCard Variant="@KpiCardVariant.Plain" Title="Reactions received" Value="@NumberFormat.Integer(Profile.ReceivedReactions)" />
+                    </AntDesign.Col>
+                }
+                @if (TellsReplies)
+                {
+                    <AntDesign.Col Span="8">
+                        <KpiCard Variant="@KpiCardVariant.Plain" Title="Replies received" Value="@NumberFormat.Integer(Profile.ReceivedReplies)" />
+                    </AntDesign.Col>
+                    <AntDesign.Col Span="8">
+                        <KpiCard Variant="@KpiCardVariant.Plain" Title="Members reached" Hint="@HintOf(MetricKey.MembersReached)" Value="@NumberFormat.Integer(Profile.Reach)" />
+                    </AntDesign.Col>
+                }
+            </Row>
+
+            @if (TellsReactions && Profile.TopReactions.Count > 0)
+            {
+                <div class="member-profile__section-label">Top received reactions</div>
+                <div class="member-profile__reactions">
+                    @foreach (var reaction in Profile.TopReactions)
+                    {
+                        <span class="member-profile__reaction">@reaction</span>
+                    }
+                </div>
+            }
+        </Card>
+
+        <br />
+    }
+
+    @if (TellsReplies)
+    {
+        <Card Title="Reply interactions">
+            <Row Gutter="16">
+                @foreach (var (title, partners, emptyText) in new[] { ("Replies to", Profile.RepliesTo, NoRepliesSentText), ("Replied by", Profile.RepliedBy, NoRepliesReceivedText) })
+                {
+                    <AntDesign.Col Span="12">
+                        <div class="member-profile__section-label">@title</div>
+                        @if (partners.Count == 0)
+                        {
+                            <Empty Description="@emptyText" />
+                        }
+                        else
+                        {
+                            <Table TItem="InteractionRow"
+                                   DataSource="@partners"
+                                   PageSize="@partners.Count"
+                                   HidePagination="true"
+                                   Bordered="true"
+                                   Size="@TableSize.Small"
+                                   RowKey="r => r.UserId">
+                                <Column Title="Member" TData="string"><UserNameWithBullet Color="@ColorOfMember(context.UserId)" Name="@context.Name" MemberId="@context.UserId" /></Column>
+                                <Column Title="Replies" TData="int" Align="ColumnAlign.Right" Width="@StatisticsDisplayConstants.Tables.CountColumnWidth">@NumberFormat.Integer(context.Count)</Column>
+                            </Table>
+                        }
+                    </AntDesign.Col>
+                }
+            </Row>
+        </Card>
+
+        <br />
+    }
+
+    <Card Title="Conversation companions">
+        @if (Profile.Companions.Count == 0)
+        {
+            <Empty Description="@NoCompanionsText" />
+        }
+        else
+        {
+            <Table TItem="CompanionRow"
+                   DataSource="@Profile.Companions"
+                   PageSize="@Profile.Companions.Count"
+                   HidePagination="true"
+                   Bordered="true"
+                   Size="@TableSize.Small"
+                   RowKey="r => r.UserId"
+                   Class="nowrap-headers">
+                <Column Title="Member" TData="string"><UserNameWithBullet Color="@ColorOfMember(context.UserId)" Name="@context.Name" MemberId="@context.UserId" /></Column>
+                <Column TData="int" Align="ColumnAlign.Right" Width="@StatisticsDisplayConstants.Tables.CountColumnWidth">
+                    <TitleTemplate>Shared sessions<HelpHint Text="@HintOf(MetricKey.CoAttendance)" /></TitleTemplate>
+                    <ChildContent>@NumberFormat.Integer(context.SharedSessions)</ChildContent>
+                </Column>
+            </Table>
+        }
+    </Card>
+
+    <br />
+
+    <Card Title="Text profile">
+        <Row Gutter="16">
+            <AntDesign.Col Span="8">
+                <KpiCard Variant="@KpiCardVariant.Plain" Title="Question rate" Hint="@HintOf(MetricKey.QuestionRate)" Value="@Profile.QuestionRateText" />
+            </AntDesign.Col>
+            <AntDesign.Col Span="8">
+                <KpiCard Variant="@KpiCardVariant.Plain" Title="Average message length" Hint="@HintOf(MetricKey.AverageMessageLength)" Value="@Profile.MeanMessageLengthText" Unit="@Profile.MeanMessageLengthUnit" />
+            </AntDesign.Col>
+        </Row>
+
+        <br />
+
+        <Row Gutter="16">
+            <AntDesign.Col Span="12">
+                <div class="member-profile__section-label">Top words (≥@StatisticsConstants.Words.DefaultMinWordLength letters)</div>
+                @if (Profile.TopWords.Count == 0)
+                {
+                    <Empty Description="@NoWordsText" />
+                }
+                else
+                {
+                    <Table TItem="WordRow"
+                           DataSource="@Profile.TopWords"
+                           PageSize="@Profile.TopWords.Count"
+                           HidePagination="true"
+                           Bordered="true"
+                           Size="@TableSize.Small"
+                           RowKey="r => r.Word">
+                        <Column Title="Word" TData="string">@context.Word</Column>
+                        <Column Title="Count" TData="int" Align="ColumnAlign.Right" Width="@StatisticsDisplayConstants.Tables.CountColumnWidth">@NumberFormat.Integer(context.Count)</Column>
+                    </Table>
+                }
+            </AntDesign.Col>
+            <AntDesign.Col Span="12">
+                <div class="member-profile__section-label">Top emoji</div>
+                @if (Profile.TopEmojis.Count == 0)
+                {
+                    <Empty Description="@NoEmojiText" />
+                }
+                else
+                {
+                    <Table TItem="EmojiRow"
+                           DataSource="@Profile.TopEmojis"
+                           PageSize="@Profile.TopEmojis.Count"
+                           HidePagination="true"
+                           Bordered="true"
+                           Size="@TableSize.Small"
+                           RowKey="r => r.Emoji">
+                        <Column Title="Emoji" TData="string"><span class="table-emoji">@context.Emoji</span></Column>
+                        <Column Title="Count" TData="int" Align="ColumnAlign.Right" Width="@StatisticsDisplayConstants.Tables.CountColumnWidth">@NumberFormat.Integer(context.Count)</Column>
+                    </Table>
+                }
+            </AntDesign.Col>
+        </Row>
+    </Card>
+
+    <br />
+
+    <Card Title="Activity by hour of day">
+        <p class="stat-note">Share of this member's messages per hour of day.</p>
+        <PolarHourChart Clock="@Profile.HourActivity" Height="@HourClockHeightPx" EmptyText="@NoMessagesText" />
+    </Card>
+}
+
+<MessageContextDrawer Source="@ContextSource" Target="@ContextPanel.Target" OnClose="@ContextPanel.Close" />

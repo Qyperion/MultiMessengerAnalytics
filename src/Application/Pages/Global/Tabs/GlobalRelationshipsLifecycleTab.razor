@@ -1,0 +1,186 @@
+@using MultiMessengerAnalytics.Application.Models.Global
+@using MultiMessengerAnalytics.Application.Styling
+@using MultiMessengerAnalytics.Application.Utilities
+@using MultiMessengerAnalytics.Domain.DataAnalysis.Modules.Membership
+@using MultiMessengerAnalytics.Application.Charting
+@using MultiMessengerAnalytics.Domain.DataAnalysis.Global
+@inherits GlobalRelationshipsLifecycleTabComponent
+
+<div class="global-tab">
+
+    <Card Title="@("Chat lifecycle")">
+        @if (!HasLifecycle)
+        {
+            <Empty Description="@("No dated chats to place on a lifecycle yet.")" />
+        }
+        else
+        {
+            <div class="stat-note">
+                New chats appear the year of their first message; a chat “goes quiet” the year it last spoke, once it has
+                faded or gone dormant against the most recent activity across every chat.
+            </div>
+            <ApexChart @key="@ChartKey("lifecycle")" TItem="LifecyclePoint" Options="@LifecycleOptions" Height="@ChartHeights.FullWidth">
+                <ApexPointSeries TItem="LifecyclePoint" Items="LifecyclePoints" Name="New chats" SeriesType="SeriesType.Bar"
+                                 XValue="@(point => point.Year)" YValue="@(point => (decimal)point.NewChats)" ShowDataLabels="false" />
+                <ApexPointSeries TItem="LifecyclePoint" Items="LifecyclePoints" Name="Chats gone quiet" SeriesType="SeriesType.Bar"
+                                 XValue="@(point => point.Year)" YValue="@(point => (decimal)point.QuietChats)" ShowDataLabels="false" />
+            </ApexChart>
+
+            <Row Gutter="16" Class="global-relationships__recency">
+                <AntDesign.Col Span="10">
+                    <div class="global-relationships__section-label">Activity recency<HelpHint Text="@HintOf(MetricKey.ChatRecency)" /></div>
+                    @if (!HasRecency)
+                    {
+                        <Empty Description="@("No chats with messages to classify.")" />
+                    }
+                    else
+                    {
+                        <ApexChart @key="@ChartKey("recency")" TItem="RecencyDonutSlice" Options="@RecencyOptions" Height="@ChartHeights.Pie">
+                            <ApexPointSeries TItem="RecencyDonutSlice"
+                                             Items="RecencySlices"
+                                             SeriesType="SeriesType.Donut"
+                                             XValue="@(slice => slice.Label)"
+                                             YValue="@(slice => (decimal)slice.Count)"
+                                             ShowDataLabels="true" />
+                        </ApexChart>
+                    }
+                </AntDesign.Col>
+                <AntDesign.Col Span="14">
+                    <div class="global-relationships__section-label">@(IsGroup ? "Which groups have gone quiet" : "Who has gone quiet")</div>
+                    @if (!HasQuietChats)
+                    {
+                        <Empty Description="@(IsGroup ? "Every group is still active — none has faded or gone dormant." : "Every chat is still active — nobody has faded or gone dormant.")" />
+                    }
+                    else
+                    {
+                        <Table TItem="QuietChatRow" DataSource="@QuietChats" PageSize="@PageSize" Bordered="true" Size="@TableSize.Small">
+                            <ChildContent>
+                                <Column Title="Chat" TData="string">
+                                    <a href="@DrillThrough(context.ChatKey)">@context.Name</a>
+                                </Column>
+                                <Column Title="Status" TData="RecencyClass" Align="ColumnAlign.Center">
+                                    <Tag Color="@RecencyStyle.TagColor(context.Recency)">@RecencyStyle.Label(context.Recency)</Tag>
+                                </Column>
+                                <Column Title="Last active" TData="DateTime" Align="ColumnAlign.Right">@DayLabel(context.LastMessageDate)</Column>
+                                <Column Title="Days quiet" TData="int" Align="ColumnAlign.Right">@NumberFormat.Integer(context.DaysQuiet)</Column>
+                            </ChildContent>
+                            <PaginationTemplate Context="pager">
+                                <TablePagination Total="@pager.Total" PageSize="@pager.PageSize" Current="@pager.PageIndex" OnChange="@pager.HandlePageChange" Unit="chat" />
+                            </PaginationTemplate>
+                        </Table>
+                    }
+                </AntDesign.Col>
+            </Row>
+        }
+    </Card>
+
+    @if (Circles is { } circles)
+    {
+        <Card>
+            <TitleTemplate>Circles<HelpHint Text="@CirclesHint" /></TitleTemplate>
+            <ChildContent>
+                <div class="stat-note">
+                    The people of my private chats ranked by the messages we exchanged from @CirclesWindowLabel(circles), the
+                    @CirclesWindowDays up to the last active one, and cut into layers of 5, 15, 50 and 150 people.
+                    @NonHumanChats.InWords are left out.
+                </div>
+                <Row Gutter="16">
+                    @foreach (var layer in NamedLayers)
+                    {
+                        <AntDesign.Col Span="6">
+                            <div class="global-relationships__section-label">@LayerHeading(layer)</div>
+                            @foreach (var person in layer.People)
+                            {
+                                <div>
+                                    <a href="@DrillThrough(person.ChatKey)">@person.Name</a>
+                                    <span class="global-relationships__muted"> · @NumberFormat.Integer(person.Messages)</span>
+                                </div>
+                            }
+                        </AntDesign.Col>
+                    }
+                </Row>
+                <div class="global-relationships__section-label global-relationships__counted-layers">
+                    @foreach (var (layer, index) in CountedLayers.Select((layer, index) => (layer, index)))
+                    {
+                        @if (index > 0)
+                        {
+                            <span class="global-relationships__muted">·</span>
+                        }
+                        <span>@LayerHeading(layer)</span>
+                    }
+                </div>
+
+                <div class="global-relationships__section-label global-relationships__recency">Trusted ring: people by messages in these @CirclesWindowDays</div>
+                <KpiGrid>
+                    @foreach (var (threshold, index) in StatisticsConstants.Circles.TrustThresholds.Select((threshold, index) => (threshold, index)))
+                    {
+                        <KpiCard Title="@AtLeastTitle(threshold)" Hint="@AtLeastHint(threshold, circles)" Value="@NumberFormat.Integer(circles.PeopleAtLeast[index])" />
+                    }
+                </KpiGrid>
+
+                <div class="global-relationships__section-label global-relationships__recency">The trusted ring by calendar year: people by the messages of the year</div>
+                <ApexChart @key="@ChartKey("circles")" TItem="CircleYearPoint" Options="@CircleYearsOptions" Height="@ChartHeights.FullWidth">
+                    @foreach (var series in CircleYears)
+                    {
+                        <ApexPointSeries TItem="CircleYearPoint" Items="series.Points" Name="@series.Name" SeriesType="SeriesType.Bar"
+                                         XValue="@(point => point.Year)" YValue="@(point => (decimal)point.People)" ShowDataLabels="false" />
+                    }
+                </ApexChart>
+
+                <div class="global-relationships__section-label global-relationships__recency">Who joined, left or moved within the top 15 against the @CirclesWindowDays before</div>
+                @if (CircleMoves.Count == 0)
+                {
+                    <Empty Description="@("Nobody joined, left or moved within the top 15.")" />
+                }
+                else
+                {
+                    <Table TItem="CircleMoveRow" DataSource="@CircleMoves" PageSize="@PageSize" Bordered="true" Size="@TableSize.Small">
+                        <ChildContent>
+                            <Column Title="Chat" TData="string">
+                                <a href="@DrillThrough(context.ChatKey)">@context.Name</a>
+                            </Column>
+                            <Column Title="Change" TData="string">@MoveLabel(context.Kind)</Column>
+                            <Column Title="Before" TData="string" Align="ColumnAlign.Right">@LayerLabel(context.LayerBefore)</Column>
+                            <Column Title="Now" TData="string" Align="ColumnAlign.Right">@LayerLabel(context.LayerNow)</Column>
+                            <Column Title="Messages before" TData="int" Align="ColumnAlign.Right">@NumberFormat.Integer(context.MessagesBefore)</Column>
+                            <Column Title="Messages now" TData="int" Align="ColumnAlign.Right">@NumberFormat.Integer(context.MessagesNow)</Column>
+                        </ChildContent>
+                        <PaginationTemplate Context="pager">
+                            <TablePagination Total="@pager.Total" PageSize="@pager.PageSize" Current="@pager.PageIndex" OnChange="@pager.HandlePageChange" Unit="chat" />
+                        </PaginationTemplate>
+                    </Table>
+                }
+            </ChildContent>
+        </Card>
+    }
+
+    <Card Title="@("Chat of the year")">
+        @if (!HasChatsOfTheYear)
+        {
+            <Empty Description="@("No chat has reached the ranking floor yet.")" />
+        }
+        else
+        {
+            <Table TItem="ChatOfYearRow" DataSource="@ChatsOfTheYear" PageSize="@ChatsOfTheYear.Count" HidePagination="true"
+                   Bordered="true" Size="@TableSize.Small">
+                <Column Title="Year" TData="int" Align="ColumnAlign.Right">@context.Year</Column>
+                <Column Title="Top chat" TData="string">
+                    <a href="@DrillThrough(context.WinnerKey)">@context.WinnerName</a>
+                </Column>
+                <Column Title="Messages" TData="int" Align="ColumnAlign.Right">@NumberFormat.Integer(context.WinnerMessages)</Column>
+                <Column Title="Runner-up" TData="string">
+                    @if (context.RunnerUpName is { } runnerUp)
+                    {
+                        <span>@runnerUp</span>
+                        <span class="global-relationships__muted"> · @NumberFormat.Integer(context.RunnerUpMessages)</span>
+                    }
+                    else
+                    {
+                        <span>@Placeholder.Missing</span>
+                    }
+                </Column>
+            </Table>
+        }
+    </Card>
+
+</div>

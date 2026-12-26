@@ -1,0 +1,32 @@
+@using MultiMessengerAnalytics.Application.Utilities
+@inherits ExportImportedComponent
+
+<ExportFactsPanel Tone="@ExportFactsTone.Imported" Icon="@Fas.CircleCheck" Title="The export is imported" Parts="@Parts"
+                  LeftOut="@LeftOut" Error="@Error">
+    <ExportFact Term="Taken" Value="@Taken" />
+    <ExportFact Term="Messages" Value="@Messages" />
+    <ExportFact Term="Group events" Value="@GroupEvents" Why="@FileImportText.GroupEventsReason" />
+    <ExportFact Term="Skipped" Value="@Skipped" Why="@SkippedReason" />
+    <ExportFact Term="Cut short" Value="@CutShort" Why="@CutShortReason" />
+</ExportFactsPanel>
+
+@if (Parts is { Absent.Count: > 0 } missing)
+{
+    <div class="export-done__add">
+        @foreach (var way in missing.Absent)
+        {
+            <Button Shape="@ButtonShape.Round" Size="@ButtonSize.Large" Block Disabled="@IsProceeding" OnClick="@(() => AddPart(way))">
+                <FaIcon Icon="@Fas.Plus" />
+                @way.AddLabel
+            </Button>
+        }
+    </div>
+}
+
+<Button Type="@ButtonType.Primary" Shape="@ButtonShape.Round" Size="@ButtonSize.Large" Block Loading="@IsProceeding" OnClick="@Continue">
+    Continue
+</Button>
+
+<div class="sign-in-links">
+    <SignInBackLink Text="Discard and go back" Disabled="@IsProceeding" OnClick="@OnBack" />
+</div>
